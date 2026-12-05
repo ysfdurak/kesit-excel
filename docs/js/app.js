@@ -16,8 +16,21 @@ function git() {
   const ham = location.hash.replace(/^#/, '').split('?')[0];
   const [yol, a, b] = ham.split('/');
   const r = ROTA[yol] || ROTA[''];
-  temizle(main);
-  try { r[1](main, a, b); } catch (e) { console.error(e); yerlestir(main, h('div.callout.warning', {}, h('p', {}, 'Bu sayfa açılırken bir sorun oldu: ' + e.message))); }
+  // index.html ana sayfanın üst bölümünü hazır getirir (LCP). İlk çizimde aynısı üretilirse hazır bölüm yerinde kalır;
+  // yeniden çizilip tarayıcıya "yeni ana içerik" gibi görünmez. Farklıysa (ör. ilerleme sayıları) yenisiyle değişir.
+  const statik = main.querySelector(':scope > [data-statik]');
+  if (statik && r === ROTA['']) {
+    const gecici = document.createElement('div');
+    try { r[1](gecici, a, b); } catch (e) { console.error(e); }
+    statik.removeAttribute('data-statik');
+    const yeni = gecici.firstElementChild;
+    if (yeni && yeni.outerHTML === statik.outerHTML) yeni.remove(); else statik.remove();
+    for (const n of [...main.childNodes]) if (n !== statik) n.remove();
+    main.append(...gecici.childNodes);
+  } else {
+    temizle(main);
+    try { r[1](main, a, b); } catch (e) { console.error(e); yerlestir(main, h('div.callout.warning', {}, h('p', {}, 'Bu sayfa açılırken bir sorun oldu: ' + e.message))); }
+  }
   const ders = yol === 'ders' ? DERSLER.find(d => d.id === a) : null;
   document.title = (ders ? ders.baslik : r[0]) + ' · Kesit Excel';
   const crumb = document.getElementById('crumb'); temizle(crumb).append('Öğrenme alanı ', h('span', {}, '/ ' + (ders ? ders.baslik : r[0])));
