@@ -4,8 +4,8 @@
 import os from 'node:os';
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
-import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
-import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
+import { McpServer } from '@modelcontextprotocol/server';
+import { StdioServerTransport } from '@modelcontextprotocol/server/stdio';
 import { z } from 'zod';
 import { Kitap, goster } from '../docs/motor/kitap.js';
 import { cevir, ayristir, belirtec, hataMi, islevAdi, yazimBul, alanCoz, adresCoz, adres, EN_TR, HATA_TR, SINIR } from '../docs/motor/formul.js';
@@ -83,13 +83,13 @@ const server = new McpServer({ name: 'kesit-excel', version: SURUM }, {
 server.registerTool('formul_hesapla', {
   title: 'Formül hesapla',
   description: 'Bir Excel formülünü hesaplar. Hazır Kesit sayfalarına (Satışlar, Ürünler, Personel, İzinler, Teslimat, Bütçe, Tatiller...) ya da verdiğiniz veriye başvurabilir. Sonuç, taşan dizinin ilk 50 satırı, hata açıklaması ve kullanılan işlevler döner.',
-  inputSchema: {
+  inputSchema: z.object({
     formul: z.string().max(SINIR.uzunluk).describe('= ile başlayan formül, ör. =ÇOKETOPLA(Satışlar!H2:H241;Satışlar!F2:F241;"Kitap")'),
     sayfa: z.string().max(60).optional().describe('Formülün yazılacağı sayfa (göreli başvurular buna göre). Varsayılan: veri verildiyse Veri, yoksa Satışlar'),
     hucre: z.string().max(10).optional().describe('Formülün yazılacağı hücre (varsayılan: sayfanın sağındaki ilk boş sütunun 2. satırı)'),
     veri: z.array(z.array(z.union([z.string(), z.number(), z.boolean(), z.null()])).max(200)).max(5000).optional().describe('Kendi tablonuz: ilk satır başlık. "Veri" adlı sayfaya A1\'den yazılır. Metin değerler Türkçe girişe göre çevrilir ("1.250,5" sayı, "15.03.2025" tarih)'),
     csv_dosya: z.string().optional().describe('İzinli klasördeki CSV dosyası; "Veri" sayfasına yazılır'),
-  },
+  }),
   annotations: { readOnlyHint: true, openWorldHint: false },
 }, async ({ formul, sayfa, hucre, veri, csv_dosya }) => {
   try {
@@ -120,7 +120,7 @@ server.registerTool('formul_hesapla', {
 server.registerTool('formul_cevir', {
   title: 'Formülü Türkçe ↔ İngilizce çevir',
   description: 'Türkçe Excel formülünü İngilizceye (ya da tersine) çevirir: işlev adları, ayırıcı (; ↔ ,), ondalık (, ↔ .), DOĞRU/YANLIŞ ve hata adları. Kullanıcının boşlukları korunur.',
-  inputSchema: { formul: z.string().max(SINIR.uzunluk), hedef: z.enum(['tr', 'en']).describe('tr: Türkçe Excel, en: İngilizce Excel') },
+  inputSchema: z.object({ formul: z.string().max(SINIR.uzunluk), hedef: z.enum(['tr', 'en']).describe('tr: Türkçe Excel, en: İngilizce Excel') }),
   annotations: { readOnlyHint: true, openWorldHint: false },
 }, async ({ formul, hedef }) => {
   try { const c = cevir(formul, hedef, ISLEVLER); ayristir(c, ISLEVLER); return text(c); }
@@ -130,7 +130,7 @@ server.registerTool('formul_cevir', {
 server.registerTool('islev_bilgisi', {
   title: 'İşlev bilgisi',
   description: 'Excel işlevinin Türkçe ve İngilizce adı, söz dizimi, açıklaması ve Satışlar verisiyle örneği. Ad verilmezse arama ya da kategori listesi döner.',
-  inputSchema: { ad: z.string().max(60).optional().describe('Türkçe ya da İngilizce ad: DÜŞEYARA, VLOOKUP'), ara: z.string().max(60).optional().describe('Açıklamada ya da adda geçen sözcük'), kategori: z.enum(Object.keys(KATEGORILER)).optional() },
+  inputSchema: z.object({ ad: z.string().max(60).optional().describe('Türkçe ya da İngilizce ad: DÜŞEYARA, VLOOKUP'), ara: z.string().max(60).optional().describe('Açıklamada ya da adda geçen sözcük'), kategori: z.enum(Object.keys(KATEGORILER)).optional() }),
   annotations: { readOnlyHint: true, openWorldHint: false },
 }, async ({ ad, ara, kategori }) => {
   if (ad) { const b = islevBul(ad); if (!b) return hata(`"${ad}" bulunamadı. ara parametresiyle deneyin.`); const ders = DERSLER.filter(d => d.alistirmalar.some(a => typeof a.cozum === 'string' && a.cozum.includes(b.tr + '('))).map(d => `${d.id} ${d.baslik}`); return text(JSON.stringify({ ...b, dersler: ders }, null, 1)); }
@@ -143,11 +143,11 @@ const dersOzet = d => `${d.id} · Modül ${MODULLER.find(m => m.id === d.modul).
 server.registerTool('grafik_ciz', {
   title: 'Grafik çiz',
   description: 'Hazır bir sayfadan (aralık ya da özet tablo) Excel türü bir grafik çizer ve bağımsız SVG metni döndürür (renkler gömülü, renk körlüğüne göre denetlenmiş palet). Türler: ' + Object.entries(TURLER).map(([k, t]) => k + ' (' + t.ad + ')').join(', ') + '.',
-  inputSchema: {
+  inputSchema: z.object({
     sayfa: z.enum(Object.keys(SAYFALAR)), alan: z.string().regex(/^[A-Z]{1,3}\d+:[A-Z]{1,3}\d+$/).optional().describe('Veri aralığı, başlık satırıyla, ör. A1:D5'),
     pivot: PIVOT.optional().describe('Aralık yerine özet tablo yapısı (ham satırları özetleyip çizer)'), seriYonu: z.enum(['otomatik', 'sutun', 'satir']).optional(), tarih_seri: z.boolean().optional().describe('Tarih biçimli sütunları seri olarak al (Gantt başlangıç tarihi için)'),
     secenek: GRAFIK_SECENEK, tema: z.enum(['acik', 'koyu']).optional(), genislik: z.number().int().min(320).max(1600).optional(), yukseklik: z.number().int().min(200).max(1000).optional(),
-  },
+  }),
   annotations: { readOnlyHint: true, openWorldHint: false },
 }, async ({ sayfa, alan, pivot, seriYonu, tarih_seri, secenek, tema, genislik, yukseklik }) => {
   if (!alan && !pivot) return hata('alan ya da pivot verin.');
@@ -161,10 +161,10 @@ server.registerTool('grafik_ciz', {
 server.registerTool('makro_calistir', {
   title: 'VBA makrosu çalıştır',
   description: 'VBA kodunu Kesit\'in yorumlayıcısıyla hazır sayfaların yalıtılmış bir kopyasında çalıştırır (Range, Cells, End(xlUp), If, For, Select Case, With, Function, WorksheetFunction, MsgBox, biçim). Dosya, ağ ve Windows erişimi yoktur; adım ve hücre sınırı vardır. Çıktı: MsgBox/Debug.Print satırları, hata satırı ve istenen aralığın değerleri.',
-  inputSchema: {
+  inputSchema: z.object({
     kod: z.string().max(20000), sayfa: z.enum(Object.keys(SAYFALAR)).optional().describe('Etkin sayfa (varsayılan Satışlar)'), makro: z.string().max(80).optional().describe('Çalışacak Sub; yoksa ilk Sub'),
     oku: z.string().regex(/^[A-Z]{1,3}\d+(:[A-Z]{1,3}\d+)?$/).optional().describe('Sonucu dönecek aralık, ör. L1:L10 (en çok 500 hücre)'), girdiler: z.array(z.string().max(200)).max(20).optional().describe('InputBox cevapları sırayla'),
-  },
+  }),
   annotations: { readOnlyHint: true, openWorldHint: false },
 }, async ({ kod, sayfa, makro, oku, girdiler }) => {
   const s = sayfa || 'Satışlar', k = kitapKur(); k.stiller = new Map();
@@ -177,10 +177,10 @@ server.registerTool('makro_calistir', {
 server.registerTool('durum_cozumle', {
   title: 'Hedef Ara ya da Çözücü',
   description: 'Hazır model sayfalarında (Kredi, Fiyat, Üretim, Vardiya, Yatırım) ya da ek hücre değerleriyle Excel\'in Hedef Ara ve Çözücü (Simplex LP, tamsayı) araçlarını çalıştırır. Hedef Ara: {hedefHucre, hedefDeger, degisenHucre}. Çözücü: {amac, yon: maks|min, degiskenler: "B4:D4", kisitlar: [{sol, op: <=|>=|=|tamsayi|ikili, sag}]}. Doğrusal olmayan modeli reddeder.',
-  inputSchema: {
+  inputSchema: z.object({
     tur: z.enum(['hedefAra', 'cozucu']), sayfa: z.enum(Object.keys(SAYFALAR)), model: z.object({}).passthrough(),
     hucreler: z.record(z.string().regex(/^[A-Z]{1,3}\d+$/), z.union([z.number(), z.string().max(300)])).optional().describe('Çalıştırmadan önce yazılacak hücreler (girdi değerleri ya da Türkçe formül)'),
-  },
+  }),
   annotations: { readOnlyHint: true, openWorldHint: false },
 }, async ({ tur, sayfa, model, hucreler }) => {
   const k = kitapKur();
@@ -192,12 +192,12 @@ server.registerTool('durum_cozumle', {
 server.registerTool('alistirma_getir', {
   title: 'Alıştırma getir',
   description: 'Kesit Excel derslerinden alıştırma getirir: soru, kullanılan sayfa ve sütunlar, hedef hücre ve ipuçları. Çözüm yalnız cozum_goster: true ile döner. Ders verilmezse ders listesi (ya da rolün sırası) döner.',
-  inputSchema: {
+  inputSchema: z.object({
     ders: z.string().regex(/^m\d{1,2}-d\d$/).optional().describe('Ders kimliği, ör. m4-d3'),
     alistirma: z.string().regex(/^a\d$/).optional().describe('Alıştırma kimliği (a1, a2…). Yoksa dersin ilk alıştırması'),
     rol: z.enum(ROLLER.map(r => r.id)).optional().describe('Ders verilmezse bu rolün sırası listelenir'),
     cozum_goster: z.boolean().optional(),
-  },
+  }),
   annotations: { readOnlyHint: true, openWorldHint: false },
 }, async ({ ders, alistirma, rol, cozum_goster }) => {
   if (!ders) { const r = ROLLER.find(x => x.id === rol); const ds = r ? r.dersler.map(id => DERSLER.find(d => d.id === id)) : DERSLER; return text((r ? `${r.ad}: ${r.neden}\n\n` : '') + ds.map(dersOzet).join('\n')); }
@@ -213,7 +213,7 @@ server.registerTool('alistirma_getir', {
 server.registerTool('alistirma_denetle', {
   title: 'Alıştırma denetle',
   description: 'Bir alıştırmanın cevabını Kesit Excel denetçisiyle denetler. Formül alıştırmalarında cevap hem görünen tabloda hem de sayıları değiştirilmiş gizli bir kopyada çözümle karşılaştırılır. Özet tablo alıştırmasında pivot yapısı, Power Query alıştırmasında adım listesi verilir.',
-  inputSchema: {
+  inputSchema: z.object({
     ders: z.string().regex(/^m\d{1,2}-d\d$/), alistirma: z.string().regex(/^a\d$/),
     formul: z.string().max(SINIR.uzunluk).optional().describe('Formül alıştırması için; alan hedeflerinde ilk hücrenin formülü'),
     pivot: PIVOT.optional().describe('Özet tablo ya da pivot grafik alıştırması için yapı'),
@@ -232,7 +232,7 @@ server.registerTool('alistirma_denetle', {
     filtre: z.object({ liste: z.string().max(20), olcut: z.string().max(20).optional(), benzersiz: z.boolean().optional(), hucreler: z.record(z.string().regex(/^[A-Z]{1,3}\d+$/), z.union([z.string().max(200), z.number()])).optional() }).optional().describe('Gelişmiş Filtre alıştırması: liste ve ölçüt aralığı, benzersiz, ölçüt hücrelerine yazılanlar ({ M1: "Kanal", M2: "Web" })'),
     model: z.object({}).passthrough().optional().describe('Hedef Ara {hedefHucre, hedefDeger, degisenHucre}, Veri Tablosu {satirGiris, sutunGiris} ya da Çözücü {amac, yon, degiskenler, kisitlar:[{sol, op, sag}]}'),
     adimlar: z.array(z.object({ tip: z.string() }).passthrough()).max(40).optional().describe('Power Query alıştırması için adımlar, ör. [{ "tip": "ustSatirKaldir", "n": 1 }, { "tip": "basligiYukselt" }]'),
-  },
+  }),
   annotations: { readOnlyHint: true, openWorldHint: false },
 }, async ({ ders, alistirma, formul, pivot, adimlar, grafik, kurallar, pano, vba, secim, dogrulama, bicim_kodu, hucre, sayi, yeni_ad, filtre, birlestir, model }) => {
   const d = DERSLER.find(x => x.id === ders); const a = d && d.alistirmalar.find(x => x.id === alistirma);

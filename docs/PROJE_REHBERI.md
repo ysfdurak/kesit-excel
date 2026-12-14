@@ -77,7 +77,7 @@
 | Stil | Tek CSS, satır içi stil özniteliği yok | CSP. Dinamik kenar çizgileri CSSOM ile (`el.style.boxShadow`), bu CSP'ye takılmaz |
 | Depolama | `localStorage` (`kesit-excel-v1`), JSON yedek | Hesapsız; yedek içe alınırken yalnız beklenen alanlar kabul edilir |
 | Çevrimdışı | Service worker: önce ağ, sonra önbellek | Yeni sürüm hemen gelir, bağlantı yoksa son kopya |
-| MCP | `@modelcontextprotocol/sdk` 1.32.2, `zod` 4.6.7, stdio | Diğer 1. aşama projeleriyle aynı sürümler |
+| MCP | `@modelcontextprotocol/server` 2.5.0 (SDK v2), `zod` 4.6.7, stdio | v1 (`@modelcontextprotocol/sdk`) için düzeltme desteği Ocak 2027 sonunda bitiyor; Aralık 2026'da v2'ye geçildi |
 | Test | `node --test`, Playwright (elle), LibreOffice + openpyxl | Sıfır bağımlılıklı test koşucusu; LibreOffice bağımsız bir hakem |
 
 ---
