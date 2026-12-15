@@ -7,7 +7,7 @@ function oku() { try { const v = JSON.parse(localStorage.getItem(ANAHTAR) || 'nu
 function yaz() {
   try {
     localStorage.setItem(ANAHTAR, JSON.stringify(D));
-    // Kesit merkez sayfası (ysfdurak.github.io) kartında "x / y ders tamam" gösterir; aynı köken, yalnız iki sayı
+    // Kesit merkez sayfası (kesit.ysfdurak.com) kartında "x / y ders tamam" gösterir; aynı köken, yalnız iki sayı
     localStorage.setItem('kesit.ozet.excel', JSON.stringify({ bitti: Object.values(D.dersler).filter(d => d && d.t).length, toplam: DERSLER.length }));
   } catch { /* gizli pencere ya da kota: ilerleme bu oturumda kalır */ }
 }

@@ -2,7 +2,7 @@
 
 **Türkçe Excel, gerçek veriyle.** Tarayıcıda çalışan bir Excel ızgarası ve bu proje için yazılmış bir formül motoru üzerinde 167 ders, 607 denetlenen alıştırma; her dersin alıştırmaları gerçek Excel'de çalışmak için .xlsx olarak da iner; özet tablo (pivot), Power Query, grafik ve pano, VBA makro atölyeleri; veri doğrulama, özel biçim, formül denetimi, finans işlevleri, Hedef Ara, Veri Tablosu, Senaryo Yöneticisi ve Çözücü; LAMBDA ve dizi işlevleri, Gelişmiş Filtre, 3B başvuru, madde/ibre/Pareto/Gantt gibi pano grafikleri. Kurulum, hesap ve sunucu yok; girdiğiniz formüller cihazdan çıkmaz.
 
-Canlı: **https://ysfdurak.github.io/kesit-excel/** · Kesit ailesi: [SQL](https://ysfdurak.github.io/kesit-sql/) · [Power BI](https://ysfdurak.github.io/kesit-powerbi/) · [Python](https://ysfdurak.github.io/kesit-python/) · [İstatistik](https://ysfdurak.github.io/kesit-istatistik/)
+Canlı: **https://kesit.ysfdurak.com/excel/** · Kesit ailesi: [SQL](https://kesit.ysfdurak.com/sql/) · [Power BI](https://kesit.ysfdurak.com/powerbi/) · [Python](https://kesit.ysfdurak.com/python/) · [İstatistik](https://kesit.ysfdurak.com/istatistik/)
 
 ## Ne var?
 
