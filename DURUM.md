@@ -6,10 +6,10 @@ Her sürümde ya da doğrulamada güncellenir; `tools/durum-kontrol.mjs` CI'da t
 | Alan | Değer |
 |---|---|
 | **Sürüm** | 0.9.0 |
-| **Son doğrulama** | 2026-12-01 · GitHub proje denetim kaydı (GH-001…038) gözden geçirmesi, CI yeşil |
+| **Son doğrulama** | 2026-12-15 · yeni adrese geçiş: yönlendirme, ilerleme aktarımı ve çevrimdışı açılış Chrome'da denendi · önceki: 2026-12-01 · GitHub proje denetim kaydı (GH-001…038) gözden geçirmesi, CI yeşil |
 | **Test** | `npm test` + sözdizimi |
-| **Demo** | https://ysfdurak.github.io/kesit-excel/ |
-| **Yayın** | GitHub Pages |
+| **Demo** | https://kesit.ysfdurak.com/excel/ |
+| **Yayın** | Cloudflare Workers (`wrangler.jsonc`), `main` dalından otomatik. GitHub Pages açık kalır: eski adresten yönlendirme ve ilerleme aktarımı (`tasima.js`) oradan çalışır |
 | **Bilinen sınır** | Türkçe Excel gösterim adlarının bir kısmı Windows’ta elle doğrulanmalı (`docs/PROJE_REHBERI.md`). |
 | **Sonraki adım** | Türkçe Excel’de ders kitaplarını açıp dene (kullanıcı). |
 
