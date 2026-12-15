@@ -3,7 +3,7 @@
 Ayrıntılı ve eğitim amaçlı belge: [docs/PROJE_REHBERI.md](docs/PROJE_REHBERI.md). Bu sayfa sık yapılan işlerin kısa tarifidir.
 
 ## Büyük resim
-- **Statik site.** GitHub Pages deponun kökünden yayınlar (`.nojekyll`). Kökteki `index.html`, `yonlendir.js` ile `#ders/m4-d3` gibi adresleri koruyarak `docs/`'a yönlendirir.
+- **Statik site.** Cloudflare Workers `main` dalından yayınlar (`wrangler.jsonc`); GitHub Pages eski adresten yönlendirme için açık kalır. Kökteki `index.html`, `yonlendir.js` ile `#ders/m4-d3` gibi adresleri koruyarak `docs/`'a yönlendirir.
 - **Derleme adımı yok.** `docs/index.html` tek bir ES modülü (`js/app.js`) yükler; gerisi `import` ile gelir.
 - **VPS gerekmez.** Hesap yok, ilerleme tarayıcıda (`localStorage`, anahtar `kesit-excel-v1`), hesap istemcide. Ortak sıralama, öğretmen paneli ya da sınıf takibi istenirse o zaman sunucu (VPS) gerekir.
 - **Tek çekirdek, iki kapı.** `docs/motor/` ve `docs/icerik/` hem web arayüzünde hem `mcp/server.mjs`'de kullanılır.

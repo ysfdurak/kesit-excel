@@ -11,10 +11,10 @@
 |---|---|
 | **Ne** | Tarayıcıda çalışan Türkçe Excel eğitimi: kendi formül motoru (202 işlev, LAMBDA, düzenli ifadeler ve veritabanı işlevleri dahil), 152 ders, 492 denetlenen alıştırma, her ders için indirilebilir Excel kitabı; özet tablo, Power Query, görselleştirme (grafik, pivot grafik, koşullu biçim, pano), VBA makro, kitap tasarımı (Tablo, ad, veri doğrulama, özel biçim, formül denetimi) ve durum çözümlemesi (finans, Hedef Ara, Veri Tablosu, Senaryo, Çözücü), modern formüller (LAMBDA, GRUPLAÖLÇÜT, tahmin), veri araçları (Gelişmiş Filtre, 3B başvuru) ve pano grafikleri (madde, ibre, Pareto, Gantt); yerel MCP sunucusu (8 araç) |
 | **Kimin için** | Excel'i işte kullanacak herkes; özellikle veri analisti, BI, operasyon/planlama, finans, BT iş analisti ve ofis rolleri. Kesit ailesinin (SQL, Power BI, Python, İstatistik) beşinci üyesi |
-| **Canlı** | https://ysfdurak.github.io/kesit-excel/ (27.11.2026'dan beri; kök adres `docs/`'a yönlendirir) |
+| **Canlı** | https://kesit.ysfdurak.com/excel/ (15.12.2026'dan beri, öncesinde GitHub Pages; kök adres `docs/`'a yönlendirir) |
 | **Depo** | `ysfdurak/kesit-excel` |
 | **Durum** | 0.9.0 · depo açık, CI yeşil; testler 221, LibreOffice 291/291, güvenlik taraması temiz; gerçek Excel'de (LTSC İngilizce/Türkçe menü ve Türkçe web Excel 365) örneklem yapıldı (§7.x–7.z); 0.7.0–0.9.0 içeriği gerçek Excel'de henüz denenmedi (§5.20–5.22) |
-| **Sunucu** | Yok (GitHub Pages). VPS gerekmiyor; gerekçe §6 |
+| **Sunucu** | Yok (Cloudflare Workers üzerinde statik yayın). VPS gerekmiyor; gerekçe §6 |
 
 **Tek cümle:** "Excel formülünü ezberletmek yerine Kesit verisinde yazdırıyor; cevabı gördüğünüz tabloda ve sayıları değiştirilmiş gizli bir kopyada denetleyip hatanın nedenini söylüyor."
 
@@ -44,7 +44,7 @@
 ## 3. Mimari ve veri akışı
 
 ```
-                      ┌──────────────────────── docs/ (GitHub Pages) ────────────────────────┐
+                      ┌──────────────────────── docs/ (statik yayın) ─────────────────────────┐
  Tarayıcı ──hash──▶   │ js/app.js ─▶ js/sayfalar.js ─▶ js/izgara.js / pivot-ui.js / sorgu-ui.js│
                       │                       │                    │                         │
                       │                       ▼                    ▼                         │
@@ -507,7 +507,7 @@ Kullanıcı Bilengo ve Momentum Plus kurslarına ve eğitmenlerin kendi siteleri
 
 ## 6. Sunucu ve yayın
 
-- **GitHub Pages**, kökten. `index.html` + `yonlendir.js` → `docs/`. Satır içi betik yok (diğer Kesit depolarındaki satır içi yönlendirmeden farklı; CSP gereği).
+- **Cloudflare Workers**, `main` dalından (15.12.2026'ya kadar GitHub Pages; o adres artık yönlendirir). `index.html` + `yonlendir.js` → `docs/`. Satır içi betik yok (diğer Kesit depolarındaki satır içi yönlendirmeden farklı; CSP gereği).
 - **CSP** (`docs/index.html` meta): `default-src 'self'; script-src 'self'; style-src 'self'; … object-src 'none'; form-action 'none'`. Pages başlık eklemeye izin vermediği için HSTS, `X-Frame-Options` gibi başlıklar yok; `github.io` HTTPS'i zorlar.
 - **VPS neden gerekmiyor?** Kalıcı ortak veri, giriş, sunucu tarafı hesap yok. **VPS ne zaman gerekir?** Öğretmen paneli (öğrenci ilerlemesini toplamak), sınıf/kurum hesapları, ortak sıralama ya da yapay zekâ ile formül açıklama eklenirse.
 - **Ölçüm:** yok. Proje "veri cihazdan çıkmaz" sözü veriyor; karar `ysfdurak.com/sunucu/olcum/kapsam.json` → `soz`.
