@@ -1,0 +1,22 @@
+{
+ "onEk": "excel",
+ "disari": [
+  ".github/",
+  "tests/",
+  "tools/",
+  "README.md",
+  "DURUM.md",
+  "INGILIZCE-TUR.md",
+  "KURULUM.md",
+  "SECURITY.md",
+  "NASIL.md",
+  "KALAN-GOREVLER.md",
+  "RELEASE_NOTES.md",
+  "PROJE_REHBERI.md",
+  "release-manifest.json",
+  "mcp/",
+  "package.json",
+  "docs/MCP.md",
+  "docs/PROJE_REHBERI.md"
+ ]
+}

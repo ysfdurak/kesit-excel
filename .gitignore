@@ -10,3 +10,5 @@ __pycache__/
 !tests/fixtures/*.xlsx
 !docs/indir/*.xlsx
 /tmp/
+dist/
+.wrangler/
