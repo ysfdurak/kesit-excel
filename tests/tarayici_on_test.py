@@ -1,0 +1,65 @@
+"""Tarayıcı ön test denetimleri (ön test 18 Aralık 2026). Çalıştırma: python3 tests/tarayici_on_test.py
+Playwright Chromium ister.
+1) İki sekme: bir sekmenin kaydı öbüründe çözülen alıştırmayı silmemeli (eskiden son yazan kazanıyordu).
+2) Yedekten geri yükleme: eskiden yedek bu cihazdaki ilerlemenin yerine geçiyordu (yeni ilerleme siliniyordu) ve "e"
+   kimlikli 125 ek alıştırma yedekten düşüyordu. Artık birleştirir, hiçbir şey silinmez."""
+import functools, http.server, json, os, sys, tempfile, threading
+from playwright.sync_api import sync_playwright
+
+KOK = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/docs'
+ANAHTAR = 'kesit-excel-v1'
+
+
+class Sessiz(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *a):
+        pass
+
+
+def main():
+    srv = http.server.ThreadingHTTPServer(('127.0.0.1', 0), functools.partial(Sessiz, directory=KOK))
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    adres = f'http://127.0.0.1:{srv.server_address[1]}/'
+    hatalar, sorun = [], []
+    with sync_playwright() as p:
+        tarayici = p.chromium.launch()
+        ctx = tarayici.new_context(service_workers='block')
+        b = ctx.new_page(); b.on('pageerror', lambda e: hatalar.append(str(e)))
+        b.goto(adres + '#ders/m2-d6'); b.wait_for_selector('#iz2-fx', timeout=60000)
+        a = ctx.new_page(); a.on('pageerror', lambda e: hatalar.append(str(e)))
+        a.goto(adres); a.wait_for_timeout(1500)
+        a.evaluate("""(k) => { const o = JSON.parse(localStorage.getItem(k) || 'null') || {surum: 1, dersler: {}, rol: null, tema: null, seviye: null, son: null};
+          o.dersler['m9-d1'] = {a: {e1: 111}, t: null}; localStorage.setItem(k, JSON.stringify(o)); }""", ANAHTAR)
+        b.wait_for_timeout(500)
+        # B sekmesi (A'nın yazdığını okumamış) m2-d6 / a1'i çözer: alıştırma tamam kaydı yazar
+        b.fill('#iz2-fx', '=BÜYÜK(I2:I241;2)'); b.locator('#iz2-fx').press('Enter'); b.wait_for_timeout(300)
+        b.evaluate("() => { const fx = document.querySelector('#iz2-fx'); let e = fx; for (let i = 0; i < 8 && e; i++) { const btn = [...e.querySelectorAll('button')].find(x => /Denetle/.test(x.innerText)); if (btn) { btn.click(); return; } e = e.parentElement; } }")
+        b.wait_for_timeout(800)
+        son = json.loads(a.evaluate('(k) => localStorage.getItem(k)', ANAHTAR) or '{}')
+        d = son.get('dersler') or {}
+        if 'e1' not in ((d.get('m9-d1') or {}).get('a') or {}):
+            sorun.append("iki sekme: A sekmesinde çözülen m9-d1/e1 silindi")
+        if not ((d.get('m2-d6') or {}).get('a') or {}):
+            sorun.append('iki sekme: B sekmesinin kendi çözümü kaydedilmedi (test B tarafında kayıt tetikleyemedi)')
+        # Yedekten geri yükleme birleştirmeli
+        c = ctx.new_page(); c.on('pageerror', lambda e: hatalar.append(str(e)))
+        c.goto(adres + '#ilerleme'); c.wait_for_selector('#yedek-dosya', state='attached')
+        yedek = {'uygulama': 'Kesit Excel', 'tarih': '2026-12-01', 'surum': 1, 'dersler': {'m14-d1': {'a': {'e1': 5, 'a1': 6}, 't': None}}, 'rol': None, 'tema': None}
+        with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
+            json.dump(yedek, f)
+        c.set_input_files('#yedek-dosya', f.name); c.wait_for_timeout(1000); os.unlink(f.name)
+        son = json.loads(c.evaluate('(k) => localStorage.getItem(k)', ANAHTAR) or '{}')
+        d = son.get('dersler') or {}
+        if 'm2-d6' not in d or 'm9-d1' not in d:
+            sorun.append('yedek: geri yükleme bu cihazdaki ilerlemeyi sildi (' + ', '.join(sorted(d)) + ')')
+        if 'e1' not in ((d.get('m14-d1') or {}).get('a') or {}):
+            sorun.append("yedek: 'e' kimlikli ek alıştırma (m14-d1/e1) yedekten düştü")
+        tarayici.close()
+    srv.shutdown()
+    if hatalar: sorun.append('sayfa hatası: ' + hatalar[0][:200])
+    if sorun:
+        print('TARAYICI ÖN TEST: KIRMIZI\n- ' + '\n- '.join(sorun)); sys.exit(1)
+    print('TARAYICI ÖN TEST: TEMİZ (iki sekme ve yedekten geri yükleme ilerlemeyi koruyor)')
+
+
+if __name__ == '__main__':
+    main()

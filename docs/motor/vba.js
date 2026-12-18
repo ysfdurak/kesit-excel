@@ -278,7 +278,9 @@ export class Makro {
       if (e instanceof Cikis) throw e;
       if (this.hataDevam && !(e.message || '').startsWith('Makro çok uzun')) return; // On Error Resume Next
       if (e instanceof VbaHata) { if (e.satir == null) e.satir = d.no; throw e; }
-      throw new VbaHata(e.message, d.no);
+      // Kendini durmadan çağıran yordam: tarayıcının İngilizce iletisi yerine Excel'in karşılığı (çalışma zamanı hatası 28)
+      const yigin = e instanceof RangeError && /call stack/i.test(e.message || '');
+      throw new VbaHata(yigin ? 'Yığın alanı yetersiz (hata 28): bir yordam kendini durmadan çağırıyor olabilir; çıkış koşulunu kontrol edin.' : e.message, d.no);
     }
   }
   deyimIc(d, k) {
