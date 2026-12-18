@@ -1,5 +1,6 @@
 // Ön test (18 Aralık 2026): kendini durmadan çağıran yordam tarayıcının İngilizce "Maximum call stack size exceeded"
-// iletisini gösteriyordu; Excel'in karşılığı çalışma zamanı hatası 28 (Yığın alanı yetersiz). (On Error Resume Next varken VBA'da da
+// iletisini gösteriyordu (CI'daki Node'da yığın taşması iletiyi düzeltmeye çalışan düzenli ifadeyi de bozuyordu); artık yordam
+// çağrı derinliği 300'de Excel'in karşılığı çalışma zamanı hatası 28 (Yığın alanı yetersiz) verilir. (On Error Resume Next varken VBA'da da
 // hata üst çerçevede yakalanıp makro biter; o durum değiştirilmedi.)
 import test from 'node:test';
 import assert from 'node:assert/strict';
