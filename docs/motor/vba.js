@@ -5,7 +5,7 @@ import { adres, adresCoz, alanCoz, harfSutun, sutunHarf, hataMi, Hata, H, islevA
 import { ISLEVLER } from './islevler.js';
 import { seriden, seriye, bicimle, trSayi } from './tarih.js';
 
-export const VBA_SINIR = { adim: 2_000_000, hucre: 300_000, cikti: 2000, satir: 1048576, sutun: 16384 };
+export const VBA_SINIR = { adim: 2_000_000, hucre: 300_000, cikti: 2000, satir: 1048576, sutun: 16384, derinlik: 300 };
 const BUYUK = s => String(s).toUpperCase();
 class VbaHata extends Error { constructor(m, satir) { super(m); this.satir = satir; } }
 class Cikis { constructor(tur) { this.tur = tur; } }            // Exit For/Do/Sub/Function
@@ -263,6 +263,15 @@ export class Makro {
   yaz(metin, tur = 'msgbox') { if (this.cikti.length < VBA_SINIR.cikti) this.cikti.push({ tur, metin: String(metin) }); }
 
   cagir(y, argDegerleri) {
+    // Kendini durmadan çağıran yordam: tarayıcının yığını taşıp İngilizce "Maximum call stack size exceeded" iletisi
+    // vermeden önce Excel'in karşılığı olan çalışma zamanı hatası 28 verilir (ön test 18 Aralık 2026).
+    this.derinlik = (this.derinlik || 0) + 1;
+    try {
+      if (this.derinlik > VBA_SINIR.derinlik) throw new VbaHata('Yığın alanı yetersiz (hata 28): bir yordam kendini durmadan çağırıyor olabilir; çıkış koşulunu kontrol edin.');
+      return this.cagirIc(y, argDegerleri);
+    } finally { this.derinlik--; }
+  }
+  cagirIc(y, argDegerleri) {
     const kapsam = { degisken: new Map(), with: [] };
     y.parametreler.forEach((p, i) => kapsam.degisken.set(BUYUK(p.ad), argDegerleri[i] !== undefined ? argDegerleri[i] : p.vars ? this.deger(p.vars, kapsam) : BOS));
     if (y.tur === 'FUNCTION') kapsam.degisken.set(BUYUK(y.ad), BOS);
