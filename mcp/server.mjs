@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Kesit Excel MCP sunucusu (stdio, yerel). Web uygulamasıyla aynı motoru (docs/motor) kullanır; ağa çıkmaz, dosya yazmaz.
-// Kullanım: node server.mjs <izinli klasör> [...]   (klasör verilmezse ev klasörü; yalnız formul_hesapla'nın CSV okuması için)
+// Kullanım: node server.mjs <izinli klasör> [...]   (klasör verilmezse dosya okunmaz; yalnız formul_hesapla'nın CSV okuması için)
 import os from 'node:os';
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
@@ -22,13 +22,16 @@ import { SAYFALAR } from '../docs/icerik/sayfalar.js';
 import { ROLLER } from '../docs/icerik/ekler.js';
 
 const SURUM = '0.6.2';
-const ROOTS = (process.argv.slice(2).filter(a => !a.startsWith('--')).length ? process.argv.slice(2).filter(a => !a.startsWith('--')) : [os.homedir()]).map(r => path.resolve(r));
+// Tur 2 (19 Aralık 2026): klasör verilmezse eskiden bütün ev klasörü izinliydi (README "yalnız verdiğiniz izinli klasör" diyor);
+// CSV içindeki bir istem enjeksiyonu ev klasöründeki herhangi bir .txt/.csv dosyasını okutabiliyordu. Artık klasör yoksa dosya okunmaz.
+const ROOTS = process.argv.slice(2).filter(a => !a.startsWith('--')).map(r => path.resolve(r));
 const inside = real => ROOTS.some(r => real === r || real.startsWith(r.endsWith(path.sep) ? r : r + path.sep));
 const MAKS_CSV = 5 * 1024 * 1024, MAKS_HUCRE = 200000;
 const text = s => ({ content: [{ type: 'text', text: s }] });
 const hata = s => ({ content: [{ type: 'text', text: s }], isError: true });
 
 async function okunacak(p) {
+  if (!ROOTS.length) throw new Error('Dosya okuma kapalı: sunucu izinli klasör verilmeden başlatıldı. Örnek: node server.mjs C:\\Veriler');
   let real; try { real = await fs.realpath(path.resolve(p)); } catch { throw new Error(`Dosya yok: ${p}`); }
   if (!inside(real)) throw new Error(`İzinli klasörlerin dışı okunmaz: ${p}. İzinli: ${ROOTS.join(', ')}`);
   const st = await fs.stat(real); if (!st.isFile()) throw new Error(`Dosya değil: ${p}`);
