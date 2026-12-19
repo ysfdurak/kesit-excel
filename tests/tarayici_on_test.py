@@ -32,7 +32,7 @@ def main():
         b.wait_for_timeout(500)
         # B sekmesi (A'nın yazdığını okumamış) m2-d6 / a1'i çözer: alıştırma tamam kaydı yazar
         b.fill('#iz2-fx', '=BÜYÜK(I2:I241;2)'); b.locator('#iz2-fx').press('Enter'); b.wait_for_timeout(300)
-        b.evaluate("() => { const fx = document.querySelector('#iz2-fx'); let e = fx; for (let i = 0; i < 8 && e; i++) { const btn = [...e.querySelectorAll('button')].find(x => /Denetle/.test(x.innerText)); if (btn) { btn.click(); return; } e = e.parentElement; } }")
+        b.evaluate("() => { const fx = document.querySelector('#iz2-fx'); let e = fx; for (let i = 0; i < 8 && e; i++) { const btn = [...e.querySelectorAll('button')].find(x => /Kontrol et/.test(x.innerText)); if (btn) { btn.click(); return; } e = e.parentElement; } }")
         b.wait_for_timeout(800)
         son = json.loads(a.evaluate('(k) => localStorage.getItem(k)', ANAHTAR) or '{}')
         d = son.get('dersler') or {}

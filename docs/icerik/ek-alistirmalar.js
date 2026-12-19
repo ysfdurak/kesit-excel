@@ -135,7 +135,7 @@ export const EK_ALISTIRMALAR = {
     { id: `e2`, soru: `N2'ye LET ile ortalama birim fiyatın üstündeki satır sayısını yazın (ortalamayı bir kez hesaplayın).`, sayfa: S, hedef: `N2`, cozum: `=LET(o;ORTALAMA(I2:I241);EĞERSAY(I2:I241;">"&o))`, gerekli: [`LET`], ipuclari: [`Ortalamayı o adıyla saklayın.`] },
   ],
   'm9-d1': [
-    { id: `e1`, soru: `Bayi sayfasında I3:I13'e Tutar (D) hücresi sayı olarak çevrilemiyorsa "Kontrol et", çevrilebiliyorsa boş yazın.`, sayfa: `Bayi`, hedef: `I3:I13`, cozum: `=EĞER(EHATALIYSA(SAYIDEĞERİ(D3;",";"."));"Kontrol et";"")`, gerekli: [`ISERROR`], ipuclari: [`EHATALIYSA(SAYIDEĞERİ(…)).`] },
+    { id: `e1`, soru: `Bayi sayfasında I3:I13'e EHATALIYSA ile Tutar (D) hücresi sayı olarak çevrilemiyorsa "Kontrol et", çevrilebiliyorsa boş yazın.`, sayfa: `Bayi`, hedef: `I3:I13`, cozum: `=EĞER(EHATALIYSA(SAYIDEĞERİ(D3;",";"."));"Kontrol et";"")`, gerekli: [`ISERROR`], ipuclari: [`EHATALIYSA(SAYIDEĞERİ(…)).`] },
     { id: `e2`, soru: `Bayi sayfasında J3'e çevrilebilen tutarların toplamını tek formülle yazın.`, sayfa: `Bayi`, hedef: `J3`, cozum: `=TOPLA(EĞERHATA(SAYIDEĞERİ(D3:D13;",";".");0))`, varyantsiz: true, ipuclari: [`SAYIDEĞERİ aralığa uygulanır; hataları 0 yapıp toplayın.`] },
   ],
   'm9-d2': [

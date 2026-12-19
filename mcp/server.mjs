@@ -35,7 +35,8 @@ async function okunacak(p) {
   let real; try { real = await fs.realpath(path.resolve(p)); } catch { throw new Error(`Dosya yok: ${p}`); }
   if (!inside(real)) throw new Error(`İzinli klasörlerin dışı okunmaz: ${p}. İzinli: ${ROOTS.join(', ')}`);
   const st = await fs.stat(real); if (!st.isFile()) throw new Error(`Dosya değil: ${p}`);
-  if (!/\.(csv|txt|tsv)$/i.test(real)) throw new Error('Yalnız .csv, .tsv ya da .txt okunur');
+  // Yalnız .csv/.tsv (karar 19 Aralık 2026): .txt en çok not ve parola dosyası adı; CSV ihtiyacı .csv/.tsv ile karşılanıyor.
+  if (!/\.(csv|tsv)$/i.test(real)) throw new Error('Yalnız .csv ya da .tsv okunur');
   if (st.size > MAKS_CSV) throw new Error('Dosya 5 MB\'tan büyük');
   return real;
 }

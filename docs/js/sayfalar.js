@@ -24,17 +24,17 @@ import * as D from './durum.js';
 const dersBul = id => DERSLER.find(d => d.id === id);
 const alistirmaYonergesi = d => {
   const t = new Set(d.alistirmalar.map(a => a.tur || 'formul'));
-  if (t.has('dogrulama')) return 'Kuralı ekleyin, tablodaki "Geçersiz verileri işaretle" ile mevcut veriyi görün, kural alanındaki bir hücreye değer yazarak deneyin, sonra Denetle. Denetçi mevcut verideki geçersiz hücreleri ve deneme girişlerini çözümle karşılaştırır.';
-  if (t.has('birlestir')) return 'Birleştir kutusuna her ayın aralığını ekleyin, işlevi ve etiket kutularını seçin, Tamam ile sonucu görün, sonra Denetle.';
-  if (t.has('gelismisFiltre')) return 'Ölçütleri tablodaki açık (düzenlenebilir) alana yazın: ilk satıra başlıklar, altına koşullar. Gelişmiş Filtre kutusuna liste ve ölçüt aralığını yazıp Tamam ile sonucu görün, sonra Denetle.';
-  if (t.has('hedefAra') || t.has('cozucu') || t.has('veriTablosu')) return 'Aracın kutularını doldurup çalıştırın; tablo yeniden hesaplanır. Sonra Denetle: denetçi seçtiğiniz hücreleri ve bulunan sonucu çözümle karşılaştırır.';
+  if (t.has('dogrulama')) return 'Kuralı ekleyin, tablodaki "Geçersiz verileri işaretle" ile mevcut veriyi görün, kural alanındaki bir hücreye değer yazarak deneyin, sonra Kontrol et. Denetçi mevcut verideki geçersiz hücreleri ve deneme girişlerini çözümle karşılaştırır.';
+  if (t.has('birlestir')) return 'Birleştir kutusuna her ayın aralığını ekleyin, işlevi ve etiket kutularını seçin, Tamam ile sonucu görün, sonra Kontrol et.';
+  if (t.has('gelismisFiltre')) return 'Ölçütleri tablodaki açık (düzenlenebilir) alana yazın: ilk satıra başlıklar, altına koşullar. Gelişmiş Filtre kutusuna liste ve ölçüt aralığını yazıp Tamam ile sonucu görün, sonra Kontrol et.';
+  if (t.has('hedefAra') || t.has('cozucu') || t.has('veriTablosu')) return 'Aracın kutularını doldurup çalıştırın; tablo yeniden hesaplanır. Sonra Kontrol et: denetçi seçtiğiniz hücreleri ve bulunan sonucu çözümle karşılaştırır.';
   if (t.has('bicim')) return 'Biçim kodunu yazın; önizleme tablosu her değerin nasıl görüneceğini gösterir. Sonra Denetle.';
   if (t.has('hucreBul')) return 'Formül denetimi düğmeleriyle (Etkileyenleri izle, Formülü değerlendir) hatanın kaynağını bulun ve hücre adresini yazın.';
-  if (t.has('makro')) return 'Makroyu düzenleyiciye yazın, Çalıştır ile sonucu tabloda görün, sonra Denetle. Denetçi makroyu görünen tabloda ve satır sayısı farklı gizli bir kopyada çalıştırır.';
-  if (t.has('grafik') || t.has('pivotGrafik') || t.has('pano')) return 'Grafiği soruya göre kurun, sonra Denetle. Denetçi türü, veri aralığını ve ayarları (eksen, yığın, başlık) kontrol eder.';
-  if (t.has('kosullu')) return 'Kural yöneticisinden kuralı ekleyin, tabloda sonucu görün, sonra Denetle. Kural gizli bir kopyada da denenir.';
-  if (t.size === 1 && t.has('secmeli')) return 'Bir seçenek işaretleyip Denetle\'ye basın.';
-  return 'Formülü hedef hücreye (yeşil çerçeve) yazın, Yaz\'a basın, sonra Denetle. Alan hedeflerinde ilk hücreye yazmanız yeter: denetçi formülü alanın tamamına kopyalayıp dener.';
+  if (t.has('makro')) return 'Makroyu düzenleyiciye yazın, Çalıştır ile sonucu tabloda görün, sonra Kontrol et. Denetçi makroyu görünen tabloda ve satır sayısı farklı gizli bir kopyada çalıştırır.';
+  if (t.has('grafik') || t.has('pivotGrafik') || t.has('pano')) return 'Grafiği soruya göre kurun, sonra Kontrol et. Denetçi türü, veri aralığını ve ayarları (eksen, yığın, başlık) kontrol eder.';
+  if (t.has('kosullu')) return 'Kural yöneticisinden kuralı ekleyin, tabloda sonucu görün, sonra Kontrol et. Kural gizli bir kopyada da denenir.';
+  if (t.size === 1 && t.has('secmeli')) return 'Bir seçenek işaretleyip Kontrol et\'e basın.';
+  return 'Formülü hedef hücreye (yeşil çerçeve) yazın, Yaz\'a basın, sonra Kontrol et. Alan hedeflerinde ilk hücreye yazmanız yeter: denetçi formülü alanın tamamına kopyalayıp dener.';
 };
 const ATOLYELER = [['atolye', 'Formül'], ['pivot', 'Özet tablo'], ['sorgu', 'Power Query'], ['gorsel', 'Görselleştirme'], ['makro', 'Makro (VBA)']];
 const atolyeGecis = aktif => h('nav.atolye-gecis', { 'aria-label': 'Atölyeler' }, ATOLYELER.map(([k, a]) => k === aktif ? h('span.cip.secili', { 'aria-current': 'page' }, a) : h('a.cip', { href: '#' + k }, a)));
@@ -112,7 +112,7 @@ export function anaSayfa(main) {
         h('p', {}, rol ? `Öğrenme yolun: ${rol.ad}. ${rol.dersler.filter(id => D.dersBitti(id)).length}/${rol.dersler.length} ders tamam.` : 'Bir rol seçersen sana uygun ders sırasını gösteririz.'),
         link('yol', rol ? 'Yolumu göster' : 'Rol seç', 'text-link'))),
     h('div.section-head', {}, h('h2', {}, 'Nasıl öğrenilir'), h('p.muted', {}, 'Her ders aynı dört adımı izler.')),
-    h('div.learning-loop', {}, [['1', 'Anlat', 'Kısa anlatım: işlev ne yapar, hangi soruyu çözer, nerede yanıltır.'], ['2', 'Gör', 'Canlı örnek: formül hazır, hücrelere tıklayıp başvuruların rengini görün.'], ['3', 'Yap', 'Alıştırma: Satışlar, Personel, Teslimat gibi Kesit verilerinde formülü siz yazarsınız.'], ['4', 'Denetle', 'Cevap gizli bir kopyada da denenir; sonucu elle yazmak ya da $ unutmak yakalanır.']]
+    h('div.learning-loop', {}, [['1', 'Anlat', 'Kısa anlatım: işlev ne yapar, hangi soruyu çözer, nerede yanıltır.'], ['2', 'Gör', 'Canlı örnek: formül hazır, hücrelere tıklayıp başvuruların rengini görün.'], ['3', 'Yap', 'Alıştırma: Satışlar, Personel, Teslimat gibi Kesit verilerinde formülü siz yazarsınız.'], ['4', 'Kontrol et', 'Cevap gizli bir kopyada da denenir; sonucu elle yazmak ya da $ unutmak yakalanır.']]
       .map(([n, b, t]) => h('div.article', {}, h('span.level-code', {}, n), h('h3', {}, b), h('p', {}, t)))),
     h('div.section-head', {}, h('h2', {}, 'Seviyeler'), h('p.muted', {}, `${MODULLER.length} modül, temelden pano, makro ve Çözücü'ye.`)),
     h('div.climb', {}, ['temel', 'orta', 'ileri'].map(s => {
@@ -260,7 +260,7 @@ function alistirmaCiz(d, a, i) {
     const p = new PivotAlani({ tablo: SAYFALAR[a.sayfa], sayfaAd: a.sayfa }); alan = p.el;
     denetle = () => sonuc(pivotDenetle(a, SAYFALAR, p.yapi));
   } else if (YENI_TURLER[a.tur]) {
-    const y = YENI_TURLER[a.tur](a, false); alan = y.el;
+    const y = YENI_TURLER[a.tur](a, false, d); alan = y.el;
     denetle = () => sonuc(y.denetle());
   } else if (a.tur === 'sorgu') {
     const q = new SorguAlani({ kaynakAd: a.sayfa, kaynak: SAYFALAR[a.sayfa], kaynaklar: SAYFALAR }); alan = q.el;
@@ -269,14 +269,18 @@ function alistirmaCiz(d, a, i) {
     const k = kitapKur(a.hazirlik, a.sayfa, a);
     const { R, C } = boyut(a.sayfa, a.hedef, a.okunan, a.grafik?.alan, ...Object.keys(a.hazirlik || {}));
     const hd = alanCoz(a.hedef.includes(':') ? a.hedef : a.hedef + ':' + a.hedef);
+    // Taslak (karar 19 Aralık 2026): hedef hücreye yazılan formül yenilemede ve ders değişince durur
+    const fTaslak = D.taslakAl(d.id, a.id);
+    if (fTaslak != null) { try { k.yaz(a.sayfa, { r: hd.r1, c: hd.c1 }, fTaslak); k.hesapla(); } catch { /* bozuk taslak: başlangıç hâli */ } }
     const iz = new Izgara({ kitap: k, sayfa: a.sayfa, satirSayisi: R, sutunSayisi: C, bicimler: bicimler(a.sayfa), hedef: a.hedef, okunan: a.okunan, hedefBicim: a.bicim, ilkSecim: a.hedef.split(':')[0],
       duzenlenebilir: (r, c) => r >= hd.r1 && r <= hd.r2 && c >= hd.c1 && c <= hd.c2, denetim: !!a.denetimAraci, ozelBicim: a.ozelBicim });
+    { const onceki = iz.s.onDegis; iz.s.onDegis = () => { if (onceki) onceki(); const f = k.icerik(a.sayfa, hd.r1, hd.c1); D.taslakYaz(d.id, a.id, f == null ? '' : String(f)); }; }
     alan = h('div', {}, ...formulEkleri(a, k, iz), iz.el);
     denetle = () => { const f = k.icerik(a.sayfa, hd.r1, hd.c1); sonuc(formulDenetle(a, SAYFALAR, typeof f === 'string' ? f : f == null ? '' : String(f))); };
   }
   yerlestir(kutu, h('div.al-bas', {}, h('span.eyebrow', {}, `ALIŞTIRMA ${i + 1}${TUR_ETIKET[a.tur] ? ' · ' + TUR_ETIKET[a.tur] : ''}`), durumEt), h('h3', {}, bicimli(a.soru)),
     a.gerekli ? h('p.small-note.muted', {}, 'Kullanılacak işlev: ' + a.gerekli.map(g => EN_TR[g] || g).join(', ')) : null,
-    alan, h('div.btn-row', {}, h('button.btn.primary', { type: 'button', on: { click: () => denetle() } }, 'Denetle')), geri, ipucuKutu);
+    alan, h('div.btn-row', {}, h('button.btn.primary', { type: 'button', on: { click: () => denetle() } }, 'Kontrol et')), geri, ipucuKutu);
   if (D.alistirmaBitti(d.id, a.id)) kutu.classList.add('cozuldu');
   return kutu;
 }
@@ -457,9 +461,12 @@ const YENI_TURLER = {
     const pa = new PanoAlani({ tablo: SAYFALAR[a.sayfa], sayfaAd: a.sayfa, pano: ornek ? a.pano : a.baslangic });
     return { el: pa.el, denetle: () => panoDenetle(a, SAYFALAR, pa.pano) };
   },
-  makro(a, ornek) {
+  makro(a, ornek, d) {
     const { R, C } = boyut(a.sayfa, a.okunan, ...Object.keys(a.hazirlik || {}));
-    const m = new MakroAlani({ kitapYap: () => kitapKur(a.hazirlik, a.sayfa, a), sayfa: a.sayfa, satirSayisi: R, sutunSayisi: C, bicimler: bicimler(a.sayfa), kod: ornek ? a.kod : (a.baslangicKod || `Sub Cozum()\n    \nEnd Sub\n`), girdiler: a.girdiler, kaydedici: !!a.kaydedici || ornek });
+    // Taslak (karar 19 Aralık 2026): yazılan makro yenilemede ve ders değişince durur
+    const taslak = !ornek && d ? D.taslakAl(d.id, a.id) : null;
+    const m = new MakroAlani({ kitapYap: () => kitapKur(a.hazirlik, a.sayfa, a), sayfa: a.sayfa, satirSayisi: R, sutunSayisi: C, bicimler: bicimler(a.sayfa), kod: ornek ? a.kod : (taslak ?? a.baslangicKod ?? `Sub Cozum()\n    \nEnd Sub\n`), girdiler: a.girdiler, kaydedici: !!a.kaydedici || ornek,
+      onDegis: !ornek && d ? v => D.taslakYaz(d.id, a.id, v) : undefined });
     return { el: m.el, denetle: () => { m.kitapYenile(); m.calistir(); return makroDenetle(a, SAYFALAR, m.kod.value); } };
   },
   secmeli(a) {

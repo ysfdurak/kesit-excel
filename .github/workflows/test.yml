@@ -21,6 +21,8 @@ jobs:
         run: npm ci --prefix mcp --no-audit --no-fund
       - name: Motor, dersler, MCP
         run: npm test
+      - name: Ortak sözlük (beş Kesit'te aynı düğme ve ileti adları, karar 19 Aralık 2026)
+        run: node tests/ortak-sozluk.cjs
   tarayici-on-test:
     runs-on: ubuntu-latest
     steps:
@@ -40,3 +42,14 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libreoffice-calc python3-openpyxl
       - name: Karşılaştır
         run: python3 tools/lo_karsilastir.py
+  ekran:
+    # Ortak ekran testi (ysfdurak.com/sablonlar/ekran-testleri), karar 19 Aralık 2026
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: pip install playwright==1.* && python3 -m playwright install --with-deps chromium
+      - run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 -d docs > /dev/null 2>&1 &
+          sleep 1
+          python3 tests/ekran/ekran_testleri.py --adres http://127.0.0.1:8765/ --ayar tests/ekran/ekran.json
