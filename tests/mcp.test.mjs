@@ -110,6 +110,22 @@ test('MCP: izinli klasör verilmezse ev klasörü okunmaz', async () => {
   } finally { await client.close(); }
 });
 
+// Karar 19 Aralık 2026: izinli klasörde de yalnız .csv/.tsv okunur; .txt (not, parola dosyası) okunmaz
+test('MCP: izinli klasördeki .txt okunmaz, .tsv okunur', async () => {
+  const kl = await mkdtemp(path.join(os.tmpdir(), 'kesit-excel-izinli-'));
+  await writeFile(path.join(kl, 'notlar.txt'), 'kullanici,parola\nyusuf,Gizli123\n');
+  await writeFile(path.join(kl, 'veri.tsv'), 'ad\tadet\nA\t3\nB\t4\n');
+  const client = new Client({ name: 'test', version: '1.0.0' });
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(here, '../mcp/server.mjs'), kl] }));
+  try {
+    const r = await client.callTool({ name: 'formul_hesapla', arguments: { csv_dosya: path.join(kl, 'notlar.txt'), formul: '=Veri!A2:B2' } });
+    assert.ok(r.isError, '.txt okundu: ' + r.content[0].text.slice(0, 80));
+    assert.doesNotMatch(r.content[0].text, /Gizli123/);
+    const t = await client.callTool({ name: 'formul_hesapla', arguments: { csv_dosya: path.join(kl, 'veri.tsv'), formul: '=TOPLA(Veri!B2:B3)' } });
+    assert.ok(!t.isError, '.tsv okunmadı: ' + t.content[0].text.slice(0, 120));
+  } finally { await client.close(); }
+});
+
 // Tur 2: ek alıştırmalar (e1, e2…: 125 tane) MCP'de alınamıyor ve denetlenemiyordu (kimlik kalıbı yalnız a1…a9)
 test('MCP: ek alıştırma (e2) getirilir ve denetlenir', async () => {
   const client = new Client({ name: 'test', version: '1.0.0' });

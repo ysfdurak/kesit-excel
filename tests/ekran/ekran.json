@@ -1,0 +1,160 @@
+{
+ "_aciklama": "Kesit Excel ortak ekran testi (ysfdurak.com/sablonlar/ekran-testleri). Yerelde: python3 -m http.server 8765 -d docs & python3 tests/ekran/ekran_testleri.py --adres http://127.0.0.1:8765/ --ayar tests/ekran/ekran.json",
+ "diller": {
+  "tr": ""
+ },
+ "gorunum": [
+  390,
+  844
+ ],
+ "bekle_ms": 1500,
+ "sure_asimi_ms": 60000,
+ "ortak_oturum": true,
+ "hazirla": [
+  {
+   "js": "async () => { for (let i = 0; i < 100 && !(document.querySelector('main') && document.querySelector('main').innerText.trim().length > 40); i++) await new Promise(r => setTimeout(r, 300)); if (!(document.querySelector('main') && document.querySelector('main').innerText.trim().length > 40)) throw new Error('Kesit Excel açılmadı: sayfa boş (CSP ya da modül hatası)') }"
+  }
+ ],
+ "yok": {
+  "dil": "Kesit Türkçe bir eğitimdir; ?lang=en yalnız İngilizce tanıtım paneli ekler.",
+  "gecersiz": "Sayı ya da tarih girilen ayrı form alanı yok; ızgaraya yazılan her şey Excel gibi değer ya da formül olarak hesaplanır.",
+  "rastgele": "İlerleme kuralları (iki sekme, yedekten geri yükleme) tests/tarayici_on_test.py'de; taslak ve ileti kuralları tests/kararlar-19-aralik.test.mjs'de.",
+  "dosya": "Excel kitapları sunucudan hazır gelir (docs/indir) ve tools/lo_karsilastir.py LibreOffice'te sayı sayı denetler."
+ },
+ "esit": [
+  {
+   "ad": "Ders sayısı: ana sayfa = Dersler",
+   "kaynaklar": [
+    {
+     "ad": "ana sayfa",
+     "sayfa": "",
+     "desen": "([\\d.]+) ders"
+    },
+    {
+     "ad": "Dersler",
+     "sayfa": "#dersler",
+     "js": "() => document.querySelectorAll('a[href^=\"#ders/\"]').length"
+    }
+   ]
+  }
+ ],
+ "taslak": [
+  {
+   "ad": "Makro alıştırması",
+   "sayfa": "#ders/m14-d2",
+   "alan": "#al-m14-d2-a1 .vba-kod",
+   "deger": "' taslak satiri",
+   "olaylar": [
+    "yenile"
+   ]
+  }
+ ],
+ "bos": [
+  {
+   "ad": "Boş seçmeli cevap",
+   "sayfa": "#ders/m1-d1",
+   "adimlar": [
+    {
+     "js": "() => { const f = document.querySelector('fieldset.secmeli'); if (!f) throw new Error('seçmeli alıştırma yok'); f.scrollIntoView() }"
+    }
+   ],
+   "gonder": "fieldset.secmeli ~ .btn-row button, .al-kutu:has(fieldset.secmeli) .btn-row button",
+   "degismez": "() => JSON.stringify(JSON.parse(localStorage.getItem('kesit-excel-v1') || '{}').dersler || {})"
+  }
+ ],
+ "iki_sekme": [
+  {
+   "ad": "İki sekmede yazılan makro taslakları",
+   "sayfa": "#ders/m14-d2",
+   "hazirla_b": [
+    {
+     "git": "#ders/m14-d3"
+    },
+    {
+     "bekle": 1500
+    }
+   ],
+   "a": [
+    {
+     "js": "() => { const t = document.querySelector('#al-m14-d2-a1 .vba-kod'); t.value = 'Sub A()\\nEnd Sub\\n'; t.dispatchEvent(new Event('input', {bubbles: true})) }"
+    },
+    {
+     "bekle": 1200
+    }
+   ],
+   "b": [
+    {
+     "js": "() => { const t = document.querySelector('#al-m14-d3-a1 .vba-kod'); t.value = 'Sub B()\\nEnd Sub\\n'; t.dispatchEvent(new Event('input', {bubbles: true})) }"
+    },
+    {
+     "bekle": 1200
+    }
+   ],
+   "kontrol": "() => { const t = JSON.parse(localStorage.getItem('kesit-excel-v1') || '{}').taslak || {}; const v = Object.values(t).map(x => x.v).join(' | '); return v.includes('Sub A()') && v.includes('Sub B()') || 'kayıttaki taslaklar: ' + v.slice(0, 120) }"
+  }
+ ],
+ "duzen": [
+  {
+   "ad": "Ana sayfa",
+   "sayfa": "",
+   "haric": ".adkutu, div.hero-main:has(> .stripe)",
+   "_haric_neden": "Karşılamadaki dekoratif şerit köşeden bilerek taşar ve kırpılır (yazı değil)."
+  },
+  {
+   "ad": "Yolum",
+   "sayfa": "#yol"
+  },
+  {
+   "ad": "Dersler",
+   "sayfa": "#dersler",
+   "haric": ".adkutu, summary > .muted",
+   "_haric_neden": "Modül satırındaki '0/9' yanındaki ▾ işareti kapalıyken döndürülür (transform); yazı tam görünür, ölçülen taşma süs işaretinindir."
+  },
+  {
+   "ad": "Ders (formül)",
+   "sayfa": "#ders/m9-d1"
+  },
+  {
+   "ad": "Ders (makro)",
+   "sayfa": "#ders/m14-d2",
+   "haric": ".adkutu, td",
+   "_haric_neden": "Makro önizleme ızgarası kendi içinde kayar; sayfa sonunda alt menünün arkasındaki satırlar ızgara kaydırılınca görünür."
+  },
+  {
+   "ad": "Pratik (Formül atölyesi)",
+   "sayfa": "#atolye",
+   "haric": ".adkutu, td",
+   "_haric_neden": "Atölye ızgarası kendi içinde kayar; sayfa sonunda alt menünün arkasındaki satırlar ızgara kaydırılınca görünür."
+  },
+  {
+   "ad": "Özet tablo",
+   "sayfa": "#pivot"
+  },
+  {
+   "ad": "Power Query",
+   "sayfa": "#sorgu",
+   "artik_izin": [
+    "null"
+   ],
+   "_artik_izin_neden": "M dilinde null bir değerdir; sorgu önizlemesinde bilerek görünür."
+  },
+  {
+   "ad": "İşlev rehberi",
+   "sayfa": "#islevler"
+  },
+  {
+   "ad": "Seviye testi",
+   "sayfa": "#seviye"
+  },
+  {
+   "ad": "İlerlemem",
+   "sayfa": "#ilerleme"
+  },
+  {
+   "ad": "Sık hatalar",
+   "sayfa": "#hatalar"
+  }
+ ],
+ "duzen_haric": ".adkutu",
+ "_duzen_haric_neden": "Ad kutusu Excel'deki gibi dar (hücre adresi, ör. G3); bilinçli tasarım."
+}

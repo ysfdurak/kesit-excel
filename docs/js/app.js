@@ -1,5 +1,5 @@
 // Kesit Excel kabuğu: hash yönlendirme, menü, tema, mobil sekmeler, İngilizce tur.
-import { temizle, h, yerlestir } from './yardim.js';
+import { temizle, h, yerlestir, bildir } from './yardim.js';
 import * as S from './sayfalar.js';
 import * as D from './durum.js';
 import { DERSLER } from '../icerik/dersler.js';
@@ -54,3 +54,5 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape') document.get
 document.getElementById('search-shortcut')?.addEventListener('click', () => { location.hash = '#islevler'; setTimeout(() => document.getElementById('is-ara')?.focus(), 50); });
 window.addEventListener('hashchange', git);
 git();
+// Kayıt yazılamayınca beş Kesit'te aynı ileti (ortak sözlük, karar 19 Aralık 2026); durum.js bir kez yayınlar
+window.addEventListener('kesit-kayit-hatasi', e => bildir(e.detail));
