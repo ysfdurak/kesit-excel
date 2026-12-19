@@ -109,3 +109,15 @@ test('MCP: izinli klasör verilmezse ev klasörü okunmaz', async () => {
     assert.doesNotMatch(r.content[0].text, /Gizli123/);
   } finally { await client.close(); }
 });
+
+// Tur 2: ek alıştırmalar (e1, e2…: 125 tane) MCP'de alınamıyor ve denetlenemiyordu (kimlik kalıbı yalnız a1…a9)
+test('MCP: ek alıştırma (e2) getirilir ve denetlenir', async () => {
+  const client = new Client({ name: 'test', version: '1.0.0' });
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(here, '../mcp/server.mjs'), os.tmpdir()] }));
+  try {
+    const g = await client.callTool({ name: 'alistirma_getir', arguments: { ders: 'm1-d2', alistirma: 'e2' } });
+    assert.ok(!g.isError, g.content[0].text.slice(0, 120)); assert.match(g.content[0].text, /KDV/);
+    const d = await client.callTool({ name: 'alistirma_denetle', arguments: { ders: 'm1-d2', alistirma: 'e2', formul: '=I2/1,2' } });
+    assert.ok(!d.isError); assert.equal(JSON.parse(d.content[0].text).tamam, true);
+  } finally { await client.close(); }
+});

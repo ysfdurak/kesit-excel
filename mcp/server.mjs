@@ -197,7 +197,7 @@ server.registerTool('alistirma_getir', {
   description: 'Kesit Excel derslerinden alıştırma getirir: soru, kullanılan sayfa ve sütunlar, hedef hücre ve ipuçları. Çözüm yalnız cozum_goster: true ile döner. Ders verilmezse ders listesi (ya da rolün sırası) döner.',
   inputSchema: z.object({
     ders: z.string().regex(/^m\d{1,2}-d\d$/).optional().describe('Ders kimliği, ör. m4-d3'),
-    alistirma: z.string().regex(/^a\d$/).optional().describe('Alıştırma kimliği (a1, a2…). Yoksa dersin ilk alıştırması'),
+    alistirma: z.string().regex(/^[ae]\d$/).optional().describe('Alıştırma kimliği (a1, a2… ya da ek alıştırma e1, e2…). Yoksa dersin ilk alıştırması'),
     rol: z.enum(ROLLER.map(r => r.id)).optional().describe('Ders verilmezse bu rolün sırası listelenir'),
     cozum_goster: z.boolean().optional(),
   }),
@@ -217,7 +217,7 @@ server.registerTool('alistirma_denetle', {
   title: 'Alıştırma denetle',
   description: 'Bir alıştırmanın cevabını Kesit Excel denetçisiyle denetler. Formül alıştırmalarında cevap hem görünen tabloda hem de sayıları değiştirilmiş gizli bir kopyada çözümle karşılaştırılır. Özet tablo alıştırmasında pivot yapısı, Power Query alıştırmasında adım listesi verilir.',
   inputSchema: z.object({
-    ders: z.string().regex(/^m\d{1,2}-d\d$/), alistirma: z.string().regex(/^a\d$/),
+    ders: z.string().regex(/^m\d{1,2}-d\d$/), alistirma: z.string().regex(/^[ae]\d$/),
     formul: z.string().max(SINIR.uzunluk).optional().describe('Formül alıştırması için; alan hedeflerinde ilk hücrenin formülü'),
     pivot: PIVOT.optional().describe('Özet tablo ya da pivot grafik alıştırması için yapı'),
     grafik: GRAFIK_SECENEK.extend({ alan: z.string().regex(/^[A-Z]{1,3}\d+:[A-Z]{1,3}\d+$/).optional(), seriYonu: z.enum(['otomatik', 'sutun', 'satir']).optional() }).optional().describe('Grafik alıştırması: tür ve ayarlar; veri aralığı alan ile (ör. A1:D5). Pivot grafikte pivot ile birlikte verilir'),
