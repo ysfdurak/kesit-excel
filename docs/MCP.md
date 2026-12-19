@@ -22,7 +22,7 @@ Node 20 ya da üstü gerekir. `claude_desktop_config.json`:
 }
 ```
 
-Sondaki klasör(ler) **izinli klasörlerdir**: `formul_hesapla` yalnız bunların içindeki `.csv`/`.tsv` dosyalarını okuyabilir (`.txt` okunmaz: not ve parola dosyası olabilir) (en fazla 5 MB). Klasör verilmezse ev klasörü kullanılır. Sunucu dosya **yazmaz**, ağa çıkmaz.
+Sondaki klasör(ler) **izinli klasörlerdir**: `formul_hesapla` yalnız bunların içindeki `.csv`/`.tsv` dosyalarını okuyabilir (`.txt` okunmaz: not ve parola dosyası olabilir) (en fazla 5 MB). Klasör verilmezse dosya okuma kapalıdır ("Dosya okuma kapalı" hatası); formüller yine çalışır. Sunucu dosya **yazmaz**, ağa çıkmaz.
 
 ## Araçlar
 
