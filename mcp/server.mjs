@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Kesit Excel MCP sunucusu (stdio, yerel). Web uygulamasıyla aynı motoru (docs/motor) kullanır; ağa çıkmaz, dosya yazmaz.
-// Kullanım: node server.mjs <izinli klasör> [...]   (klasör verilmezse ev klasörü; yalnız formul_hesapla'nın CSV okuması için)
+// Kullanım: node server.mjs <izinli klasör> [...]   (klasör verilmezse dosya okunmaz; yalnız formul_hesapla'nın CSV okuması için)
 import os from 'node:os';
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
@@ -22,13 +22,16 @@ import { SAYFALAR } from '../docs/icerik/sayfalar.js';
 import { ROLLER } from '../docs/icerik/ekler.js';
 
 const SURUM = '0.6.2';
-const ROOTS = (process.argv.slice(2).filter(a => !a.startsWith('--')).length ? process.argv.slice(2).filter(a => !a.startsWith('--')) : [os.homedir()]).map(r => path.resolve(r));
+// Tur 2 (19 Aralık 2026): klasör verilmezse eskiden bütün ev klasörü izinliydi (README "yalnız verdiğiniz izinli klasör" diyor);
+// CSV içindeki bir istem enjeksiyonu ev klasöründeki herhangi bir .txt/.csv dosyasını okutabiliyordu. Artık klasör yoksa dosya okunmaz.
+const ROOTS = process.argv.slice(2).filter(a => !a.startsWith('--')).map(r => path.resolve(r));
 const inside = real => ROOTS.some(r => real === r || real.startsWith(r.endsWith(path.sep) ? r : r + path.sep));
 const MAKS_CSV = 5 * 1024 * 1024, MAKS_HUCRE = 200000;
 const text = s => ({ content: [{ type: 'text', text: s }] });
 const hata = s => ({ content: [{ type: 'text', text: s }], isError: true });
 
 async function okunacak(p) {
+  if (!ROOTS.length) throw new Error('Dosya okuma kapalı: sunucu izinli klasör verilmeden başlatıldı. Örnek: node server.mjs C:\\Veriler');
   let real; try { real = await fs.realpath(path.resolve(p)); } catch { throw new Error(`Dosya yok: ${p}`); }
   if (!inside(real)) throw new Error(`İzinli klasörlerin dışı okunmaz: ${p}. İzinli: ${ROOTS.join(', ')}`);
   const st = await fs.stat(real); if (!st.isFile()) throw new Error(`Dosya değil: ${p}`);
@@ -194,7 +197,7 @@ server.registerTool('alistirma_getir', {
   description: 'Kesit Excel derslerinden alıştırma getirir: soru, kullanılan sayfa ve sütunlar, hedef hücre ve ipuçları. Çözüm yalnız cozum_goster: true ile döner. Ders verilmezse ders listesi (ya da rolün sırası) döner.',
   inputSchema: z.object({
     ders: z.string().regex(/^m\d{1,2}-d\d$/).optional().describe('Ders kimliği, ör. m4-d3'),
-    alistirma: z.string().regex(/^a\d$/).optional().describe('Alıştırma kimliği (a1, a2…). Yoksa dersin ilk alıştırması'),
+    alistirma: z.string().regex(/^[ae]\d$/).optional().describe('Alıştırma kimliği (a1, a2… ya da ek alıştırma e1, e2…). Yoksa dersin ilk alıştırması'),
     rol: z.enum(ROLLER.map(r => r.id)).optional().describe('Ders verilmezse bu rolün sırası listelenir'),
     cozum_goster: z.boolean().optional(),
   }),
@@ -214,7 +217,7 @@ server.registerTool('alistirma_denetle', {
   title: 'Alıştırma denetle',
   description: 'Bir alıştırmanın cevabını Kesit Excel denetçisiyle denetler. Formül alıştırmalarında cevap hem görünen tabloda hem de sayıları değiştirilmiş gizli bir kopyada çözümle karşılaştırılır. Özet tablo alıştırmasında pivot yapısı, Power Query alıştırmasında adım listesi verilir.',
   inputSchema: z.object({
-    ders: z.string().regex(/^m\d{1,2}-d\d$/), alistirma: z.string().regex(/^a\d$/),
+    ders: z.string().regex(/^m\d{1,2}-d\d$/), alistirma: z.string().regex(/^[ae]\d$/),
     formul: z.string().max(SINIR.uzunluk).optional().describe('Formül alıştırması için; alan hedeflerinde ilk hücrenin formülü'),
     pivot: PIVOT.optional().describe('Özet tablo ya da pivot grafik alıştırması için yapı'),
     grafik: GRAFIK_SECENEK.extend({ alan: z.string().regex(/^[A-Z]{1,3}\d+:[A-Z]{1,3}\d+$/).optional(), seriYonu: z.enum(['otomatik', 'sutun', 'satir']).optional() }).optional().describe('Grafik alıştırması: tür ve ayarlar; veri aralığı alan ile (ör. A1:D5). Pivot grafikte pivot ile birlikte verilir'),

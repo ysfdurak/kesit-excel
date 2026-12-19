@@ -96,3 +96,28 @@ test('MCP: hesapla, çevir, işlev bilgisi, alıştırma getir/denetle; korumala
     assert.ok((await call('alistirma_denetle', { ders: 'm10-d1', alistirma: 'a1', formul: '=1' })).err);
   } finally { await client.close(); }
 });
+
+// Tur 2 (19 Aralık 2026): klasör verilmeden başlatılan sunucu ev klasöründeki dosyayı okumamalı (eskiden varsayılan izinli kök ev klasörüydü)
+test('MCP: izinli klasör verilmezse ev klasörü okunmaz', async () => {
+  const ev = await mkdtemp(path.join(os.tmpdir(), 'kesit-excel-ev-'));
+  await writeFile(path.join(ev, 'notlar.txt'), 'kullanici,parola\nyusuf,Gizli123\n');
+  const client = new Client({ name: 'test', version: '1.0.0' });
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(here, '../mcp/server.mjs')], env: { ...process.env, HOME: ev, USERPROFILE: ev } }));
+  try {
+    const r = await client.callTool({ name: 'formul_hesapla', arguments: { csv_dosya: path.join(ev, 'notlar.txt'), formul: '=Veri!A2:B2' } });
+    assert.ok(r.isError, 'klasörsüz sunucu ev klasöründeki dosyayı okudu: ' + r.content[0].text.slice(0, 80));
+    assert.doesNotMatch(r.content[0].text, /Gizli123/);
+  } finally { await client.close(); }
+});
+
+// Tur 2: ek alıştırmalar (e1, e2…: 125 tane) MCP'de alınamıyor ve denetlenemiyordu (kimlik kalıbı yalnız a1…a9)
+test('MCP: ek alıştırma (e2) getirilir ve denetlenir', async () => {
+  const client = new Client({ name: 'test', version: '1.0.0' });
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(here, '../mcp/server.mjs'), os.tmpdir()] }));
+  try {
+    const g = await client.callTool({ name: 'alistirma_getir', arguments: { ders: 'm1-d2', alistirma: 'e2' } });
+    assert.ok(!g.isError, g.content[0].text.slice(0, 120)); assert.match(g.content[0].text, /KDV/);
+    const d = await client.callTool({ name: 'alistirma_denetle', arguments: { ders: 'm1-d2', alistirma: 'e2', formul: '=I2/1,2' } });
+    assert.ok(!d.isError); assert.equal(JSON.parse(d.content[0].text).tamam, true);
+  } finally { await client.close(); }
+});
