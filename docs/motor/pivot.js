@@ -92,6 +92,8 @@ export function pivot(tablo, yapi) {
   const degerler = (yapi.degerler || []).filter(d => d && d.alan);
   if (!yapi.satir && !yapi.sutun && !degerler.length) throw new Error('En az bir alan seçin');
   if (yapi.sutun && degerler.length > 1) throw new Error('Sütun alanı varken tek değer alanı kullanılır');
+  // Tur 2 (19 Aralık 2026): sütun alanı varken değer alanı yoksa ekranda "Cannot read properties of undefined (reading 'derli')" çıkıyordu
+  if (yapi.sutun && !degerler.length) throw new Error('Sütunlar\'a alan koydun; tabloyu görmek için Değerler\'den bir alan da seç.');
   let rows = tablo.satirlar;
   for (const f of yapi.filtreler || []) {
     if (!f.degerler || !f.degerler.length) continue;

@@ -100,3 +100,9 @@ test('grafik: iki uç vurgu, renk eşiği ve waffle', () => {
   assert.equal((w.match(/<rect x=/g) || []).length, 100);
   assert.equal((w.match(/fill-opacity="0.16"/g) || []).length, 63, '37 dolu, 63 boş kare');
 });
+
+// Tur 2 (19 Aralık 2026): Sütunlar'a alan konup Değerler boş kalınca ekranda JavaScript hata metni çıkıyordu
+test('Pivot: sütun alanı var, değer yok → anlaşılır Türkçe ileti', () => {
+  assert.throws(() => pivot(SAYFALAR['Satışlar'], { satir: 'Kategori', sutun: 'Birim Fiyat', degerler: [], filtreler: [], grupla: {}, goster: 'deger' }),
+    e => !(e instanceof TypeError) && /Değerler/.test(e.message));
+});
