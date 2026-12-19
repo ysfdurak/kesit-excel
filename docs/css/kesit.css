@@ -222,3 +222,5 @@ details.module-row>summary:focus-visible{outline:2px solid var(--accent);outline
 .filters input[type=search]{min-width:min(100%,260px);flex:1 1 220px}
 .ders-eslesme{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 12px;font-size:14px}.ders-eslesme .chip{white-space:normal}
 @media(max-width:860px){.header-search span{display:inline}.header-search kbd{display:none}}
+/* Kullanılacak işlev notu (karar 19 Aralık 2026): soru metninin hemen altında, belirgin */
+.islev-notu{margin:6px 0 14px;padding:8px 12px;background:var(--accent-soft);border-left:3px solid var(--accent);border-radius:6px;font-size:14.5px;line-height:1.7;color:var(--ink)}.islev-notu strong{margin-right:2px}.islev-notu code{font-weight:600;background:var(--surface);white-space:nowrap}

@@ -279,7 +279,8 @@ function alistirmaCiz(d, a, i) {
     denetle = () => { const f = k.icerik(a.sayfa, hd.r1, hd.c1); sonuc(formulDenetle(a, SAYFALAR, typeof f === 'string' ? f : f == null ? '' : String(f))); };
   }
   yerlestir(kutu, h('div.al-bas', {}, h('span.eyebrow', {}, `ALIŞTIRMA ${i + 1}${TUR_ETIKET[a.tur] ? ' · ' + TUR_ETIKET[a.tur] : ''}`), durumEt), h('h3', {}, bicimli(a.soru)),
-    a.gerekli ? h('p.small-note.muted', {}, 'Kullanılacak işlev: ' + a.gerekli.map(g => EN_TR[g] || g).join(', ')) : null,
+    // Karar 19 Aralık 2026: not soru metninin hemen altında belirgin durur (soluk küçük yazı değil); işlev adları ayrı vurgulu
+    a.gerekli ? h('p.islev-notu', {}, h('strong', {}, 'Kullanılacak işlev:'), ' ', a.gerekli.map((g, j) => [j ? ', ' : null, h('code', {}, EN_TR[g] || g)])) : null,
     alan, h('div.btn-row', {}, h('button.btn.primary', { type: 'button', on: { click: () => denetle() } }, 'Kontrol et')), geri, ipucuKutu);
   if (D.alistirmaBitti(d.id, a.id)) kutu.classList.add('cozuldu');
   return kutu;
