@@ -156,5 +156,6 @@
   }
  ],
  "duzen_haric": ".adkutu",
- "_duzen_haric_neden": "Ad kutusu Excel'deki gibi dar (hücre adresi, ör. G3); bilinçli tasarım."
+ "_duzen_haric_neden": "Ad kutusu Excel'deki gibi dar (hücre adresi, ör. G3); bilinçli tasarım.",
+ "kayma": {"bekle": "#main .learning-loop"}
 }
