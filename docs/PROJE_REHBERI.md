@@ -510,7 +510,7 @@ Kullanıcı Bilengo ve Momentum Plus kurslarına ve eğitmenlerin kendi siteleri
 - **Cloudflare Workers**, `main` dalından (15.12.2026'ya kadar GitHub Pages; o adres artık yönlendirir). `index.html` + `yonlendir.js` → `docs/`. Satır içi betik yok (diğer Kesit depolarındaki satır içi yönlendirmeden farklı; CSP gereği).
 - **CSP** (`docs/index.html` meta): `default-src 'self'; script-src 'self'; style-src 'self'; … object-src 'none'; form-action 'none'`. Pages başlık eklemeye izin vermediği için HSTS, `X-Frame-Options` gibi başlıklar yok; `github.io` HTTPS'i zorlar.
 - **VPS neden gerekmiyor?** Kalıcı ortak veri, giriş, sunucu tarafı hesap yok. **VPS ne zaman gerekir?** Öğretmen paneli (öğrenci ilerlemesini toplamak), sınıf/kurum hesapları, ortak sıralama ya da yapay zekâ ile formül açıklama eklenirse.
-- **Ölçüm:** yok. Proje "veri cihazdan çıkmaz" sözü veriyor; karar `ysfdurak.com/sunucu/olcum/kapsam.json` → `soz`.
+- **Ölçüm (21 Aralık 2026):** anonim ve yalnız kesit.ysfdurak.com'da. `docs/olcum-ders.js` (tek kaynak: `ysfdurak.com/sablonlar/olcum-ders/`) ortak ölçümü yükler; adresin `#` kısmından ekran adı çıkar (`ders:<kimlik>`, diğerleri adıyla), süre ve gelinen site gider. Formüller, cevaplar ve ilerleme cihazdan çıkmaz. Kurum paketinde bağlayıcı boşaltılır (`statik_paket.py`). Karar `ysfdurak.com/sunucu/olcum/kapsam.json` → `olculen`.
 - **Güvenlik taraması:** `tara.py --audit` temiz; depo adı haftalık tarama listesinde (PR #84).
 
 ---

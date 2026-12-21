@@ -422,7 +422,7 @@ export function veriSayfasi(main) {
       h('button.btn.tiny', { type: 'button', on: { click: () => indir(ad, t) } }, 'CSV indir (; ayırıcılı, Türkçe Excel için)'))));
 }
 export function hakkindaSayfasi(main) {
-  yerlestir(main, baslikBlok('HAKKINDA', 'Kesit Excel nasıl çalışır?', 'Her şey tarayıcıda çalışır. Sunucu, hesap ve ölçüm yoktur; girdiğiniz formüller cihazdan çıkmaz.'),
+  yerlestir(main, baslikBlok('HAKKINDA', 'Kesit Excel nasıl çalışır?', 'Her şey tarayıcıda çalışır. Sunucu ve hesap yoktur; girdiğiniz formüller ve ilerlemeniz cihazdan çıkmaz.' + (location.hostname === 'kesit.ysfdurak.com' ? ' Bu adreste yalnız hangi ekranın açıldığı, orada geçen süre ve gelinen site anonim sayılır (ayrıntı: ysfdurak.com/tr/gizlilik; adrese ?olcum=kapat ekleyerek kapatabilirsiniz).' : '')),
     h('section.article', {}, h('h2', {}, 'Formül motoru'), h('p', {}, `Excel formüllerini okuyan ve hesaplayan motor bu proje için yazıldı (eval kullanmaz). ${Object.keys(ISLEVLER).length} işlev, Türkçe ve İngilizce adlar, ; ve , ayırıcıları, dinamik dizi taşması ve Excel\'in tarih sistemi desteklenir.`),
       h('p', {}, 'Doğruluk LibreOffice Calc ile karşılaştırılarak test edilir: 146 formül LibreOffice\'te hesaplanıp motorun sonucuyla karşılaştırılır; LibreOffice\'te olmayan Excel 365 işlevleri (ÇAPRAZARA, FİLTRE, BENZERSİZ…) ve Türkçe Excel\'e özgü davranışlar 31 elle doğrulanmış vakayla denenir.'),
       h('p', {}, 'Bilinçli farklar: döngüsel başvuru #DÖNGÜ, okunamayan formül #FORMÜL olarak gösterilir (Excel uyarı penceresi açar). Taşan aralığa # ile başvuru, adlandırılmış aralık, Excel Tablosu başvuruları ve dolaylı başvurular (DOLAYLI, KAYDIR) desteklenmez. Dizi sabitlerinde her zaman , sütun, ; satır ayırır.')),
