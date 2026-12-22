@@ -213,7 +213,7 @@ export function dersSayfasi(main, id) {
   govde.append(h('span.eyebrow', {}, `DERS ${m.no}.${modulDersleri(m.id).indexOf(d) + 1} · ${d.sure} DAKİKA`), h('h1', {}, d.baslik), h('p.intro', {}, d.ozet),
     h('nav.bolum-git', { 'aria-label': 'Bölüme git' }, bolumler.map(([b, ad]) => h('a.chip', { href: '#ders/' + id + '/' + b, on: { click: e => { e.preventDefault(); document.getElementById('b-' + b)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } } }, ad))),
     h('section.theory.article', { id: 'b-anlatim' }, h('h2', {}, 'Bu derste'), h('ul.objectives', {}, d.hedefler.map(x => h('li', {}, x))), d.anlatim.map(x => h('p', {}, bicimli(x)))),
-    d.ornek ? h('section.article', { id: 'b-ornek' }, h('h2', {}, 'Canlı örnek'), ornekCiz(d)) : null,
+    ...(d.ornek ? [h('section.article', { id: 'b-ornek' }, h('h2', {}, 'Canlı örnek'), ornekCiz(d))] : []),   // append'e null verilirse sayfaya "null" yazılır (7 ders)
     h('section', { id: 'b-alistirma' }, h('h2', {}, 'Alıştırmalar'), h('p.muted', {}, alistirmaYonergesi(d)), d.alistirmalar.map((a, i) => alistirmaCiz(d, a, i))),
     h('section.callout.excel-calis', { id: 'b-excel' }, h('h2', {}, 'Gerçek Excel\'de çalış'),
       h('p', {}, `Bu dersin ${d.alistirmalar.length} alıştırması hazırlanmış hâliyle bir Excel kitabında: her alıştırmanın kendi sayfası, sarı hedef hücreler, en sonda Türkçe ve İngilizce çözümler ile beklenen sonuç. Formülleri Türkçe Excel yazımıyla yazın.`),

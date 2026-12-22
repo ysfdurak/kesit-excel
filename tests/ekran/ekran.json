@@ -121,6 +121,14 @@
    "_haric_neden": "Makro önizleme ızgarası kendi içinde kayar; sayfa sonunda alt menünün arkasındaki satırlar ızgara kaydırılınca görünür."
   },
   {
+   "ad": "Ders (canlı örneği olmayan)",
+   "sayfa": "#ders/m15-d7",
+   "artik_izin": [],
+   "_artik_izin_neden": "Canlı örneği olmayan 7 derste sayfaya \"null\" yazılıyordu; ortak izin (Power Query) bu ekranda geçmez.",
+   "haric": ".adkutu, #crumb",
+   "_haric_neden": "Üst çubuktaki uzun ders adı üç noktayla kısalır."
+  },
+  {
    "ad": "Pratik (Formül atölyesi)",
    "sayfa": "#atolye",
    "haric": ".adkutu, td",
