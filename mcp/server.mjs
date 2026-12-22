@@ -20,6 +20,7 @@ import { ISLEV_BILGI, KATEGORILER, islevBul } from '../docs/icerik/islev-bilgi.j
 import { DERSLER, MODULLER } from '../docs/icerik/dersler.js';
 import { SAYFALAR } from '../docs/icerik/sayfalar.js';
 import { ROLLER } from '../docs/icerik/ekler.js';
+import { metinCoz, satirlaraAyir } from './ice-aktarma.mjs';
 
 const SURUM = '0.6.2';
 // Tur 2 (19 Aralık 2026): klasör verilmezse eskiden bütün ev klasörü izinliydi (README "yalnız verdiğiniz izinli klasör" diyor);
@@ -40,19 +41,9 @@ async function okunacak(p) {
   if (st.size > MAKS_CSV) throw new Error('Dosya 5 MB\'tan büyük');
   return real;
 }
-// CSV: ayırıcıyı ilk satırdan sezer (; , ya da sekme); tırnaklı alanları destekler. Hücre metni Türkçe girişe göre sayı/tarih olur.
-function csvOku(metin) {
-  const s = metin.replace(/^﻿/, ''); const ilk = s.split(/\r?\n/, 1)[0];
-  const ay = [';', '\t', ','].sort((a, b) => ilk.split(b).length - ilk.split(a).length)[0];
-  const satirlar = []; let r = [], alan = '', t = false;
-  for (let i = 0; i < s.length; i++) {
-    const c = s[i];
-    if (t) { if (c === '"') { if (s[i + 1] === '"') { alan += '"'; i++; } else t = false; } else alan += c; continue; }
-    if (c === '"') t = true; else if (c === ay) { r.push(alan); alan = ''; } else if (c === '\n' || c === '\r') { if (c === '\r' && s[i + 1] === '\n') i++; r.push(alan); satirlar.push(r); r = []; alan = ''; } else alan += c;
-  }
-  if (alan !== '' || r.length) { r.push(alan); satirlar.push(r); }
-  return satirlar.filter(x => x.some(v => v !== ''));
-}
+// CSV: kodlama (Türkçe Excel'in Windows-1254 kaydı dahil), ayraç ve tırnak ortak paketten (ysfdurak.com/sablonlar/ice-aktarma).
+// Hücre metni Türkçe girişe göre sayı/tarih olur.
+const csvOku = baytlar => satirlaraAyir(metinCoz(baytlar).metin).satirlar.filter(x => x.some(v => v !== ''));
 function kitapKur(ek) {
   const k = new Kitap({ bugun: 45900 });
   for (const [ad, t] of Object.entries(SAYFALAR)) {
@@ -99,7 +90,7 @@ server.registerTool('formul_hesapla', {
   try {
     if (!formul.startsWith('=')) return hata('Formül = ile başlamalı.');
     let ek = null;
-    if (csv_dosya) ek = { ad: 'Veri', satirlar: csvOku(await fs.readFile(await okunacak(csv_dosya), 'utf8')) };
+    if (csv_dosya) ek = { ad: 'Veri', satirlar: csvOku(await fs.readFile(await okunacak(csv_dosya))) };
     else if (veri) ek = { ad: 'Veri', satirlar: veri };
     try { ayristir(formul, ISLEVLER); } catch (e) { return hata('Formül okunamadı: ' + e.message); }
     const k = kitapKur(ek);
