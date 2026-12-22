@@ -22,7 +22,7 @@ export const yerlestir = (el, ...xs) => { ekle(el, xs); return el; };
 
 // Basit biçim: **kalın**, `kod`; başka işaret yok. Metin önce düğümlere bölünür, HTML olarak yorumlanmaz.
 export function bicimli(metin) {
-  const out = []; const re = /(\*\*([^*]+)\*\*|`([^`]+)`|\\\*)/g; let son = 0, m;
+  const out = []; const re = /(\*\*((?:[^*]|\*(?!\*))+)\*\*|`([^`]+)`|\\\*)/g; let son = 0, m;
   const s = String(metin);
   while ((m = re.exec(s))) {
     if (m.index > son) out.push(s.slice(son, m.index));
