@@ -1,5 +1,9 @@
 # Sürüm notları
 
+## 0.9.1 · 22 Aralık 2026 (kurum paketi)
+
+- **Kurum paketi: nginx örneği düzeldi.** Örnek ayarla kurulunca tarayıcı uygulamayı açmak yerine dosyayı indiriyordu. Önceki paketi nginx'e kuranlar `types {` satırının üstüne `include /etc/nginx/mime.types;` ekleyerek de düzeltebilir.
+
 ## 0.6.2 (Kasım 2026): veri kitabı derslerle eşit
 
 - **Veri kitabı (.xlsx):** 12 sayfadan 28 sayfaya; ders model sayfaları (Kredi, Yatırım, Üretim, Vardiya, Denetim, Bölgeler, Talep, Ocak/Şubat/Mart…) eklendi, başlıklı sayfalar Excel Tablosu (Satışlar[Adet] gerçek Excel'de çalışır). LibreOffice'te sonuçlar Kesit'le aynı.
