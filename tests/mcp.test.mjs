@@ -35,6 +35,10 @@ test('MCP: hesapla, çevir, işlev bilgisi, alıştırma getir/denetle; korumala
     await writeFile(path.join(dir, 'bayi.csv'), '﻿Bayi;Tutar\r\nMerkez;"1.250,50"\r\nKızılay;980\r\n');
     const c = JSON.parse((await call('formul_hesapla', { csv_dosya: path.join(dir, 'bayi.csv'), formul: '=TOPLA(B2:B3)' })).text);
     assert.equal(c.sonuc, 2230.5);
+    // Ortak içe aktarma paketi: Türkçe Excel'in Windows-1254 kaydı ve hücre içindeki inç işareti (eskiden "Şişe" bulunamıyor, satırlar birleşiyordu)
+    await writeFile(path.join(dir, 'urun.csv'), Buffer.from('\u00DCr\u00FCn;Adet\r\n\u00DEi\u00FEe;5\r\n12" boru;7\r\n3" vana;9\r\n', 'latin1'));
+    const w = JSON.parse((await call('formul_hesapla', { csv_dosya: path.join(dir, 'urun.csv'), formul: '=ETOPLA(A2:A4;"Şişe";B2:B4)+B4*100' })).text);
+    assert.equal(w.sonuc, 905);
     const dis = await call('formul_hesapla', { csv_dosya: '/etc/passwd', formul: '=1' }); assert.ok(dis.err); assert.match(dis.text, /İzinli klasörlerin dışı|Yalnız \.csv/);
     const bozuk = await call('formul_hesapla', { formul: '=TOPLA(1;2' }); assert.ok(bozuk.err); assert.match(bozuk.text, /parantez/);
     // çeviri

@@ -1,5 +1,9 @@
 # Sürüm notları
 
+## Yayınlanmamış · 22 Aralık 2026
+
+- **MCP, CSV okuma:** Türkçe Excel'in kaydettiği CSV'de harfler bozulmuyor; hücresinde `12"` geçen satırlar birleşmiyor.
+
 ## 0.9.2 · 22 Aralık 2026 (gerçek Excel dosyalarıyla sınama)
 
 - **8 yeni işlev:** LN, LOG10, LOG, ÜS, STDSAPMA, STDSAPMAS, VAR, VARS. İnternetten indirilen 617 gerçek Excel dosyasındaki 8.578 formül motorda hesaplandı ve Excel'in dosyada sakladığı sonuçla karşılaştırıldı; bu işlevler gerçek dosyalarda geçiyor ama motorda yoktu.
