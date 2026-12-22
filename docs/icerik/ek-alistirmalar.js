@@ -32,7 +32,7 @@ export const EK_ALISTIRMALAR = {
   ],
   'm2-d4': [
     { id: `e1`, soru: `Bütçe sayfasında E2:E43'e hedeften sapma oranını yazın; hedef 0 ya da boşsa sonuç boş görünsün.`, sayfa: `Bütçe`, hedef: `E2:E43`, cozum: `=EĞERHATA((D2-C2)/C2;"")`, bicim: `0,0%`, ipuclari: [`Bölme hatasını EĞERHATA ile "" yapın.`] },
-    { id: `e2`, tur: `secmeli`, soru: `Bir hücrede #SAYI/0! görüyorsunuz. Ne anlama gelir?`, secenekler: [`Sayı, sütunun genişliğine sığmamış`, `Sıfıra ya da boş hücreye bölünmüş`, `Metin sayıyla bölünmüş`, `Başvurulan hücre silinmiş`], dogru: 1, aciklama: `Payda 0 ya da boş. Kaynağı düzeltmek mi, EĞERHATA ile göstermek mi gerektiğine karar verin.`, yanlisAciklama: { 0: `Çok büyük sayı #SAYI! verir.`, 2: `Yanlış ad #AD? verir.`, 3: `Silinen başvuru #BAŞV! verir.` } },
+    { id: `e2`, tur: `secmeli`, soru: `Bir hücrede #SAYI/0! görüyorsunuz. Ne anlama gelir?`, secenekler: [`Sayı, sütunun genişliğine sığmamış`, `Hücre sıfıra bölünmüş`, `Metin sayıyla bölünmüş`, `Başvurulan hücre silinmiş`], dogru: 1, aciklama: `Payda 0 ya da boş. Kaynağı düzeltmek mi, EĞERHATA ile göstermek mi gerektiğine karar verin.`, yanlisAciklama: { 0: `Çok büyük sayı #SAYI! verir.`, 2: `Yanlış ad #AD? verir.`, 3: `Silinen başvuru #BAŞV! verir.` } },
   ],
   'm3-d1': [
     { id: `e1`, soru: `M2:M241'e adet 1'den büyükse "Çoklu", değilse "Tek" yazın.`, sayfa: S, hedef: `M2:M241`, cozum: `=EĞER(H2>1;"Çoklu";"Tek")`, gerekli: [`IF`], ipuclari: [`EĞER(H2>1; …; …).`] },
@@ -72,7 +72,7 @@ export const EK_ALISTIRMALAR = {
   ],
   'm5-d2': [
     { id: `e1`, soru: `N1:O4'te adet kademesi tablosu var (1 küçük, 3 orta, 6 büyük sipariş). M2:M241'e her satırın sipariş büyüklüğünü yazın.`, sayfa: S, hedef: `M2:M241`, cozum: `=DÜŞEYARA(H2;$N$2:$O$4;2;DOĞRU)`, hazirlik: { N1: `Adet ≥`, O1: `Büyüklük`, N2: 1, O2: `Küçük`, N3: 3, O3: `Orta`, N4: 6, O4: `Büyük` }, ipuclari: [`Yaklaşık eşleşme: son bağımsız değişken DOĞRU.`] },
-    { id: `e2`, tur: `secmeli`, soru: `Kademe tablosunda alt sınırlar 0, 500, 2000 yerine 2000, 500, 0 sırasıyla yazılmış. =DÜŞEYARA(I2;tablo;2;DOĞRU) ne yapar?`, secenekler: [`Azalan sırayı tanır, doğru sonucu verir`, `Yanlış sonuç ya da #YOK verebilir`, `Hep en büyük kademeyi getirir`, `Tam eşleşme arar`], dogru: 1, aciklama: `Yaklaşık eşleşme ikili arama yapar ve tablonun ilk sütununun artan sıralı olduğunu varsayar.`, yanlisAciklama: { 0: `Sıralama koşulu bozulduğu için sonuç güvenilmez.`, 2: `Sonuç tabloya ve değere göre değişir; tahmin edilemez.`, 3: `Hata vermez, sessizce yanlış sonuç verir.` } },
+    { id: `e2`, tur: `secmeli`, soru: `Kademe tablosunda alt sınırlar 0, 500, 2000 yerine 2000, 500, 0 sırasıyla yazılmış. =DÜŞEYARA(I2;tablo;2;DOĞRU) ne yapar?`, secenekler: [`Doğru sonucu verir`, `Yanlış sonuç verebilir`, `Hep en büyük kademeyi getirir`, `Tam eşleşme arar`], dogru: 1, aciklama: `Yaklaşık eşleşme ikili arama yapar ve tablonun ilk sütununun artan sıralı olduğunu varsayar.`, yanlisAciklama: { 0: `Sıralama koşulu bozulduğu için sonuç güvenilmez.`, 2: `Sonuç tabloya ve değere göre değişir; tahmin edilemez.`, 3: `Hata vermez, sessizce yanlış sonuç verir.` } },
   ],
   'm5-d3': [
     { id: `e1`, soru: `M2:M241'e her satırdaki ürünün kategorisini katalogdan (Ürünler, C) İNDİS ve KAÇINCI ile getirin.`, sayfa: S, hedef: `M2:M241`, cozum: `=İNDİS(Ürünler!$C$2:$C$41;KAÇINCI(G2;Ürünler!$B$2:$B$41;0))`, gerekli: [`INDEX`, `MATCH`], ipuclari: [`İNDİS(kategoriler; KAÇINCI(ürün; ürünler; 0)).`] },
