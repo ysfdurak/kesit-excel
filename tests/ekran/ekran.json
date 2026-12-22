@@ -157,5 +157,11 @@
  ],
  "duzen_haric": ".adkutu",
  "_duzen_haric_neden": "Ad kutusu Excel'deki gibi dar (hücre adresi, ör. G3); bilinçli tasarım.",
- "kayma": {"bekle": "#main .learning-loop"}
+ "kayma": {
+  "bekle": "#main .learning-loop"
+ },
+ "artik_izin": [
+  "null"
+ ],
+ "_artik_izin_neden": "Power Query atölyesinde boş hücre M dilindeki gibi null gösterilir."
 }
