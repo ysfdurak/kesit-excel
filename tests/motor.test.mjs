@@ -130,3 +130,11 @@ test('özel biçim: basamak arasına metin (telefon, vergi no)', async () => {
   assert.equal(ozelBicim(1234567890, '000 000 00 00').metin, '123 456 78 90');
   assert.equal(ozelBicim(42, '"No: "000').metin, 'No: 042');
 });
+
+test('gerçek dosyalarda geçen logaritma ve eski adlı istatistikler; tanımsız ad 0 değil #AD?', () => {
+  const k = kitap();
+  assert.equal(hesap(k, '=LOG(8,2)'), 3); assert.equal(hesap(k, '=LN(EXP(2))'), 2); assert.equal(hesap(k, '=LN(0)').kod, '#NUM!'); assert.equal(hesap(k, '=LOG(8,1)').kod, '#DIV/0!');
+  assert.equal(hesap(k, '=STDSAPMA(C2:C9)'), hesap(k, '=STDSAPMA.S(C2:C9)'));
+  assert.ok(Math.abs(hesap(k, '=STDEVP(C2:C9)') - hesap(k, '=STDEV.P(C2:C9)')) < 1e-9);
+  assert.equal(hesap(k, '=SUMIF(yok_boyle_ad,"w",C2:C9)').kod, '#NAME?');
+});

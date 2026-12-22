@@ -93,6 +93,15 @@
   }
  },
  "lo": [
+  "=LN(C2)",
+  "=LOG(C2)",
+  "=LOG(8,2)",
+  "=LOG10(C2)",
+  "=EXP(2)",
+  "=STDEV(C2:C9)",
+  "=STDEVP(C2:C9)",
+  "=VAR(C2:C9)",
+  "=VARP(C2:C9)",
   "=SUM(C2:C9)",
   "=AVERAGE(C2:C9)",
   "=COUNT(D2:D9)",
