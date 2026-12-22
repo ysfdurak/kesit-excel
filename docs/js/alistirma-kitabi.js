@@ -2,6 +2,7 @@
 // Ders kitabı: Görevler + her alıştırma için hazırlığı yapılmış çalışma sayfası + başvurulan veri sayfaları + Çözümler (en sonda).
 // Tek kitap: Görevler (bütün dersler) + bütün veri sayfaları (Excel Tablosu olarak) + Çözümler.
 // Formüller dosyaya İngilizce yazımla yazılır (Excel dosyası böyle saklar); Türkçe Excel açınca Türkçe gösterir.
+import { sikSirasi } from './sik-sirasi.js';
 import { SAYFALAR } from '../icerik/sayfalar.js';
 import { MODULLER } from '../icerik/dersler.js';
 import { cevir, alanCoz, hataMi, kaydir } from '../motor/formul.js';
@@ -119,7 +120,7 @@ function calismaSayfasi(a, ad) {
 }
 
 function gorevSatirlari(d, alistirmalar, sayfaAdlari) {
-  return alistirmalar.map((a, i) => [i + 1, TUR_AD[a.tur] || 'Formül', metinKisa(a.soru) + (a.tur === 'secmeli' ? '\n' + a.secenekler.map((x, j) => `${'ABCD'[j]}) ${x}`).join('\n') : ''), sayfaAdlari[i] || (a.sayfa || ''), hedefMetni(a), '', (a.ipuclari || [])[0] || '']);
+  return alistirmalar.map((a, i) => [i + 1, TUR_AD[a.tur] || 'Formül', metinKisa(a.soru) + (a.tur === 'secmeli' ? '\n' + sikSirasi(a).map((i, j) => `${'ABCD'[j]}) ${a.secenekler[i]}`).join('\n') : ''), sayfaAdlari[i] || (a.sayfa || ''), hedefMetni(a), '', (a.ipuclari || [])[0] || '']);
 }
 
 function tabloSayfasi(ad, ust, basliklar, satirlar, genislikler) {
@@ -182,7 +183,7 @@ export function tumKitap(dersler) {
   for (const d of dersler) {
     const m = MODULLER.find(x => x.id === d.modul), no = `${m.no}.${d.id.split('-d')[1]}`;
     d.alistirmalar.forEach((a, i) => {
-      gorev.push([no, d.baslik, i + 1, TUR_AD[a.tur] || 'Formül', metinKisa(a.soru) + (a.tur === 'secmeli' ? '\n' + a.secenekler.map((x, j) => `${'ABCD'[j]}) ${x}`).join('\n') : ''), a.tur === 'secmeli' ? '' : (a.sayfa || ''), hedefMetni(a), hazirlikMetni({ ...(a.hazirlik || {}), ...((a.durumlar && a.durumlar[0]) || {}) }), (a.ipuclari || [])[0] || '']);
+      gorev.push([no, d.baslik, i + 1, TUR_AD[a.tur] || 'Formül', metinKisa(a.soru) + (a.tur === 'secmeli' ? '\n' + sikSirasi(a).map((i, j) => `${'ABCD'[j]}) ${a.secenekler[i]}`).join('\n') : ''), a.tur === 'secmeli' ? '' : (a.sayfa || ''), hedefMetni(a), hazirlikMetni({ ...(a.hazirlik || {}), ...((a.durumlar && a.durumlar[0]) || {}) }), (a.ipuclari || [])[0] || '']);
       const c = cozumMetni(a);
       coz.push([no, i + 1, c.tr || '', c.en || '', c.aciklama || '']);
     });

@@ -23,6 +23,8 @@ jobs:
         run: npm test
       - name: Ortak sözlük (beş Kesit'te aynı düğme ve ileti adları, karar 19 Aralık 2026)
         run: node tests/ortak-sozluk.cjs
+      - name: Şıklar cevabı ele vermesin (konuyu bilmeyen çözücü)
+        run: node tests/soru-denetimi.cjs
   tarayici-on-test:
     runs-on: ubuntu-latest
     steps:

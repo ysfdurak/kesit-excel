@@ -1,4 +1,5 @@
 // Sayfa görünümleri. Her işlev main içine kendi düğümlerini kurar.
+import { sikSirasi } from './sik-sirasi.js';
 import { h, temizle, bicimli, bildir, yerlestir } from './yardim.js';
 import { Izgara } from './izgara.js';
 import { PivotAlani } from './pivot-ui.js';
@@ -472,7 +473,7 @@ const YENI_TURLER = {
   },
   secmeli(a) {
     let secim = null; const ad = 'sc' + Math.random().toString(36).slice(2, 7);
-    const el = h('fieldset.secmeli', {}, h('legend.sr-only', {}, a.soru), a.secenekler.map((x, i) => h('label.secenek', {}, h('input', { type: 'radio', name: ad, value: String(i), on: { change: () => { secim = i; } } }), ' ', bicimli(x))));
+    const el = h('fieldset.secmeli', {}, h('legend.sr-only', {}, a.soru), sikSirasi(a).map(i => h('label.secenek', {}, h('input', { type: 'radio', name: ad, value: String(i), on: { change: () => { secim = i; } } }), ' ', bicimli(a.secenekler[i]))));
     return { el, denetle: () => secim == null ? { tamam: false, mesaj: 'Bir seçenek işaretleyin.' } : secim === a.dogru ? { tamam: true, mesaj: 'Doğru. ' + (a.aciklama || '') } : { tamam: false, mesaj: (a.yanlisAciklama?.[secim] || 'Bu seçenek değil.') } };
   },
 };
