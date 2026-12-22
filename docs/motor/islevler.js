@@ -101,6 +101,14 @@ tanim('RANK.EQ', rank); tanim('RANK', rank);
 function varyans(x) { const m = x.reduce((t, v) => t + v, 0) / x.length; return x.reduce((t, v) => t + (v - m) ** 2, 0) / (x.length - 1); }
 tanim('STDEV.S', (a, b) => { const x = sayilar(a, b); if (hataMi(x)) return x; return x.length < 2 ? H.BOL0 : Math.sqrt(varyans(x)); });
 tanim('VAR.S', (a, b) => { const x = sayilar(a, b); if (hataMi(x)) return x; return x.length < 2 ? H.BOL0 : varyans(x); });
+// Üniversite ve laboratuvar tablolarında en çok geçenler (gerçek dosya denemesi, 22 Aralık 2026): logaritma, üs ve eski adlı istatistikler
+tanim('LN', yay(([x]) => { const n = N(x); return hataMi(n) ? n : n <= 0 ? H.SAYI : Math.log(n); }));
+tanim('LOG10', yay(([x]) => { const n = N(x); return hataMi(n) ? n : n <= 0 ? H.SAYI : Math.log10(n); }));
+tanim('LOG', yay(([x, t]) => { const n = N(x), b = t == null ? 10 : N(t); const e = ilkHata(n, b); if (e) return e; if (n <= 0 || b <= 0) return H.SAYI; if (b === 1) return H.BOL0; return b === 10 ? Math.log10(n) : b === 2 ? Math.log2(n) : Math.log(n) / Math.log(b); }));
+tanim('EXP', yay(([x]) => { const n = N(x); if (hataMi(n)) return n; const r = Math.exp(n); return Number.isFinite(r) ? r : H.SAYI; }));
+tanim('STDEV', (a, b) => F['STDEV.S'].fn(a, b)); tanim('VAR', (a, b) => F['VAR.S'].fn(a, b));
+const anaVar = (a, b) => { const x = sayilar(a, b); if (hataMi(x)) return x; return x.length < 1 ? H.BOL0 : x.length === 1 ? 0 : varyans(x) * (x.length - 1) / x.length; };
+tanim('VARP', anaVar); tanim('STDEVP', (a, b) => { const v = anaVar(a, b); return hataMi(v) ? v : Math.sqrt(v); });
 function yuzdelik(x, p) { const s = sirali(x), h = (s.length - 1) * p, i = Math.floor(h); return s[i] + (s[Math.min(s.length - 1, i + 1)] - s[i]) * (h - i); }
 tanim('PERCENTILE.INC', (a, b) => { const x = sayilar([a[0]], b), p = N(deger(a[1], b)); if (hataMi(x)) return x; if (hataMi(p)) return p; if (!x.length || p < 0 || p > 1) return H.SAYI; return yuzdelik(x, p); });
 tanim('QUARTILE.INC', (a, b) => { const x = sayilar([a[0]], b), q = Math.trunc(N(deger(a[1], b))); if (hataMi(x)) return x; if (hataMi(q)) return q; if (!x.length || q < 0 || q > 4) return H.SAYI; return yuzdelik(x, q / 4); });
@@ -195,6 +203,8 @@ export function olcut(k) {
 function kosulDizileri(a, b, bas) {
   // [aralık1, ölçüt1, aralık2, ölçüt2, …] → maske
   const ciftler = [];
+  // Tanımsız ad (=ETOPLA(satışlar;…) ama ad yok) Excel'de #AD? verir; eskiden koşul tutmamış sayılıp 0 dönüyordu
+  for (let i = bas; i + 1 < a.length; i += 2) if (hataMi(a[i])) return a[i];
   for (let i = bas; i + 1 < a.length; i += 2) ciftler.push([diziyeCevir(a[i], b), deger(a[i + 1], b)]);
   if (!ciftler.length) return H.DEGER;
   const R = ciftler[0][0].satir, C = ciftler[0][0].sutun;

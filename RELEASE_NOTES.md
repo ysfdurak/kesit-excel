@@ -1,5 +1,10 @@
 # Sürüm notları
 
+## 0.9.2 · 22 Aralık 2026 (gerçek Excel dosyalarıyla sınama)
+
+- **8 yeni işlev:** LN, LOG10, LOG, ÜS, STDSAPMA, STDSAPMAS, VAR, VARS. İnternetten indirilen 617 gerçek Excel dosyasındaki 8.578 formül motorda hesaplandı ve Excel'in dosyada sakladığı sonuçla karşılaştırıldı; bu işlevler gerçek dosyalarda geçiyor ama motorda yoktu.
+- **ETOPLA, EĞERSAY ve benzerleri:** aralık yerine tanımsız bir ad yazılınca 0 dönüyordu; artık Excel gibi #AD? veriyor. Yanlış yazılmış ad sessizce sıfıra dönmüyor.
+
 ## 0.9.1 · 22 Aralık 2026 (kurum paketi)
 
 - **Kurum paketi: nginx örneği düzeldi.** Örnek ayarla kurulunca tarayıcı uygulamayı açmak yerine dosyayı indiriyordu. Önceki paketi nginx'e kuranlar `types {` satırının üstüne `include /etc/nginx/mime.types;` ekleyerek de düzeltebilir.
