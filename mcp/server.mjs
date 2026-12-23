@@ -22,6 +22,10 @@ import { SAYFALAR } from '../docs/icerik/sayfalar.js';
 import { ROLLER } from '../docs/icerik/ekler.js';
 import { metinCoz, satirlaraAyir } from './ice-aktarma.mjs';
 
+// Katı girdi: tanınmayan alan sessizce atılmaz, geçerli alanlarla birlikte söylenir. Yanlış yazılan ayar yok sayılınca
+// araç başka bir işi yapıp başarılı görünüyordu (MCP turu, 24 Aralık 2026; ilk kez Teşvik'te görüldü, TSV-01).
+const kati = (sekil) => z.strictObject(sekil, { error: (i) => (i.code === 'unrecognized_keys' ? `Tanınmayan alan / unknown field: ${i.keys.join(', ')}. Geçerli alanlar / valid fields: ${Object.keys(sekil).join(', ') || '-'}` : undefined) });
+
 const SURUM = '0.6.2';
 // Tur 2 (19 Aralık 2026): klasör verilmezse eskiden bütün ev klasörü izinliydi (README "yalnız verdiğiniz izinli klasör" diyor);
 // CSV içindeki bir istem enjeksiyonu ev klasöründeki herhangi bir .txt/.csv dosyasını okutabiliyordu. Artık klasör yoksa dosya okunmaz.
@@ -55,15 +59,15 @@ function kitapKur(ek) {
 }
 const deger = v => v == null ? null : hataMi(v) ? { hata: HATA_TR[v.kod] || v.kod, aciklama: HATA_ACIKLAMA[v.kod] || null } : v;
 
-const PIVOT = z.object({ satir: z.string().nullable().optional(), sutun: z.string().nullable().optional(), degerler: z.array(z.object({ alan: z.string(), ozet: z.enum(['toplam', 'say', 'ortalama', 'en_buyuk', 'en_kucuk']).optional() })).max(4).optional(),
-      filtreler: z.array(z.object({ alan: z.string(), degerler: z.array(z.union([z.string(), z.number()])).max(100) })).max(3).optional(), grupla: z.record(z.string(), z.enum(['ay', 'ceyrek', 'yil'])).optional(),
+const PIVOT = kati({ satir: z.string().nullable().optional(), sutun: z.string().nullable().optional(), degerler: z.array(kati({ alan: z.string(), ozet: z.enum(['toplam', 'say', 'ortalama', 'en_buyuk', 'en_kucuk']).optional() })).max(4).optional(),
+      filtreler: z.array(kati({ alan: z.string(), degerler: z.array(z.union([z.string(), z.number()])).max(100) })).max(3).optional(), grupla: z.record(z.string(), z.enum(['ay', 'ceyrek', 'yil'])).optional(),
       goster: z.enum(['deger', 'genelYuzde', 'satirYuzde', 'sutunYuzde', 'fark', 'farkYuzde', 'birikimli', 'birikimliYuzde', 'sira']).optional().describe('Değer gösterimi; fark, farkYuzde, birikimli, birikimliYuzde ve sira satır alanı boyunca hesaplanır'),
-      sirala: z.object({ gore: z.literal('deger'), yon: z.enum(['azalan', 'artan']) }).optional().describe('Satır öğelerini değere göre sırala'),
-      ilk: z.object({ n: z.number().int().min(1).max(50), yon: z.enum(['ust', 'alt']).optional() }).optional().describe('Değer filtresi: ilk/son N satır öğesi; Genel Toplam yalnız görünenleri toplar') });
-const GRAFIK_SECENEK = z.object({ tur: z.enum(Object.keys(TURLER)), baslik: z.string().max(120).optional(), yigin: z.enum(['yok', 'yigin', 'yuzde']).optional(), veriEtiketi: z.boolean().optional(),
+      sirala: kati({ gore: z.literal('deger'), yon: z.enum(['azalan', 'artan']) }).optional().describe('Satır öğelerini değere göre sırala'),
+      ilk: kati({ n: z.number().int().min(1).max(50), yon: z.enum(['ust', 'alt']).optional() }).optional().describe('Değer filtresi: ilk/son N satır öğesi; Genel Toplam yalnız görünenleri toplar') });
+const GRAFIK_SECENEK = kati({ tur: z.enum(Object.keys(TURLER)), baslik: z.string().max(120).optional(), yigin: z.enum(['yok', 'yigin', 'yuzde']).optional(), veriEtiketi: z.boolean().optional(),
   eksenMin: z.number().nullable().optional(), eksenMax: z.number().nullable().optional(), ikincilEksen: z.boolean().optional(), egilim: z.boolean().optional(), gosterge: z.enum(['alt', 'yok']).optional(),
   vurgu: z.enum(['yok', 'enBuyuk', 'enKucuk', 'ikiUc']).optional().describe('Sütun/çubuk/çizgide en büyük, en küçük ya da ikisini birden işaretle'), esik: z.number().optional().describe('Renk eşiği: tek seride eşiğin üstü yeşil, altı kırmızı'), hedefCizgisi: z.number().optional().describe('Kesikli hedef çizgisi değeri') });
-const KURAL = z.object({ tur: z.enum(Object.keys(KURAL_TURLERI)), alan: z.string().regex(/^[A-Z]{1,3}\d+(:[A-Z]{1,3}\d+)?$/), op: z.enum(['>', '>=', '<', '<=', '=', '<>', 'arasinda', 'icerir']).optional(),
+const KURAL = kati({ tur: z.enum(Object.keys(KURAL_TURLERI)), alan: z.string().regex(/^[A-Z]{1,3}\d+(:[A-Z]{1,3}\d+)?$/), op: z.enum(['>', '>=', '<', '<=', '=', '<>', 'arasinda', 'icerir']).optional(),
   deger: z.union([z.number(), z.string().max(200)]).optional(), deger2: z.number().optional(), n: z.number().int().min(1).max(1000).optional(), alt: z.boolean().optional(), yuzde: z.boolean().optional(),
   benzersiz: z.boolean().optional(), formul: z.string().max(500).optional(), stil: z.enum(['kirmizi', 'sari', 'yesil', 'kalin']).optional(), uclu: z.boolean().optional(), ters: z.boolean().optional() });
 
@@ -78,7 +82,7 @@ const server = new McpServer({ name: 'kesit-excel', version: SURUM }, {
 server.registerTool('formul_hesapla', {
   title: 'Formül hesapla',
   description: 'Bir Excel formülünü hesaplar. Hazır Kesit sayfalarına (Satışlar, Ürünler, Personel, İzinler, Teslimat, Bütçe, Tatiller...) ya da verdiğiniz veriye başvurabilir. Sonuç, taşan dizinin ilk 50 satırı, hata açıklaması ve kullanılan işlevler döner.',
-  inputSchema: z.object({
+  inputSchema: kati({
     formul: z.string().max(SINIR.uzunluk).describe('= ile başlayan formül, ör. =ÇOKETOPLA(Satışlar!H2:H241;Satışlar!F2:F241;"Kitap")'),
     sayfa: z.string().max(60).optional().describe('Formülün yazılacağı sayfa (göreli başvurular buna göre). Varsayılan: veri verildiyse Veri, yoksa Satışlar'),
     hucre: z.string().max(10).optional().describe('Formülün yazılacağı hücre (varsayılan: sayfanın sağındaki ilk boş sütunun 2. satırı)'),
@@ -115,7 +119,7 @@ server.registerTool('formul_hesapla', {
 server.registerTool('formul_cevir', {
   title: 'Formülü Türkçe ↔ İngilizce çevir',
   description: 'Türkçe Excel formülünü İngilizceye (ya da tersine) çevirir: işlev adları, ayırıcı (; ↔ ,), ondalık (, ↔ .), DOĞRU/YANLIŞ ve hata adları. Kullanıcının boşlukları korunur.',
-  inputSchema: z.object({ formul: z.string().max(SINIR.uzunluk), hedef: z.enum(['tr', 'en']).describe('tr: Türkçe Excel, en: İngilizce Excel') }),
+  inputSchema: kati({ formul: z.string().max(SINIR.uzunluk), hedef: z.enum(['tr', 'en']).describe('tr: Türkçe Excel, en: İngilizce Excel') }),
   annotations: { readOnlyHint: true, openWorldHint: false },
 }, async ({ formul, hedef }) => {
   try { const c = cevir(formul, hedef, ISLEVLER); ayristir(c, ISLEVLER); return text(c); }
@@ -125,7 +129,7 @@ server.registerTool('formul_cevir', {
 server.registerTool('islev_bilgisi', {
   title: 'İşlev bilgisi',
   description: 'Excel işlevinin Türkçe ve İngilizce adı, söz dizimi, açıklaması ve Satışlar verisiyle örneği. Ad verilmezse arama ya da kategori listesi döner.',
-  inputSchema: z.object({ ad: z.string().max(60).optional().describe('Türkçe ya da İngilizce ad: DÜŞEYARA, VLOOKUP'), ara: z.string().max(60).optional().describe('Açıklamada ya da adda geçen sözcük'), kategori: z.enum(Object.keys(KATEGORILER)).optional() }),
+  inputSchema: kati({ ad: z.string().max(60).optional().describe('Türkçe ya da İngilizce ad: DÜŞEYARA, VLOOKUP'), ara: z.string().max(60).optional().describe('Açıklamada ya da adda geçen sözcük'), kategori: z.enum(Object.keys(KATEGORILER)).optional() }),
   annotations: { readOnlyHint: true, openWorldHint: false },
 }, async ({ ad, ara, kategori }) => {
   if (ad) { const b = islevBul(ad); if (!b) return hata(`"${ad}" bulunamadı. ara parametresiyle deneyin.`); const ders = DERSLER.filter(d => d.alistirmalar.some(a => typeof a.cozum === 'string' && a.cozum.includes(b.tr + '('))).map(d => `${d.id} ${d.baslik}`); return text(JSON.stringify({ ...b, dersler: ders }, null, 1)); }
@@ -138,7 +142,7 @@ const dersOzet = d => `${d.id} · Modül ${MODULLER.find(m => m.id === d.modul).
 server.registerTool('grafik_ciz', {
   title: 'Grafik çiz',
   description: 'Hazır bir sayfadan (aralık ya da özet tablo) Excel türü bir grafik çizer ve bağımsız SVG metni döndürür (renkler gömülü, renk körlüğüne göre denetlenmiş palet). Türler: ' + Object.entries(TURLER).map(([k, t]) => k + ' (' + t.ad + ')').join(', ') + '.',
-  inputSchema: z.object({
+  inputSchema: kati({
     sayfa: z.enum(Object.keys(SAYFALAR)), alan: z.string().regex(/^[A-Z]{1,3}\d+:[A-Z]{1,3}\d+$/).optional().describe('Veri aralığı, başlık satırıyla, ör. A1:D5'),
     pivot: PIVOT.optional().describe('Aralık yerine özet tablo yapısı (ham satırları özetleyip çizer)'), seriYonu: z.enum(['otomatik', 'sutun', 'satir']).optional(), tarih_seri: z.boolean().optional().describe('Tarih biçimli sütunları seri olarak al (Gantt başlangıç tarihi için)'),
     secenek: GRAFIK_SECENEK, tema: z.enum(['acik', 'koyu']).optional(), genislik: z.number().int().min(320).max(1600).optional(), yukseklik: z.number().int().min(200).max(1000).optional(),
@@ -156,7 +160,7 @@ server.registerTool('grafik_ciz', {
 server.registerTool('makro_calistir', {
   title: 'VBA makrosu çalıştır',
   description: 'VBA kodunu Kesit\'in yorumlayıcısıyla hazır sayfaların yalıtılmış bir kopyasında çalıştırır (Range, Cells, End(xlUp), If, For, Select Case, With, Function, WorksheetFunction, MsgBox, biçim). Dosya, ağ ve Windows erişimi yoktur; adım ve hücre sınırı vardır. Çıktı: MsgBox/Debug.Print satırları, hata satırı ve istenen aralığın değerleri.',
-  inputSchema: z.object({
+  inputSchema: kati({
     kod: z.string().max(20000), sayfa: z.enum(Object.keys(SAYFALAR)).optional().describe('Etkin sayfa (varsayılan Satışlar)'), makro: z.string().max(80).optional().describe('Çalışacak Sub; yoksa ilk Sub'),
     oku: z.string().regex(/^[A-Z]{1,3}\d+(:[A-Z]{1,3}\d+)?$/).optional().describe('Sonucu dönecek aralık, ör. L1:L10 (en çok 500 hücre)'), girdiler: z.array(z.string().max(200)).max(20).optional().describe('InputBox cevapları sırayla'),
   }),
@@ -172,8 +176,8 @@ server.registerTool('makro_calistir', {
 server.registerTool('durum_cozumle', {
   title: 'Hedef Ara ya da Çözücü',
   description: 'Hazır model sayfalarında (Kredi, Fiyat, Üretim, Vardiya, Yatırım) ya da ek hücre değerleriyle Excel\'in Hedef Ara ve Çözücü (Simplex LP, tamsayı) araçlarını çalıştırır. Hedef Ara: {hedefHucre, hedefDeger, degisenHucre}. Çözücü: {amac, yon: maks|min, degiskenler: "B4:D4", kisitlar: [{sol, op: <=|>=|=|tamsayi|ikili, sag}]}. Doğrusal olmayan modeli reddeder.',
-  inputSchema: z.object({
-    tur: z.enum(['hedefAra', 'cozucu']), sayfa: z.enum(Object.keys(SAYFALAR)), model: z.object({}).passthrough(),
+  inputSchema: kati({
+    tur: z.enum(['hedefAra', 'cozucu']), sayfa: z.enum(Object.keys(SAYFALAR)), model: kati({}).passthrough(),
     hucreler: z.record(z.string().regex(/^[A-Z]{1,3}\d+$/), z.union([z.number(), z.string().max(300)])).optional().describe('Çalıştırmadan önce yazılacak hücreler (girdi değerleri ya da Türkçe formül)'),
   }),
   annotations: { readOnlyHint: true, openWorldHint: false },
@@ -187,7 +191,7 @@ server.registerTool('durum_cozumle', {
 server.registerTool('alistirma_getir', {
   title: 'Alıştırma getir',
   description: 'Kesit Excel derslerinden alıştırma getirir: soru, kullanılan sayfa ve sütunlar, hedef hücre ve ipuçları. Çözüm yalnız cozum_goster: true ile döner. Ders verilmezse ders listesi (ya da rolün sırası) döner.',
-  inputSchema: z.object({
+  inputSchema: kati({
     ders: z.string().regex(/^m\d{1,2}-d\d$/).optional().describe('Ders kimliği, ör. m4-d3'),
     alistirma: z.string().regex(/^[ae]\d$/).optional().describe('Alıştırma kimliği (a1, a2… ya da ek alıştırma e1, e2…). Yoksa dersin ilk alıştırması'),
     rol: z.enum(ROLLER.map(r => r.id)).optional().describe('Ders verilmezse bu rolün sırası listelenir'),
@@ -208,25 +212,25 @@ server.registerTool('alistirma_getir', {
 server.registerTool('alistirma_denetle', {
   title: 'Alıştırma denetle',
   description: 'Bir alıştırmanın cevabını Kesit Excel denetçisiyle denetler. Formül alıştırmalarında cevap hem görünen tabloda hem de sayıları değiştirilmiş gizli bir kopyada çözümle karşılaştırılır. Özet tablo alıştırmasında pivot yapısı, Power Query alıştırmasında adım listesi verilir.',
-  inputSchema: z.object({
+  inputSchema: kati({
     ders: z.string().regex(/^m\d{1,2}-d\d$/), alistirma: z.string().regex(/^[ae]\d$/),
     formul: z.string().max(SINIR.uzunluk).optional().describe('Formül alıştırması için; alan hedeflerinde ilk hücrenin formülü'),
     pivot: PIVOT.optional().describe('Özet tablo ya da pivot grafik alıştırması için yapı'),
     grafik: GRAFIK_SECENEK.extend({ alan: z.string().regex(/^[A-Z]{1,3}\d+:[A-Z]{1,3}\d+$/).optional(), seriYonu: z.enum(['otomatik', 'sutun', 'satir']).optional() }).optional().describe('Grafik alıştırması: tür ve ayarlar; veri aralığı alan ile (ör. A1:D5). Pivot grafikte pivot ile birlikte verilir'),
     kurallar: z.array(KURAL).max(10).optional().describe('Koşullu biçim alıştırması için kural listesi'),
-    pano: z.object({ baslik: z.string().max(120).optional(), zaman: z.object({ alan: z.string().max(60), bas: z.number().int().nullable().optional(), son: z.number().int().nullable().optional() }).nullable().optional().describe('Zaman Çizelgesi: tarih alanı; bas/son yyyymm (ör. 202403)'), dilimler: z.array(z.object({ alan: z.string() })).max(4).optional(), kpi: z.array(z.object({ alan: z.string(), ozet: z.enum(['toplam', 'ortalama', 'say', 'benzersiz']) })).max(4).optional(),
-      grafikler: z.array(z.object({ tur: z.string(), yapi: PIVOT })).max(6).optional() }).optional().describe('Pano alıştırması'),
+    pano: kati({ baslik: z.string().max(120).optional(), zaman: kati({ alan: z.string().max(60), bas: z.number().int().nullable().optional(), son: z.number().int().nullable().optional() }).nullable().optional().describe('Zaman Çizelgesi: tarih alanı; bas/son yyyymm (ör. 202403)'), dilimler: z.array(kati({ alan: z.string() })).max(4).optional(), kpi: z.array(kati({ alan: z.string(), ozet: z.enum(['toplam', 'ortalama', 'say', 'benzersiz']) })).max(4).optional(),
+      grafikler: z.array(kati({ tur: z.string(), yapi: PIVOT })).max(6).optional() }).optional().describe('Pano alıştırması'),
     vba: z.string().max(20000).optional().describe('Makro alıştırması için VBA kodu'),
     secim: z.number().int().min(0).max(9).optional().describe('Çoktan seçmeli soru için seçenek sırası (0\'dan)'),
-    dogrulama: z.array(z.object({ tur: z.enum(['liste', 'tamSayi', 'ondalik', 'tarih', 'uzunluk', 'ozel']), alan: z.string().regex(/^[A-Z]{1,3}\d+(:[A-Z]{1,3}\d+)?$/), kaynak: z.string().max(500).optional(), op: z.string().max(14).optional(), d1: z.union([z.number(), z.string().max(200)]).optional(), d2: z.union([z.number(), z.string().max(200)]).optional(), formul: z.string().max(500).optional(), hataStili: z.enum(['durdur', 'uyari', 'bilgi']).optional() })).max(10).optional().describe('Veri doğrulama alıştırması için kurallar'),
+    dogrulama: z.array(kati({ tur: z.enum(['liste', 'tamSayi', 'ondalik', 'tarih', 'uzunluk', 'ozel']), alan: z.string().regex(/^[A-Z]{1,3}\d+(:[A-Z]{1,3}\d+)?$/), kaynak: z.string().max(500).optional(), op: z.string().max(14).optional(), d1: z.union([z.number(), z.string().max(200)]).optional(), d2: z.union([z.number(), z.string().max(200)]).optional(), formul: z.string().max(500).optional(), hataStili: z.enum(['durdur', 'uyari', 'bilgi']).optional() })).max(10).optional().describe('Veri doğrulama alıştırması için kurallar'),
     bicim_kodu: z.string().max(200).optional().describe('Özel sayı biçimi alıştırması: Türkçe biçim kodu, ör. #.##0,00 "₺"'),
     hucre: z.string().max(40).optional().describe('Formül denetimi alıştırması: hatalı hücre adres(ler)i'),
     sayi: z.number().optional().describe('Sayı cevaplı soru (ayrıntıya inme)'),
-    yeni_ad: z.object({ ad: z.string().max(60), tanim: z.string().max(300) }).optional().describe('Ad tanımlama alıştırması (LAMBDA tanımı dahil: =LAMBDA(x;…))'),
-    birlestir: z.object({ kaynaklar: z.array(z.string().max(40)).max(12), islev: z.enum(['TOPLA', 'ORTALAMA', 'SAY', 'MAK', 'MİN']), solSutun: z.boolean().optional(), ustSatir: z.boolean().optional() }).optional().describe('Birleştir alıştırması: kaynak aralıkları (Ocak!A1:C8), işlev, etiket kutuları'),
-    filtre: z.object({ liste: z.string().max(20), olcut: z.string().max(20).optional(), benzersiz: z.boolean().optional(), hucreler: z.record(z.string().regex(/^[A-Z]{1,3}\d+$/), z.union([z.string().max(200), z.number()])).optional() }).optional().describe('Gelişmiş Filtre alıştırması: liste ve ölçüt aralığı, benzersiz, ölçüt hücrelerine yazılanlar ({ M1: "Kanal", M2: "Web" })'),
-    model: z.object({}).passthrough().optional().describe('Hedef Ara {hedefHucre, hedefDeger, degisenHucre}, Veri Tablosu {satirGiris, sutunGiris} ya da Çözücü {amac, yon, degiskenler, kisitlar:[{sol, op, sag}]}'),
-    adimlar: z.array(z.object({ tip: z.string() }).passthrough()).max(40).optional().describe('Power Query alıştırması için adımlar, ör. [{ "tip": "ustSatirKaldir", "n": 1 }, { "tip": "basligiYukselt" }]'),
+    yeni_ad: kati({ ad: z.string().max(60), tanim: z.string().max(300) }).optional().describe('Ad tanımlama alıştırması (LAMBDA tanımı dahil: =LAMBDA(x;…))'),
+    birlestir: kati({ kaynaklar: z.array(z.string().max(40)).max(12), islev: z.enum(['TOPLA', 'ORTALAMA', 'SAY', 'MAK', 'MİN']), solSutun: z.boolean().optional(), ustSatir: z.boolean().optional() }).optional().describe('Birleştir alıştırması: kaynak aralıkları (Ocak!A1:C8), işlev, etiket kutuları'),
+    filtre: kati({ liste: z.string().max(20), olcut: z.string().max(20).optional(), benzersiz: z.boolean().optional(), hucreler: z.record(z.string().regex(/^[A-Z]{1,3}\d+$/), z.union([z.string().max(200), z.number()])).optional() }).optional().describe('Gelişmiş Filtre alıştırması: liste ve ölçüt aralığı, benzersiz, ölçüt hücrelerine yazılanlar ({ M1: "Kanal", M2: "Web" })'),
+    model: kati({}).passthrough().optional().describe('Hedef Ara {hedefHucre, hedefDeger, degisenHucre}, Veri Tablosu {satirGiris, sutunGiris} ya da Çözücü {amac, yon, degiskenler, kisitlar:[{sol, op, sag}]}'),
+    adimlar: z.array(kati({ tip: z.string() }).passthrough()).max(40).optional().describe('Power Query alıştırması için adımlar, ör. [{ "tip": "ustSatirKaldir", "n": 1 }, { "tip": "basligiYukselt" }]'),
   }),
   annotations: { readOnlyHint: true, openWorldHint: false },
 }, async ({ ders, alistirma, formul, pivot, adimlar, grafik, kurallar, pano, vba, secim, dogrulama, bicim_kodu, hucre, sayi, yeni_ad, filtre, birlestir, model }) => {
