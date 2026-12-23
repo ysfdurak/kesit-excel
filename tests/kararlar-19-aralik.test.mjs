@@ -39,9 +39,9 @@ test('kayıt yazılamayınca beş Kesit\'te aynı ileti bir kez yayınlanır', a
   assert.equal(olaylar[0].detail, D.KAYIT_YAZILAMADI);
 });
 
-test('alt menü: Ana sayfa · Yolum · Dersler · Pratik · Menü (öbür Kesit\'lerle aynı)', () => {
+test('alt menü: Excel · Yolum · Dersler · Pratik · Menü (öbür Kesit\'lerle aynı)', () => {
   const nav = readFileSync(new URL('../docs/index.html', import.meta.url), 'utf8').match(/<nav class="mobile-tabs"[\s\S]*?<\/nav>/)[0];
-  assert.deepEqual([...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]).slice(0, 4), ['Ana sayfa', 'Yolum', 'Dersler', 'Pratik']);
+  assert.deepEqual([...nav.matchAll(/<span>([^<]+)<\/span>/g)].map(m => m[1]).slice(0, 4), ['Excel', 'Yolum', 'Dersler', 'Pratik']);
 });
 
 test('m9-d1/e1: yöntem şartı (EHATALIYSA) soru metninde söylenir', async () => {
