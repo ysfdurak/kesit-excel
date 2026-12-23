@@ -7,7 +7,9 @@ const bos = () => ({ surum: 1, dersler: {}, rol: null, tema: null, seviye: null,
 const TASLAK_SINIR = 20000;
 const TASLAK_ANAHTAR = /^m\d+-d\d+\/[a-z]\d+$/;
 export const KAYIT_YAZILAMADI = 'İlerleme bu tarayıcıya kaydedilemedi: depolama dolu ya da kapalı (gizli pencere). Kaybetmemek için İlerlemem sayfasından yedeği indir.';
-let uyarildi = false;
+let uyarildi = false, sorunlu = false;
+/** Son kayıt yazılamadı mı? Uyarı, sayfa dinleyicisi kurulmadan önce yayınlandıysa app.js buradan okur (KEX-01). */
+export const kayitSorunlu = () => sorunlu;
 let D = oku();
 function oku() { try { const v = JSON.parse(localStorage.getItem(ANAHTAR) || 'null'); return v && v.surum === 1 ? { ...bos(), ...v } : bos(); } catch { return bos(); } }
 function yaz() {
@@ -15,8 +17,11 @@ function yaz() {
     localStorage.setItem(ANAHTAR, JSON.stringify(D));
     // Kesit merkez sayfası (kesit.ysfdurak.com) kartında "x / y ders tamam" gösterir; aynı köken, yalnız iki sayı
     localStorage.setItem('kesit.ozet.excel', JSON.stringify({ bitti: Object.values(D.dersler).filter(d => d && d.t).length, toplam: DERSLER.length }));
+    sorunlu = false; return true;
   } catch {   // gizli pencere ya da kota: ilerleme bu oturumda kalır; kullanıcıya bir kez söylenir (beş Kesit'te aynı ileti)
+    sorunlu = true;
     if (!uyarildi && typeof window !== 'undefined' && window.dispatchEvent) { uyarildi = true; try { window.dispatchEvent(new CustomEvent('kesit-kayit-hatasi', { detail: KAYIT_YAZILAMADI })); } catch { /* eski tarayıcı */ } }
+    return false;
   }
 }
 export const durum = () => D;
@@ -67,7 +72,8 @@ export function iceAl(metin) {
   const v = JSON.parse(metin);
   if (!v || v.uygulama !== 'Kesit Excel' || v.surum !== 1 || typeof v.dersler !== 'object') throw new Error('Bu dosya bir Kesit Excel yedeği değil.');
   // Eskiden yedek bu cihazdaki ilerlemenin yerine geçiyordu: eski bir yedek yeni ilerlemeyi siliyordu (ön test 18 Aralık 2026)
-  birlestir(temizle(v)); yaz();
+  birlestir(temizle(v));
+  if (!yaz()) throw new Error('Yedek okundu ama bu tarayıcıya kaydedilemedi: depolama dolu ya da kapalı (gizli pencere). Sayfa yenilenince kaybolur; yer açıp yeniden yükle.');
 }
 export function sifirla() { D = { ...bos(), sifirlandi: Date.now() }; yaz(); }
 // Aynı tarayıcıda iki sekme: öbür sekmenin kaydı birleştirilir; yoksa son yazan sekme öbüründe çözülen alıştırmaları silerdi.
