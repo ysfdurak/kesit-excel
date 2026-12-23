@@ -56,3 +56,4 @@ window.addEventListener('hashchange', git);
 git();
 // Kayıt yazılamayınca beş Kesit'te aynı ileti (ortak sözlük, karar 19 Aralık 2026); durum.js bir kez yayınlar
 window.addEventListener('kesit-kayit-hatasi', e => bildir(e.detail));
+if (D.kayitSorunlu()) bildir(D.KAYIT_YAZILAMADI);   // depo baştan kapalıysa olay bu satırdan önce yayınlanmıştır

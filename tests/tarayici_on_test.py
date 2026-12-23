@@ -53,6 +53,22 @@ def main():
             sorun.append('yedek: geri yükleme bu cihazdaki ilerlemeyi sildi (' + ', '.join(sorted(d)) + ')')
         if 'e1' not in ((d.get('m14-d1') or {}).get('a') or {}):
             sorun.append("yedek: 'e' kimlikli ek alıştırma (m14-d1/e1) yedekten düştü")
+        # Dolu depo (denetim, 23 Aralık 2026): kaydedilemeyen ilerleme sessiz kalmaz; dolgu 1 bayta kadar doldurur
+        dol = """()=>{localStorage.removeItem('dolgu');let s='',n=1<<20;while(n>=1){try{localStorage.setItem('dolgu',s+'x'.repeat(n));s+='x'.repeat(n)}catch{n>>=1}}}"""
+        z = tarayici.new_context(service_workers='block').new_page(); z.on('pageerror', lambda e: hatalar.append(str(e)))
+        z.goto(adres + '#ilerleme'); z.wait_for_selector('#yedek-dosya', state='attached'); z.evaluate(dol)
+        buyuk = {**yedek, 'dersler': {f'm1-d{i}': {'a': {'a1': 1, 'a2': 1, 'a3': 1}, 't': 5} for i in range(1, 9)}}
+        with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
+            json.dump(buyuk, f)
+        z.set_input_files('#yedek-dosya', f.name); z.wait_for_timeout(600); os.unlink(f.name)
+        ileti = z.evaluate("document.querySelector('#toast')?.innerText || ''")
+        if 'geri yüklendi' in ileti or 'kaydedilemedi' not in ileti:
+            sorun.append('dolu depo: yedek kaydedilemedi ama söylenmedi: ' + ileti[:80])
+        # Depo baştan kapalı: uyarı, sayfa açılır açılmaz görünür
+        kapali = tarayici.new_context(service_workers='block'); kapali.add_init_script("Storage.prototype.setItem=function(){throw new DOMException('x','QuotaExceededError')}")
+        z = kapali.new_page(); z.goto(adres + '#ders/m2-d6'); z.wait_for_timeout(1200)
+        if 'kaydedilemedi' not in z.evaluate("document.querySelector('#toast')?.innerText || ''"):
+            sorun.append('kapalı depo: açılışta uyarı yok')
         tarayici.close()
     srv.shutdown()
     if hatalar: sorun.append('sayfa hatası: ' + hatalar[0][:200])
