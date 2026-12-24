@@ -27,7 +27,7 @@ jobs:
       - name: Motor, dersler, MCP
         run: npm test
       - name: Ortak sözlük (beş Kesit'te aynı düğme ve ileti adları, karar 19 Aralık 2026)
-        run: node tests/ortak-sozluk.cjs
+        run: node tests/ortak-sozluk.cjs && node tests/kesit-cekirdek.cjs # ortak kayıt ve tekrar parçası kaynakla aynı
       - name: Şıklar cevabı ele vermesin (konuyu bilmeyen çözücü)
         run: node tests/soru-denetimi.cjs
   tarayici-on-test:

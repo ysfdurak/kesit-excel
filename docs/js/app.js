@@ -7,6 +7,7 @@ import { enTur } from './en.js';
 
 const ROTA = {
   '': ['Ana sayfa', S.anaSayfa, 'home'], yol: ['Öğrenme yolu', S.yolSayfasi, 'yol'], dersler: ['Dersler', S.derslerSayfasi, 'dersler'], ders: ['Ders', S.dersSayfasi, 'dersler'],
+  tekrar: ['Tekrar', S.tekrarSayfasi, 'tekrar'],
   atolye: ['Formül atölyesi', (m, a) => S.atolyeSayfasi(m, a ? decodeURIComponent(a) : null), 'atolye'], pivot: ['Özet tablo', S.pivotSayfasi, 'pivot'], sorgu: ['Power Query', S.sorguSayfasi, 'sorgu'], gorsel: ['Görselleştirme', S.gorselSayfasi, 'gorsel'], makro: ['Makro (VBA)', S.makroSayfasi, 'makro'],
   islevler: ['İşlev rehberi', S.islevlerSayfasi, 'islevler'], seviye: ['Seviye testi', S.seviyeSayfasi, 'seviye'], hatalar: ['Sık hatalar', S.hatalarSayfasi, 'hatalar'],
   mulakat: ['Mülakat hazırlığı', S.mulakatSayfasi, 'mulakat'], ilerleme: ['İlerlemem', S.ilerlemeSayfasi, 'ilerleme'], veri: ['Kesit verileriyle', S.veriSayfasi, 'veri'], hakkinda: ['Hakkında', S.hakkindaSayfasi, 'hakkinda'],
@@ -36,6 +37,7 @@ function git() {
   const crumb = document.getElementById('crumb'); temizle(crumb).append('Öğrenme alanı ', h('span', {}, '/ ' + (ders ? ders.baslik : r[0])));
   const ATOLYE = new Set(['atolye', 'pivot', 'sorgu', 'gorsel', 'makro']);
   for (const el of document.querySelectorAll('[data-page]')) el.classList.toggle('active', el.dataset.page === r[2] || (el.closest('.mobile-tabs') && el.dataset.page === 'atolye' && ATOLYE.has(r[2])));
+  { const n = D.tekrarBekleyen().length, e = document.getElementById('tekrar-sayi'); if (e) { e.textContent = n || ''; e.hidden = !n; } }
   document.getElementById('sidebar').classList.remove('open'); document.getElementById('menu')?.setAttribute('aria-expanded', 'false');
   if (yol !== 'ders' || !b) window.scrollTo(0, 0); else setTimeout(() => document.getElementById('b-' + b)?.scrollIntoView({ block: 'start' }), 0);
   main.focus({ preventScroll: true });
@@ -55,6 +57,7 @@ document.getElementById('search-shortcut')?.addEventListener('click', () => { lo
 window.KESIT_GEZINME?.kur('excel', () => { const son = D.durum().son; if (!son) return null; const d = S.devamDersi(); return { ad: d.baslik, adres: '#ders/' + d.id, sira: d.id !== son }; });
 window.addEventListener('hashchange', git);
 git();
+D.yedekHatirlat();
 // Kayıt yazılamayınca beş Kesit'te aynı ileti (ortak sözlük, karar 19 Aralık 2026); durum.js bir kez yayınlar
 window.addEventListener('kesit-kayit-hatasi', e => bildir(e.detail));
 if (D.kayitSorunlu()) bildir(D.KAYIT_YAZILAMADI);   // depo baştan kapalıysa olay bu satırdan önce yayınlanmıştır

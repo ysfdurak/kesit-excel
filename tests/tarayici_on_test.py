@@ -89,6 +89,28 @@ def main():
         if ad != 'Excel': sorun.append(f'telefonda üst çubukta uygulama adı yok: {ad!r}')
         m.set_viewport_size({'width': 1280, 'height': 800})
         if m.is_visible('header .ust-marka'): sorun.append('masaüstünde üst çubukta ad iki kez görünüyor')
+        # Tekrar (KEX-05): eski kayıtla açılır, bugün bekleyen sorulur, yanlış yarına döner, ders ilerlemesi değişmez
+        eski = json.load(open(os.path.dirname(KOK) + '/tests/veri/eski-kayit.json', encoding='utf-8'))['kayit']
+        kc = tarayici.new_context(service_workers='block'); kc.add_init_script("(()=>{const s=navigator.storage;if(s)s.persist=()=>{window.__kalici=(window.__kalici||0)+1;return Promise.resolve(true)};if(s)s.persisted=()=>Promise.resolve(false)})()")
+        k = kc.new_page(); k.on('pageerror', lambda e: hatalar.append(str(e)))
+        k.goto(adres + 'favicon.svg'); k.evaluate("([k, r]) => { r.tekrar = {'m2-d6/a1': {b: 0, d: '2026-01-01'}}; localStorage.setItem(k, JSON.stringify(r)); localStorage.setItem('kesit.yedek.excel', JSON.stringify({ilk: Date.now() - 31 * 864e5})); }", [ANAHTAR, eski])
+        k.goto(adres + '#tekrar'); k.wait_for_timeout(1200)
+        if 'yedeği yok' not in (k.inner_text('#kesit-yedek') if k.locator('#kesit-yedek').count() else ''): sorun.append('30 gündür yedek alınmadı, hatırlatma yok')
+        k.click('text=Tekrara başla'); k.wait_for_timeout(700); fx = k.locator('.alistirma .fxcubuk input').last
+        oku = lambda: json.loads(k.evaluate('(a) => localStorage.getItem(a)', ANAHTAR))
+        k.click('text=Kontrol et'); k.wait_for_timeout(400)
+        if oku()['tekrar']['m2-d6/a1']['d'] != '2026-01-01': sorun.append('tekrar: boş cevap yanlış sayıldı')
+        fx.fill('=BÜYÜK(I2:I241;3)'); fx.press('Enter'); k.click('text=Kontrol et'); k.wait_for_timeout(1500)
+        r = oku()['tekrar']['m2-d6/a1']
+        if r['b'] != 0 or r['d'] <= '2026-01-01' or 'yarın' not in k.inner_text('.tekrar-sonuc'): sorun.append(f'tekrar: yanlış cevap yarına dönmedi: {r}')
+        fx.fill('=BÜYÜK(I2:I241;2)'); fx.press('Enter'); k.click('text=Kontrol et'); k.wait_for_timeout(1500); y = oku()
+        if y['tekrar']['m2-d6/a1']['b'] != 0: sorun.append('tekrar: yanlıştan sonra doğru yapınca aralık uzadı')
+        if y['dersler'] != eski['dersler'] or y['taslak'] != eski['taslak']: sorun.append('tekrar: ders ilerlemesi ya da taslak değişti')
+        if k.evaluate('window.__kalici') != 1: sorun.append(f"kalıcı saklama bir kez istenmeliydi: {k.evaluate('window.__kalici')}")
+        with k.expect_download() as inen: k.click('#kesit-yedek >> text=Yedeği indir')
+        if json.load(open(inen.value.path(), encoding='utf-8'))['dersler'] != eski['dersler']: sorun.append('hatırlatmadan indirilen yedek eksik')
+        k.reload(); k.wait_for_timeout(800)
+        if k.locator('#kesit-yedek').count(): sorun.append('yedek alındıktan sonra hatırlatma sürüyor')
         tarayici.close()
     srv.shutdown()
     if hatalar: sorun.append('sayfa hatası: ' + hatalar[0][:200])

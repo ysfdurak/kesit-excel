@@ -63,6 +63,9 @@ export function varyant(tablo, tohum = 7, { sabit = [], uzat = false } = {}) {
   return { ...tablo, satirlar: kalan };
 }
 
+/** Alıştırmanın sayfası (ve varyantSayfalar) sayıları değiştirilmiş hâliyle; ötekiler aynı. Tekrar bölümü de soruyu bununla sorar. */
+export const gizliKopya = (alistirma, tablolar, tohum = alistirma.tohum ?? 11) => Object.fromEntries(Object.entries(tablolar).map(([ad, t]) => [ad, t.basliklar && !t.ham && (ad === alistirma.sayfa || (alistirma.varyantSayfalar || []).includes(ad)) ? varyant(t, tohum, { sabit: alistirma.sabitSutunlar || [] }) : t]));
+
 // Makro kodundan eşik okunamaz; görev yazarı esikler: [{ sutun, deger }] ile söyler: gizli kopyada birkaç satır tam o değere eşitlenir.
 function esikliVaryant(t, a, secenek) {
   const v = varyant(t, a.tohum ?? 11, { sabit: a.sabitSutunlar || [], ...secenek });
@@ -140,9 +143,9 @@ const ESIK_ILETISI = 'Fark tam sınır değerinde: soruda sınırın kendisi dah
 function formulDenetleTek(alistirma, tablolar, ogrenciFormul) {
   const sayfa = alistirma.sayfa, hedef = alistirma.hedef;
   const f = String(ogrenciFormul || '').trim();
-  if (!f) return { tamam: false, mesaj: 'Hedef hücreye bir formül yaz.' };
+  if (!f) return { tamam: false, bos: true, mesaj: 'Hedef hücreye bir formül yaz.' };
   if (!f.startsWith('=')) return { tamam: false, mesaj: 'Formül = ile başlar. Elle yazılan değer veri değişince güncellenmez.', ipucu: 'Başına = koy.' };
-  try { ayristir(f, ISLEVLER); } catch (e) { return { tamam: false, mesaj: 'Formül okunamadı: ' + e.message }; }
+  try { ayristir(f, ISLEVLER); } catch (e) { return { tamam: false, bos: true, mesaj: 'Formül okunamadı: ' + e.message }; }
   const bilgi = formulBilgisi(f);
   for (const g of alistirma.gerekli || []) if (!bilgi.islevler.includes(g)) return { tamam: false, mesaj: `Bu alıştırmada ${trAd(g)} işlevini kullan.`, ipucu: alistirma.ipuclari?.[0] };
   if (alistirma.tabloGerekli && !/\[/.test(f)) return { tamam: false, mesaj: 'Bu alıştırmada yapılandırılmış başvuru kullan: H2:H241 yerine Satışlar[Adet] ya da aynı satır için [@Adet]. Tablo uzayınca formül de uzar.', ipucu: alistirma.ipuclari?.[0] };
@@ -184,7 +187,7 @@ function formulDenetleTek(alistirma, tablolar, ogrenciFormul) {
     return { tamam: false, mesaj, ipucu: alistirma.ipuclari?.[0], sizin: g.o, beklenen: g.c };
   }
   // Gizli varyant: aynı yapı, farklı sayılar
-  const tv = Object.fromEntries(Object.entries(tablolar).map(([ad, t]) => [ad, t.basliklar && !t.ham && (ad === sayfa || (alistirma.varyantSayfalar || []).includes(ad)) ? varyant(t, alistirma.tohum ?? 11, { sabit: alistirma.sabitSutunlar || [] }) : t]));
+  const tv = gizliKopya(alistirma, tablolar);
   const v = deneme(tv);
   if (!izgaraEsit(v.o, v.c)) {
     const sabitYazilmis = !bilgi.basvuru;
@@ -372,7 +375,7 @@ export function dogrulamaDenetle(alistirma, tablolar, kurallar) {
 }
 // Özel sayı biçimi: aynı değerler aynı metin ve renkle görünmeli
 export function bicimDenetle(alistirma, tablolar, kod) {
-  if (!String(kod || '').trim()) return { tamam: false, mesaj: 'Biçim kodunu yaz.' };
+  if (!String(kod || '').trim()) return { tamam: false, bos: true, mesaj: 'Biçim kodunu yaz.' };
   for (const v of alistirma.denemeDegerleri) {
     const o = ozelBicim(v, kod), c = ozelBicim(v, alistirma.cozum);
     if (o.metin !== c.metin) return { tamam: false, mesaj: `${goster(v)} değeri "${o.metin}" görünüyor, beklenen "${c.metin}".`, ipucu: alistirma.ipuclari?.[0] };
@@ -384,7 +387,7 @@ export function bicimDenetle(alistirma, tablolar, kod) {
 export function hucreBulDenetle(alistirma, cevap) {
   const v = String(cevap || '').toUpperCase().replace(/\$/g, '').split(/[;,\s]+/).filter(Boolean).sort();
   const d = alistirma.dogru.map(x => x.toUpperCase()).sort();
-  if (!v.length) return { tamam: false, mesaj: 'Hücre adresini yaz (ör. D7).' };
+  if (!v.length) return { tamam: false, bos: true, mesaj: 'Hücre adresini yaz (ör. D7).' };
   if (v.join() === d.join()) return { tamam: true, mesaj: 'Doğru. ' + (alistirma.aciklama || '') };
   const kismi = v.filter(x => d.includes(x));
   return { tamam: false, mesaj: kismi.length ? `${kismi.join(', ')} doğru, ama ${d.length > v.length ? 'eksik hücre var' : 'fazladan hücre yazdın'}.` : 'Bu hücre değil. Etkileyenleri izleyerek hatanın geldiği yere geri git.', ipucu: alistirma.ipuclari?.[0] };
@@ -394,7 +397,7 @@ export function sayiDenetle(alistirma, tablolar, cevap) {
   const k = kitapKur(alistirma, tablolar);
   const beklenen = k.formulDegerlendir(alistirma.sayfa, 1, 1, alistirma.cevapFormul);
   const n = Number(String(cevap ?? '').trim().replace(/\./g, '').replace(',', '.'));
-  if (!Number.isFinite(n)) return { tamam: false, mesaj: 'Bir sayı yaz.' };
+  if (!String(cevap ?? '').trim() || !Number.isFinite(n)) return { tamam: false, bos: true, mesaj: 'Bir sayı yaz.' };
   const tol = alistirma.tolerans ?? 0.005;
   return Math.abs(n - beklenen) <= Math.max(tol, Math.abs(beklenen) * 1e-9) ? { tamam: true, mesaj: 'Doğru. ' + (alistirma.aciklama || '') } : { tamam: false, mesaj: 'Bu sayı değil.', ipucu: alistirma.ipuclari?.[0] };
 }
