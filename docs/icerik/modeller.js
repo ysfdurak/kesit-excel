@@ -76,7 +76,7 @@ const VARDIYA = [
   ['Toplam operatör', '=TOPLA(B4:H4)', null, null, null, null, null, null],
   ['Haftalık maliyet (₺)', '=B8*9800', null, null, null, null, null, null],
 ];
-// Denetim: hatalı bir bütçe özeti. Formül denetimiyle hatanın kaynağını bulun.
+// Denetim: hatalı bir bütçe özeti. Formül denetimiyle hatanın kaynağını bul.
 const DENETIM = [
   ['Bölge', 'Ocak', 'Şubat', 'Mart', 'Çeyrek'],
   ['Marmara', 412000, 398500, 431200, '=TOPLA(B2:D2)'],

@@ -19,7 +19,7 @@ const oku = (kitap, sayfa, a) => { const p = typeof a === 'string' ? adresCoz(a)
 // Excel: en çok 100 yineleme, en çok 0,001 değişim. Burada sekant + gerekirse aralık genişletip ikiye bölme.
 export function hedefAra(kitap, sayfa, { hedefHucre, hedefDeger, degisenHucre }) {
   const ph = adresCoz(hedefHucre), pd = adresCoz(degisenHucre);
-  if (!ph || !pd) return { tamam: false, mesaj: 'Hücre adreslerini B5 biçiminde yazın.' };
+  if (!ph || !pd) return { tamam: false, mesaj: 'Hücre adreslerini B5 biçiminde yaz.' };
   const ic = kitap.icerik(sayfa, pd.r, pd.c);
   if (typeof ic === 'string' && ic.startsWith('=')) return { tamam: false, mesaj: 'Değişecek hücre formül içeremez; Hedef Ara bir sabit değeri değiştirir.' };
   const fh = kitap.icerik(sayfa, ph.r, ph.c);
@@ -174,7 +174,7 @@ export function cozucu(kitap, sayfa, model) {
     } else if (tamsayi.size) {
       const r = dalSinir(c, A, ops, b, [...tamsayi]); sonuc = r.x ? r : { durum: 'olurlu_degil' };
     } else { const r = simplex(c, A, ops, b); sonuc = r.durum === 'optimal' ? r : { durum: r.durum }; }
-    if (!sonuc.x) { geriKoy(); return { tamam: false, mesaj: sonuc.durum === 'sinirsiz' ? 'Amaç sınırsız büyüyor: bir kısıt eksik (ör. kapasite ya da talep sınırı).' : 'Bütün kısıtları aynı anda sağlayan bir çözüm yok (olurlu değil). Kısıtları gözden geçirin.' }; }
+    if (!sonuc.x) { geriKoy(); return { tamam: false, mesaj: sonuc.durum === 'sinirsiz' ? 'Amaç sınırsız büyüyor: bir kısıt eksik (ör. kapasite ya da talep sınırı).' : 'Bütün kısıtları aynı anda sağlayan bir çözüm yok (olurlu değil). Kısıtları gözden geçir.' }; }
     const x = sonuc.x.map(v => Math.abs(v - Math.round(v)) < 1e-9 ? Math.round(v) : +v.toPrecision(12));
     const f = deger(x); // Excel de çözümü hücrelerde bırakır ("Çözücü Çözümünü Sakla")
     return { tamam: true, degerler: Object.fromEntries(vars.map((p, j) => [adres(p.r, p.c), x[j]])), amac: f.z, mesaj: 'Çözücü bir çözüm buldu. Tüm kısıtlamalar ve en iyi duruma getirme koşulları karşılandı.' };

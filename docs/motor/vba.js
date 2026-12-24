@@ -218,7 +218,7 @@ function ayristir(kod) {
   while (bak().t !== 'son') {
     if (kw('OPTION')) { al(); al(); satirSonu(); continue; }
     if (kw('PUBLIC') || kw('PRIVATE')) al();
-    if (kw('DIM') || kw('CONST')) { throw new VbaHata('Modül düzeyinde değişken bu sürümde desteklenmiyor; Sub içinde tanımlayın', bak().no); }
+    if (kw('DIM') || kw('CONST')) { throw new VbaHata('Modül düzeyinde değişken bu sürümde desteklenmiyor; Sub içinde tanımla', bak().no); }
     const tur = bak().v; if (tur !== 'SUB' && tur !== 'FUNCTION') throw new VbaHata('Kod Sub ya da Function ile başlamalı (ör. Sub Rapor())', bak().no);
     const no = al().no; const ad = bekle('ad').v; const parametreler = [];
     if (op('(')) { al(); if (!op(')')) for (;;) { while (kw('BYVAL') || kw('BYREF') || kw('OPTIONAL')) al(); const pa = bekle('ad').v; tipAtla(); let vars = null; if (op('=')) { al(); vars = ifade(); } parametreler.push({ ad: pa, vars }); if (op(',')) { al(); continue; } break; } bekle('op', ')'); }
@@ -267,7 +267,7 @@ export class Makro {
     // vermeden önce Excel'in karşılığı olan çalışma zamanı hatası 28 verilir (ön test 18 Aralık 2026).
     this.derinlik = (this.derinlik || 0) + 1;
     try {
-      if (this.derinlik > VBA_SINIR.derinlik) throw new VbaHata('Yığın alanı yetersiz (hata 28): bir yordam kendini durmadan çağırıyor olabilir; çıkış koşulunu kontrol edin.');
+      if (this.derinlik > VBA_SINIR.derinlik) throw new VbaHata('Yığın alanı yetersiz (hata 28): bir yordam kendini durmadan çağırıyor olabilir; çıkış koşulunu kontrol et.');
       return this.cagirIc(y, argDegerleri);
     } finally { this.derinlik--; }
   }
@@ -329,7 +329,7 @@ export class Makro {
         else if (kume instanceof VDizi) ogeler = kume.duz();
         else if (kume instanceof Nesne && kume.tur === 'sayfalar') ogeler = [...this.k.sayfalar.keys()].map(a => new Sayfa(this, a));
         else throw new VbaHata('For Each yalnız aralık, dizi ya da Worksheets üzerinde çalışır', d.no);
-        if (ogeler.length > VBA_SINIR.hucre) throw new VbaHata('Aralık çok büyük; tam sütun (A:A) yerine veri olan aralığı verin', d.no);
+        if (ogeler.length > VBA_SINIR.hucre) throw new VbaHata('Aralık çok büyük; tam sütun (A:A) yerine veri olan aralığı ver', d.no);
         try { for (const o of ogeler) { this.sayac(d.no); k.degisken.set(ad, o); this.blok(d.govde, k); } }
         catch (e) { if (!(e instanceof Cikis && e.tur === 'FOR')) throw e; }
         return;
@@ -468,7 +468,7 @@ export class Makro {
     if (/^[A-Z]+:[A-Z]+$/i.test(s)) { const [a, b] = s.split(':'); return new Aralik(this, sayfa, 1, harfSutun(a), VBA_SINIR.satir, harfSutun(b)); }
     if (/^\d+:\d+$/.test(s)) { const [a, b] = s.split(':').map(Number); return new Aralik(this, sayfa, a, 1, b, VBA_SINIR.sutun); }
     const x = s.includes(':') ? alanCoz(s) : (() => { const p = adresCoz(s); return p && { r1: p.r, c1: p.c, r2: p.r, c2: p.c }; })();
-    if (!x) throw new VbaHata(`Geçersiz aralık: "${m}" (Range("A1") ya da Range("A1:B10") biçiminde yazın)`, no);
+    if (!x) throw new VbaHata(`Geçersiz aralık: "${m}" (Range("A1") ya da Range("A1:B10") biçiminde yaz)`, no);
     return new Aralik(this, sayfa, x.r1, x.c1, x.r2, x.c2);
   }
 
@@ -559,7 +559,7 @@ export class Makro {
           const hedef = arg(0, 'DESTINATION'); if (!(hedef instanceof Aralik)) { this.pano = a; return BOS; }
           return this.kopyala(a, hedef, 'tum');
         }
-        case 'PASTESPECIAL': { if (!this.pano) throw new VbaHata('Önce .Copy ile kopyalayın', no); const tur = arg(0, 'PASTE'); return this.kopyala(this.pano, a, tur === XL.XLPASTEVALUES ? 'deger' : 'tum'); }
+        case 'PASTESPECIAL': { if (!this.pano) throw new VbaHata('Önce .Copy ile kopyala', no); const tur = arg(0, 'PASTE'); return this.kopyala(this.pano, a, tur === XL.XLPASTEVALUES ? 'deger' : 'tum'); }
         case 'AUTOFILL': case 'FILLDOWN': {
           const hedef = ad === 'FILLDOWN' ? a : arg(0, 'DESTINATION'); if (!(hedef instanceof Aralik)) throw new VbaHata('AutoFill için Destination aralığı gerekir', no);
           const kaynakR = ad === 'FILLDOWN' ? a.r1 : a.r1;
@@ -584,7 +584,7 @@ export class Makro {
           if (!bos.length) throw new VbaHata('Hücre bulunamadı (1004)', no);
           return new Nesne('hucreListesi', { sayfa: a.sayfa, hucreler: bos });
         }
-        case 'DELETE': throw new VbaHata('Satır/hücre silme bu sürümde desteklenmiyor; ClearContents kullanın', no);
+        case 'DELETE': throw new VbaHata('Satır/hücre silme bu sürümde desteklenmiyor; ClearContents kullan', no);
         case 'NAME': return a.adres();
       }
       throw new VbaHata(`Range nesnesinde "${adHam}" bu sürümde desteklenmiyor`, no);
@@ -627,7 +627,7 @@ export class Makro {
           break;
       }
     }
-    if (n instanceof VDizi) throw new VbaHata('Dizinin özelliği yok; eleman için dizi(i) yazın', no);
+    if (n instanceof VDizi) throw new VbaHata('Dizinin özelliği yok; eleman için dizi(i) yaz', no);
     if (n === BOS || n === null) throw new VbaHata(`Nesne değişkeni ayarlanmamış (91): "${adHam}" boş bir nesnede çağrıldı (Set unutulmuş olabilir)`, no);
     throw new VbaHata(`"${adHam}" bu nesnede desteklenmiyor`, no);
   }
@@ -676,7 +676,7 @@ export class Makro {
       : v instanceof VDizi ? { t: 'dizi', v: v.ikiBoyutlu().map(r => r.map(x => x === BOS ? null : x)) } : v === BOS || v === null ? { t: 'bos' }
       : typeof v === 'number' ? { t: 'num', v } : typeof v === 'boolean' ? { t: 'bool', v } : { t: 'str', v: String(v) };
     const sonuc = this.k.formulDegerlendirAgac(this.etkin, { t: 'fn', ad, args: A.map(a => dugum(a.v)) });
-    if (hataMi(sonuc)) { if (uygulama) return sonuc; throw new VbaHata(`WorksheetFunction.${EN_AD(ad)} hata verdi (${HATA_TR[sonuc.kod] || sonuc.kod}); 1004. Hatayı yakalamak için Application.${EN_AD(ad)} kullanın ya da sonucu kontrol edin`, no); }
+    if (hataMi(sonuc)) { if (uygulama) return sonuc; throw new VbaHata(`WorksheetFunction.${EN_AD(ad)} hata verdi (${HATA_TR[sonuc.kod] || sonuc.kod}); 1004. Hatayı yakalamak için Application.${EN_AD(ad)} kullan ya da sonucu kontrol et`, no); }
     return sonuc instanceof Dizi ? VDizi.ikiBoyut(sonuc.v) : sonuc;
   }
   son(a, yon, no) {
@@ -692,7 +692,7 @@ export class Makro {
     else if (yon === XL.XLDOWN) ilerle(1, 0, (rr) => rr > u.r);
     else if (yon === XL.XLTOLEFT) { if (c > u.c + 1) c = u.c + 1; ilerle(0, -1, (rr, cc) => cc <= 1); }
     else if (yon === XL.XLTORIGHT) ilerle(0, 1, (rr, cc) => cc > u.c);
-    else throw new VbaHata('End için xlUp, xlDown, xlToLeft ya da xlToRight verin', no);
+    else throw new VbaHata('End için xlUp, xlDown, xlToLeft ya da xlToRight ver', no);
     // Boş alana düşünce Excel sayfanın kenarına gider
     if (yon === XL.XLDOWN && r > u.r && !dolu(r, c)) r = VBA_SINIR.satir;
     if (yon === XL.XLTORIGHT && c > u.c && !dolu(r, c)) c = VBA_SINIR.sutun;

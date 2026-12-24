@@ -1,5 +1,12 @@
 # Sürüm notları
 
+## 0.9.4 · 24 Aralık 2026 (tek dil, düşündüren ipucu, donmayan denetim)
+
+- **Uygulama "sen" diye konuşuyor:** ders, görev, ipucu, denetim ve yapay zekâ aracı metinlerindeki 1.600'den fazla "yazın, seçersiniz" öteki dört Kesit gibi "yaz, seçersin" oldu.
+- **İpucu çözümü yazmıyor:** 46 görevde ipucu, cevabın kendisiydi. Artık hangi işlevin hangi sütunla kullanılacağını adım adım söylüyor.
+- **Denetim ekranı dondurmuyor:** "Eksik değerler" dersinin son görevi gibi ağır formüllerde sonuç yaklaşık 5 kat hızlı geliyor.
+- **Telefonda uygulamanın adı:** üst çubukta "‹ Kesit" yanında Excel işareti ve adı görünüyor.
+
 ## 0.9.3 · 24 Aralık 2026 (sınır değeri ve hata nedeni)
 
 - **Sınır değeri denetleniyor:** "500 ve üstü" isteyen görevde "500'den büyük" yazan formül artık geçmiyor. Gizli kopyada bazı satırlar tam eşiğe eşitleniyor (prim, onay sınırı, tarih aralığı). Önceden 8 görev yanlış formülü "Doğru" sayıyordu.

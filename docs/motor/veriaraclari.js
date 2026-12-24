@@ -9,13 +9,13 @@ const trB = s => String(s ?? '').trim().toLocaleUpperCase('tr');
 
 export function gelismisFiltre(kitap, sayfa, listeAlan, olcutAlan, { benzersiz = false } = {}) {
   const la = alanCoz(String(listeAlan || '').replace(/\$/g, '')), oa = alanCoz(String(olcutAlan || '').replace(/\$/g, ''));
-  if (!la) throw new Error('Liste aralığını A1:G241 biçiminde yazın.');
+  if (!la) throw new Error('Liste aralığını A1:G241 biçiminde yaz.');
   const liste = kitap.degerler(sayfa, la), basliklar = liste[0].map(x => String(x ?? ''));
   let gruplar = [[]]; // ölçüt yoksa her satır geçer
   if (oa) {
     const o = kitap.degerler(sayfa, oa);
     if (o.length < 2) throw new Error('Ölçüt aralığı en az iki satır olmalı: başlık satırı ve altında ölçüt.');
-    const sutunlar = o[0].map(b => { if (b == null || b === '') return -1; const i = basliklar.findIndex(x => trB(x) === trB(b)); if (i < 0) throw new Error(`Ölçüt başlığı "${b}" listede yok. Başlıklar liste başlıklarıyla aynı yazılmalı (en iyisi kopyalayıp yapıştırın).`); return i; });
+    const sutunlar = o[0].map(b => { if (b == null || b === '') return -1; const i = basliklar.findIndex(x => trB(x) === trB(b)); if (i < 0) throw new Error(`Ölçüt başlığı "${b}" listede yok. Başlıklar liste başlıklarıyla aynı yazılmalı (en iyisi kopyalayıp yapıştır).`); return i; });
     gruplar = o.slice(1).map(sat => sat.map((v, j) => (v == null || v === '' || sutunlar[j] < 0) ? null : { s: sutunlar[j], f: kosul(v) }).filter(Boolean));
   }
   const satirlar = [], satirNo = [], gorulen = new Set();
@@ -44,7 +44,7 @@ const BIRLESTIR_ISLEV = {
 export const BIRLESTIR_ISLEVLERI = Object.keys(BIRLESTIR_ISLEV);
 export function birlestir(kitap, kaynaklar, { islev = 'TOPLA', solSutun = false, ustSatir = false } = {}) {
   const f = BIRLESTIR_ISLEV[islev]; if (!f) throw new Error('Bilinmeyen işlev: ' + islev);
-  if (!kaynaklar.length) throw new Error('En az bir başvuru ekleyin (ör. Ocak!A1:C8).');
+  if (!kaynaklar.length) throw new Error('En az bir başvuru ekle (ör. Ocak!A1:C8).');
   const tablolar = kaynaklar.map(k => {
     const m = /^'?([^'!]+)'?!(\$?[A-Z]+\$?\d+:\$?[A-Z]+\$?\d+)$/i.exec(String(k).trim());
     if (!m) throw new Error(`"${k}" başvurusu Sayfa!A1:C8 biçiminde olmalı.`);

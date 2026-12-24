@@ -661,23 +661,23 @@ export function grafikTablosu(veri) {
 export function grafikDenetle(kural, veri, secenek, beklenenVeri) {
   const hatalar = [];
   const t = secenek.tur;
-  if (kural.turler && !kural.turler.includes(t)) hatalar.push(kural.turNeden || `Bu soru için ${TURLER[t]?.ad || t} uygun değil. ${kural.turler.map(x => TURLER[x].ad).join(' ya da ')} deneyin.`);
-  if (kural.yigin && (secenek.yigin || 'yok') !== kural.yigin) hatalar.push({ yok: 'Yığın kapalı olmalı: seriler yan yana karşılaştırılıyor.', yigin: 'Seriler üst üste (yığılmış) olmalı: toplam ve parçalar birlikte görünsün.', yuzde: '%100 yığılmış seçin: her kategoride pay görünsün.' }[kural.yigin]);
+  if (kural.turler && !kural.turler.includes(t)) hatalar.push(kural.turNeden || `Bu soru için ${TURLER[t]?.ad || t} uygun değil. ${kural.turler.map(x => TURLER[x].ad).join(' ya da ')} dene.`);
+  if (kural.yigin && (secenek.yigin || 'yok') !== kural.yigin) hatalar.push({ yok: 'Yığın kapalı olmalı: seriler yan yana karşılaştırılıyor.', yigin: 'Seriler üst üste (yığılmış) olmalı: toplam ve parçalar birlikte görünsün.', yuzde: '%100 yığılmış seç: her kategoride pay görünsün.' }[kural.yigin]);
   if (kural.sifirdanBasla && secenek.eksenMin != null && secenek.eksenMin !== 0) hatalar.push('Sütun ve çubuk grafikte değer ekseni 0\'dan başlamalı; yoksa küçük farklar büyük görünür (yanıltıcı eksen).');
-  if (kural.enCokDilim && (t === 'pasta' || t === 'halka') && veri.kategoriler.length > kural.enCokDilim) hatalar.push(`Pastada ${veri.kategoriler.length} dilim var; ${kural.enCokDilim}'ten fazla dilim okunmaz. Çubuk grafiğe geçin ya da küçükleri "Diğer"de toplayın.`);
-  if (kural.baslikGerekli && !String(secenek.baslik || '').trim()) hatalar.push('Grafiğin bir başlığı olmalı: ne gösterdiğini tek cümleyle söyleyin.');
-  if (kural.ikincilEksenYok && secenek.ikincilEksen) hatalar.push('İkincil eksen iki farklı ölçeği üst üste bindirir ve kesişme noktası anlamsızdır. Aynı birimdeki ölçüleri tek eksende gösterin, farklı birimleri iki ayrı grafikte.');
-  if (kural.veriEtiketiYok && secenek.veriEtiketi && veri.kategoriler.length > 8) hatalar.push('Her noktaya sayı yazmak grafiği kalabalıklaştırır; çok noktalı grafikte veri etiketlerini kapatın.');
-  if (kural.siraliAzalan) { const d = veri.seriler[0]?.degerler || []; if (d.some((v, i) => i && (v ?? 0) > (d[i - 1] ?? 0) + 1e-9)) hatalar.push('Çubuklar büyükten küçüğe sıralı olmalı; sıralı liste en büyüğü ilk bakışta gösterir (kaynağı ya da pivotu sıralayın).'); }
-  if (kural.vurgu && (secenek.vurgu || 'yok') !== kural.vurgu) hatalar.push(kural.vurguNeden || { enBuyuk: 'En büyük değeri vurgulayın (Vurgu: En büyük); ötekiler soluk kalsın, göz ilk oraya gitsin.', enKucuk: 'En küçük değeri vurgulayın (Vurgu: En küçük).', ikiUc: 'En büyük ve en küçük değeri birlikte işaretleyin (Vurgu: En büyük ve en küçük).', yok: 'Vurguyu kapatın.' }[kural.vurgu]);
-  if (kural.esik != null && !(secenek.esik != null && Math.abs(+secenek.esik - kural.esik) < 1e-6)) hatalar.push(kural.esikNeden || `Eşiği ${trSayi(kural.esik)} yapın (Renk eşiği kutusu): üstü yeşil, altı kırmızı görünsün.`);
-  if (kural.hedefCizgisi != null && !(secenek.hedefCizgisi != null && Math.abs(+secenek.hedefCizgisi - kural.hedefCizgisi) < 1e-6)) hatalar.push(kural.hedefNeden || `Grafiğe ${trSayi(kural.hedefCizgisi)} değerinde hedef çizgisi ekleyin (Hedef çizgisi kutusu).`);
-  if (kural.seriSayisi && veri.seriler.length !== kural.seriSayisi) hatalar.push(`Grafikte ${veri.seriler.length} seri var, ${kural.seriSayisi} bekleniyor. Veri aralığını ya da seri yönünü (satır/sütun) kontrol edin.`);
+  if (kural.enCokDilim && (t === 'pasta' || t === 'halka') && veri.kategoriler.length > kural.enCokDilim) hatalar.push(`Pastada ${veri.kategoriler.length} dilim var; ${kural.enCokDilim}'ten fazla dilim okunmaz. Çubuk grafiğe geç ya da küçükleri "Diğer"de topla.`);
+  if (kural.baslikGerekli && !String(secenek.baslik || '').trim()) hatalar.push('Grafiğin bir başlığı olmalı: ne gösterdiğini tek cümleyle söyle.');
+  if (kural.ikincilEksenYok && secenek.ikincilEksen) hatalar.push('İkincil eksen iki farklı ölçeği üst üste bindirir ve kesişme noktası anlamsızdır. Aynı birimdeki ölçüleri tek eksende göster, farklı birimleri iki ayrı grafikte.');
+  if (kural.veriEtiketiYok && secenek.veriEtiketi && veri.kategoriler.length > 8) hatalar.push('Her noktaya sayı yazmak grafiği kalabalıklaştırır; çok noktalı grafikte veri etiketlerini kapat.');
+  if (kural.siraliAzalan) { const d = veri.seriler[0]?.degerler || []; if (d.some((v, i) => i && (v ?? 0) > (d[i - 1] ?? 0) + 1e-9)) hatalar.push('Çubuklar büyükten küçüğe sıralı olmalı; sıralı liste en büyüğü ilk bakışta gösterir (kaynağı ya da pivotu sırala).'); }
+  if (kural.vurgu && (secenek.vurgu || 'yok') !== kural.vurgu) hatalar.push(kural.vurguNeden || { enBuyuk: 'En büyük değeri vurgula (Vurgu: En büyük); ötekiler soluk kalsın, göz ilk oraya gitsin.', enKucuk: 'En küçük değeri vurgula (Vurgu: En küçük).', ikiUc: 'En büyük ve en küçük değeri birlikte işaretle (Vurgu: En büyük ve en küçük).', yok: 'Vurguyu kapat.' }[kural.vurgu]);
+  if (kural.esik != null && !(secenek.esik != null && Math.abs(+secenek.esik - kural.esik) < 1e-6)) hatalar.push(kural.esikNeden || `Eşiği ${trSayi(kural.esik)} yap (Renk eşiği kutusu): üstü yeşil, altı kırmızı görünsün.`);
+  if (kural.hedefCizgisi != null && !(secenek.hedefCizgisi != null && Math.abs(+secenek.hedefCizgisi - kural.hedefCizgisi) < 1e-6)) hatalar.push(kural.hedefNeden || `Grafiğe ${trSayi(kural.hedefCizgisi)} değerinde hedef çizgisi ekle (Hedef çizgisi kutusu).`);
+  if (kural.seriSayisi && veri.seriler.length !== kural.seriSayisi) hatalar.push(`Grafikte ${veri.seriler.length} seri var, ${kural.seriSayisi} bekleniyor. Veri aralığını ya da seri yönünü (satır/sütun) kontrol et.`);
   if (beklenenVeri) {
     const kisa = v => v.seriler.map(s => s.ad + ':' + s.degerler.map(x => x == null ? '' : Math.round(x * 1e6) / 1e6).join(',')).join('|') + '#' + v.kategoriler.join(',');
     if (kisa(veri) !== kisa(beklenenVeri)) {
       const ks = veri.kategoriler.length, kb = beklenenVeri.kategoriler.length;
-      hatalar.push(ks !== kb ? `Grafikte ${ks} kategori var, ${kb} bekleniyor. Veri aralığına başlık satırını ve tüm satırları alın.` : veri.seriler.length !== beklenenVeri.seriler.length ? `Seri sayısı farklı (${veri.seriler.length}, beklenen ${beklenenVeri.seriler.length}). Seri yönünü değiştirmeyi deneyin.` : 'Grafiğin verisi beklenenden farklı: aralığı ya da seçilen sütunları kontrol edin.');
+      hatalar.push(ks !== kb ? `Grafikte ${ks} kategori var, ${kb} bekleniyor. Veri aralığına başlık satırını ve tüm satırları al.` : veri.seriler.length !== beklenenVeri.seriler.length ? `Seri sayısı farklı (${veri.seriler.length}, beklenen ${beklenenVeri.seriler.length}). Seri yönünü değiştirmeyi dene.` : 'Grafiğin verisi beklenenden farklı: aralığı ya da seçilen sütunları kontrol et.');
     }
   }
   return hatalar.length ? { tamam: false, mesaj: hatalar[0], hatalar } : { tamam: true, mesaj: 'Doğru. Grafik türü, verisi ve ayarları soruya uygun.' };

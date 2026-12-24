@@ -14,7 +14,7 @@
 | **Kimin için** | Excel'i işte kullanacak herkes; özellikle veri analisti, BI, operasyon/planlama, finans, BT iş analisti ve ofis rolleri. Kesit ailesinin (SQL, Power BI, Python, İstatistik) beşinci üyesi |
 | **Canlı** | https://kesit.ysfdurak.com/excel/ (15.12.2026'dan beri, öncesinde GitHub Pages; kök adres `docs/`'a yönlendirir) |
 | **Depo** | `ysfdurak/kesit-excel` |
-| **Durum** | 0.9.3 (24 Aralık 2026) · testler 242, LibreOffice karşılaştırması 300/300; gerçek Excel'de (LTSC İngilizce/Türkçe menü ve Türkçe web Excel 365) örneklem yapıldı (§7.x–7.z); 0.7.0–0.9.0 içeriği gerçek Excel'de henüz denenmedi (§5.20–5.22) |
+| **Durum** | 0.9.4 (24 Aralık 2026) · testler 246, LibreOffice karşılaştırması 300/300; gerçek Excel'de (LTSC İngilizce/Türkçe menü ve Türkçe web Excel 365) örneklem yapıldı (§7.x–7.z); 0.7.0–0.9.0 içeriği gerçek Excel'de henüz denenmedi (§5.20–5.22) |
 | **Sunucu** | Yok (Cloudflare Workers üzerinde statik yayın). VPS gerekmiyor; gerekçe §6 |
 
 **Tek cümle:** "Excel formülünü ezberletmek yerine Kesit verisinde yazdırıyor; cevabı gördüğünüz tabloda ve sayıları değiştirilmiş gizli bir kopyada denetleyip hatanın nedenini söylüyor."
@@ -104,15 +104,16 @@
 ### 5.3 `motor/kitap.js` (çalışma kitabı)
 - Hücre: `{ v }` değer ya da `{ f, agac, hata }` formül. Formül yazılırken bir kez ayrıştırılır.
 - **Tembel hesap ve döngü**: `formulHesapla` sonucu önbelleğe yazar; hesaplanmakta olan hücre `hesapta` kümesindedir, ona yeniden gelinirse `#DÖNGÜ`.
+- **Bekleyen formüller listesi (0.9.4)**: boş hücre okunurken "bunu taşmayla dolduracak formül var mı?" diye sorulur. Eskiden her soruda sayfanın bütün hücreleri taranıyordu: 240 satırlık koşullu aramada sayfa yüzlerce kez baştan okunuyor, ekran 1,6 saniye donuyordu. Artık yalnız henüz hesaplanmamış formüller bir listede durur ve hesaplandıkça düşer. Aynı işte metin karşılaştırmasının büyük harfe çevirme sonucu da saklanır (`formul.js` → `trBuyuk`). Depodaki karşılığı: rafı her siparişte baştan saymak yerine eksik listesine bakmak. Test süreyi değil tarama sayısını ölçer, çünkü süre makineden makineye değişir.
 - **Taşma okuma sırası**: boş bir hücre okunurken solundaki ve üstündeki formüller önce hesaplanır (`oncekiCapalar`), çünkü o hücre bir taşma alanının parçası olabilir.
 - `yazGiris`: kullanıcı "1.234,5" ya da "15.03.2025" yazarsa Excel gibi sayıya/tarihe çevirir.
 
 ### 5.4 `motor/denetci.js` (alıştırma denetimi)
 1. Formül ayrıştırılır; zorunlu işlev (`gerekli`) ve yasak işlev kontrolü.
-2. **Görünen tabloda** öğrenci formülü ve çözüm aynı kitaplarda hesaplanır, hedef (ya da taşma için `okunan`) alanı karşılaştırılır. Fark varsa ilk farklı hücre, o satırdaki girdilerle söylenir (`M4 hücresinde (J4 = 15%): sizin sonucunuz Orta, beklenen Yüksek`). Neden §5.4a'daki gibi denenerek bulunur.
+2. **Görünen tabloda** öğrenci formülü ve çözüm aynı kitaplarda hesaplanır, hedef (ya da taşma için `okunan`) alanı karşılaştırılır. Fark varsa ilk farklı hücre, o satırdaki girdilerle söylenir (`M4 hücresinde (J4 = 15%): senin sonucun Orta, beklenen Yüksek`). Neden §5.4a'daki gibi denenerek bulunur.
 3. **Gizli varyant** (`varyant`): satırlar karıştırılır; sayısal sütunlar ±%40, tarihler ±10 gün, yüzdeler yeniden; metin sütunları **sütunun kendi değerlerinden yeniden örneklenir**; boşların %8'i dolar ya da boşalır; satırların ~%5'i düşer. Kimlik sütunları (No, Sicil, Kod) korunur.
 4. **Eşik denemesi** (0.9.3): varyantın bazı satırları tam sınır değerine eşitlenir (§5.4a).
-5. Görünen tabloda tutup varyantta tutmazsa: formülde hiç başvuru yoksa "elle yazmışsınız", varsa "verinin bir özelliğine dayanıyor".
+5. Görünen tabloda tutup varyantta tutmazsa: formülde hiç başvuru yoksa "elle yazmışsın", varsa "verinin bir özelliğine dayanıyor".
 
 > **Ders (Kasım 2026):** Varyant ilk sürümde metin sütunlarını yalnız **karıştırıyordu**. Karıştırma "kaç satır Mobil?" sorusunun cevabını değiştirmez; elle yazılmış 103 geçiyordu. Ders testine "sabit cevap gizli denemede yakalanmalı" kuralı eklenince iki alıştırma bunu gösterdi; sonra satır sayısını soran bir alıştırma (240) aynı açığı satır düşürmenin gerekli olduğunu gösterdi. **Bunu teknik test değil, "hile yapan öğrenci" gözüyle yazılmış bir test buldu.**
 
@@ -533,7 +534,7 @@ Kullanıcı Bilengo ve Momentum Plus kurslarına ve eğitmenlerin kendi siteleri
 | 19.1 a2: Ankara satırını ekle, ölçüt M1:N3 | "Doğru… 4 kayıt" | aynı | ✓ |
 | 18.1 a1: MARJ = LAMBDA(…) | "Doğru… =MARJ(…)" | ilk sürümde kutu örneği "=Satışlar!$H$2:$H$241" idi; LAMBDA örneğine çevrildi | ✓ |
 | 18.4 a1: GRUPLAÖLÇÜT taşması | Kanal, Mağaza, Mobil, Web, Toplam | aynı | ✓ |
-| 19.3 a2: `=TOPLA(Ocak:Mart!B2)` | Yakalanır (Mart sırası farklı) | "sizin 682, beklenen 548" | ✓ |
+| 19.3 a2: `=TOPLA(Ocak:Mart!B2)` | Yakalanır (Mart sırası farklı) | "senin sonucun 682, beklenen 548" | ✓ |
 | 20.6: vurgu ve 6.000 hedef çizgisi | Doğru, çizgi görünür | aynı | ✓ |
 
 **Örneklem testi (0.5.0, Playwright)**
@@ -636,7 +637,7 @@ Kullanıcı Microsoft hesabıyla web Excel'e girdi; boş bir kitapta (OneDrive'd
 
 | Ne | Sonuç | Nasıl ölçüldü |
 |---|---|---|
-| Otomatik test | 242 / 242 | `npm test`, 24 Aralık 2026 |
+| Otomatik test | 246 / 246 | `npm test`, 24 Aralık 2026 |
 | LibreOffice karşılaştırması | 300 / 300 (236 LibreOffice, 64 elle) | `python3 tools/lo_karsilastir.py`, 24 Aralık 2026 |
 | Gerçek dosyalarda formül | 617 Excel dosyası, 8.578 formül | 0.9.2 sürüm notu |
 | Bir cevabın denetlenmesi | ortanca 42 ms; görevlerin %95'inde 218 ms altında; en yavaşı 1,6 sn (m9-d7/a4) | Node'da 385 çözüm, 24 Aralık 2026, meşgul bir makinede; telefonda **[doğrulanacak]** |
@@ -1093,6 +1094,7 @@ C: Yanlış cevap örneklerini görevle birlikte yazardım. Makro görevlerinde 
 - **2026-11-27 · 0.9.0** Bilengo, Momentum Plus ve eğitmen siteleriyle beşinci karşılaştırma (§9.z, §5.22): 6 yeni ders (10.5–10.8, 20.9, 21.10); pivot motoruna fark, % fark, değişen toplam, % değişen toplam, sıra, değere göre sıralama ve İlk N; grafik motoruna waffle, iki uç vurgu (çizgi dahil) ve renk eşiği. Toplam 167 ders, 607 alıştırma. Bulunan hata: ders kitaplarında NUMBERVALUE, WORKDAY.INTL, NETWORKDAYS.INTL, FORMULATEXT `_xlfn.` öneksiz yazılıyordu. Testler 221, LibreOffice 291/291, güvenlik taraması temiz.
 - **2026-12-22 · 0.9.2** Gerçek veriyle sınama: internetten 617 Excel dosyası, 8.578 formül; sonucu Excel'in kendi sakladığı değerle karşılaştırıldı. **Ders:** Müfredattan seçilen işlev listesi gerçek dosyada geçen işlevleri kapsamıyordu (LN, LOG, ÜS, eski adlı STDSAPMA/VAR ailesi eksikti; eklendi). İkinci bulgu: ETOPLA'da tanımsız ad 0 veriyordu, Excel #AD? verir. Sessiz sıfır hatadan kötüdür, çünkü kullanıcı yazım yanlışını göremez. **Mülakat sorusu:** "Kendi yazdığın formül motorunun doğru olduğunu nereden biliyorsun?" Üç bağımsız kaynak: LibreOffice (300 formül), gerçek Excel'de örneklem ve başkalarının dosyalarında Excel'in sakladığı sonuçlar.
 - **2026-12-24 · 0.9.3** Sınır değeri denemesi (`motor/esik.js`), denenerek bulunan hata nedeni, seviye testi ve son dersin yedekle taşınması, EĞERSAY ailesinde metin saklanan numara. Belge `docs/PROJE_REHBERI.md`'den `docs/PROJE.md`'ye taşındı; gerçek Excel örneklemleri §7'ye alındı; değiştirme haritası, sorun giderme, ölçülmüş sayılar ve sözlük eklendi. **Ders:** her görevin çözümünün geçmesi yetmez; "en sık yapılan yanlış da kalıyor mu?" sorusunun kendi testi olmalı.
+- **2026-12-24 · 0.9.4** Metin dili "sen" kipine geçti (KEX-06), 46 ipucu çözümü söylemek yerine yolu tarif ediyor (KEX-07), boş hücre okuma sayfayı baştan taramıyor (denetim yaklaşık 5 kat hızlı), telefonda üst çubukta uygulama adı (KGH-03). **Ders:** dil ve ipucu kuralı yazılı durunca yetmez; `tests/metin-dili.test.mjs` 38 dosyayı ve her görevin ipucunu her değişiklikte okur. **Yeni metin yazarken:** test "siz kipinde" derse dosya, satır ve sözcüğü söyler; yeni bir fiilin emir kipi listede yoksa `EMIR` kümesine eklenir.
 
 ## Ortak gezinme (24 Aralık 2026)
 

@@ -58,7 +58,7 @@ const hedefMetni = a => {
   if (a.okunan) return `${a.hedef} (sonuç ${a.okunan} alanına taşar)`;
   if (!a.hedef.includes(':')) return a.hedef;
   const ilk = a.hedef.split(':')[0];
-  return a.ikiYon ? `${a.hedef} (${ilk}'ye yazıp sağa ve aşağı doldurun)` : `${a.hedef} (${ilk}'ye yazıp aşağı doldurun)`;
+  return a.ikiYon ? `${a.hedef} (${ilk}'ye yazıp sağa ve aşağı doldur)` : `${a.hedef} (${ilk}'ye yazıp aşağı doldur)`;
 };
 const hazirlikMetni = h => Object.entries(h || {}).map(([k, v]) => `${k} = ${v == null ? '(boş)' : typeof v === 'number' ? String(v).replace('.', ',') : v}`).join('; ');
 // Başvurulan başka sayfalar: Ürünler!B2, 'Müşteri ham'!A1, Tatiller!$A$2
@@ -106,7 +106,7 @@ function calismaSayfasi(a, ad) {
     if (typeof v === 'string' && v.startsWith('=')) {
       // Taşan formül (BENZERSİZ gibi) dosyaya düz formül olarak yazılırsa Excel @ ekleyip tek değer gösterir: yönergeye çevrilir
       kk = kk || (() => { const k = kitapKur({ sayfa: a.sayfa, hazirlik: hz }, SAYFALAR); k.hesapla(); return k; })();
-      if (kk.tasmaMi(a.sayfa, r + 1, c) || kk.tasmaMi(a.sayfa, r, c + 1)) { notlar.push(`${adr} hücresine önce ${v} yazın`); continue; }
+      if (kk.tasmaMi(a.sayfa, r + 1, c) || kk.tasmaMi(a.sayfa, r, c + 1)) { notlar.push(`${adr} hücresine önce ${v} yaz`); continue; }
       try { koy(r, c, { f: ingilizce(v), v: undefined }); } catch { koy(r, c, { v }); }
     } else koy(r, c, { v, f: undefined });
     if (!s.genislik[c] || s.genislik[c] < 12) s.genislik[c] = Math.max(s.genislik[c] || 0, Math.min(30, String(v).length + 3));
@@ -137,8 +137,8 @@ const tabloluMu = a => !!a.tabloGerekli || (typeof a.cozum === 'string' && /[A-Z
 function adEkle(a, adlar, notlar) {
   for (const [ad, tanim] of Object.entries(a.adlar || {})) {
     if (adlar.some(x => x.ad === ad)) continue;
-    if (/LAMBDA/i.test(tanim)) { notlar.push(`Formüller > Ad Yöneticisi'nde ${ad} adını ${tanim} olarak tanımlayın`); continue; }
-    try { adlar.push({ ad, tanim: ingilizce(tanim).replace(/^=/, '') }); } catch { notlar.push(`${ad} adını ${tanim} olarak tanımlayın`); }
+    if (/LAMBDA/i.test(tanim)) { notlar.push(`Formüller > Ad Yöneticisi'nde ${ad} adını ${tanim} olarak tanımla`); continue; }
+    try { adlar.push({ ad, tanim: ingilizce(tanim).replace(/^=/, '') }); } catch { notlar.push(`${ad} adını ${tanim} olarak tanımla`); }
   }
 }
 function hedefBoya(s, a) {
@@ -164,8 +164,8 @@ export function dersKitabi(d) {
   });
   const gorev = gorevSatirlari(d, d.alistirmalar, sayfaAdlari).map((s, i) => { s[5] = notlar[i]; return s; });
   const ust = [[`Kesit Excel · Modül ${modul.no}.${d.id.split('-d')[1]} · ${d.baslik}`, STIL.buyuk], [metinKisa(d.ozet), 0],
-    ['Her alıştırmanın kendi sayfası var; sarı hücreler hedeftir. Formülü sarı alanın ilk hücresine yazın. Çözümler en sondaki sayfada.', 0],
-    ['Formüller Türkçe Excel yazımıyla verilmiştir (; ayırıcı). İngilizce Excel kullanıyorsanız Çözümler sayfasındaki İngilizce yazıma bakın.', 0]];
+    ['Her alıştırmanın kendi sayfası var; sarı hücreler hedeftir. Formülü sarı alanın ilk hücresine yaz. Çözümler en sondaki sayfada.', 0],
+    ['Formüller Türkçe Excel yazımıyla verilmiştir (; ayırıcı). İngilizce Excel kullanıyorsan Çözümler sayfasındaki İngilizce yazıma bak.', 0]];
   const gorevSayfa = tabloSayfasi('Görevler', ust, ['No', 'Tür', 'Görev', 'Çalışma sayfası', 'Hedef', 'Hazırlık', 'İpucu'], gorev, [5, 12, 70, 16, 30, 30, 40]);
   const refSayfalar = [...referans].filter(x => SAYFALAR[x]).map(x => {
     const s = veriSayfasi(x, SAYFALAR[x], { tablo: true });
@@ -173,7 +173,7 @@ export function dersKitabi(d) {
     return s;
   });
   const coz = d.alistirmalar.map((a, i) => { const c = cozumMetni(a); const b = beklenen(a); return [i + 1, c.tr || '', c.en || '', b == null ? '' : b, c.aciklama || '']; });
-  const cozSayfa = tabloSayfasi('Çözümler', [['Çözümler: önce kendiniz deneyin.', STIL.kalin]], ['No', 'Çözüm (Türkçe Excel)', 'İngilizce Excel', 'Beklenen ilk sonuç', 'Açıklama'], coz, [5, 60, 60, 18, 60]);
+  const cozSayfa = tabloSayfasi('Çözümler', [['Çözümler: önce kendin dene.', STIL.kalin]], ['No', 'Çözüm (Türkçe Excel)', 'İngilizce Excel', 'Beklenen ilk sonuç', 'Açıklama'], coz, [5, 60, 60, 18, 60]);
   return { baslik: `Kesit Excel · ${d.baslik}`, sayfalar: [gorevSayfa, ...sayfalar, ...refSayfalar, cozSayfa], adlar };
 }
 
@@ -189,12 +189,12 @@ export function tumKitap(dersler) {
     });
   }
   const ust = [['Kesit Excel · Alıştırma kitabı', STIL.buyuk], [`${dersler.length} ders, ${gorev.length} alıştırma. Veri sayfaları Kesit'tekinin aynısıdır ve Excel Tablosudur.`, 0],
-    ['Bir alıştırmayı çözmek için: Hazırlık sütunundaki değerleri o sayfaya yazın, formülü Hedef hücreye yazın, sonra Çözümler sayfasıyla karşılaştırın. Sonraki alıştırmadan önce yazdıklarınızı silin (Ctrl+Z ya da hücreleri temizleyin).', 0],
-    ['Her ders için hazırlığı yapılmış ayrı bir kitabı da dersin altından indirebilirsiniz.', 0]];
+    ['Bir alıştırmayı çözmek için: Hazırlık sütunundaki değerleri o sayfaya yaz, formülü Hedef hücreye yaz, sonra Çözümler sayfasıyla karşılaştır. Sonraki alıştırmadan önce yazdıklarını sil (Ctrl+Z ya da hücreleri temizle).', 0],
+    ['Her ders için hazırlığı yapılmış ayrı bir kitabı da dersin altından indirebilirsin.', 0]];
   const gorevSayfa = tabloSayfasi('Görevler', ust, ['Ders', 'Ders adı', 'No', 'Tür', 'Görev', 'Sayfa', 'Hedef', 'Hazırlık', 'İpucu'], gorev, [7, 30, 5, 12, 70, 14, 28, 40, 40]);
   gorevSayfa.dondur = false;
   const veri = Object.entries(SAYFALAR).map(([ad, t]) => veriSayfasi(ad, t, { tablo: true }));
-  const cozSayfa = tabloSayfasi('Çözümler', [['Çözümler: önce kendiniz deneyin.', STIL.kalin]], ['Ders', 'No', 'Çözüm (Türkçe Excel)', 'İngilizce Excel', 'Açıklama'], coz, [7, 5, 60, 60, 60]);
+  const cozSayfa = tabloSayfasi('Çözümler', [['Çözümler: önce kendin dene.', STIL.kalin]], ['Ders', 'No', 'Çözüm (Türkçe Excel)', 'İngilizce Excel', 'Açıklama'], coz, [7, 5, 60, 60, 60]);
   return { baslik: 'Kesit Excel · Alıştırma kitabı', sayfalar: [gorevSayfa, ...veri, cozSayfa] };
 }
 

@@ -45,14 +45,14 @@ export class DogrulamaAlani {
       h('button.btn.tiny', { type: 'button', 'aria-label': 'Kuralı sil', on: { click: () => { this.kurallar.splice(i, 1); this.ciz(); this.uygula(); } } }, 'Sil'))))
       : h('p.small-note.muted', {}, 'Henüz kural yok.');
     yerlestir(temizle(this.el), h('h4', {}, 'Veri doğrulama kuralları'), liste, form, this.hata,
-      h('p.small-note.muted', {}, 'Kuralı ekledikten sonra tablodaki "Geçersiz verileri işaretle" ile mevcut veriyi denetleyin ve kural alanındaki bir hücreye değer yazarak deneyin.'));
+      h('p.small-note.muted', {}, 'Kuralı ekledikten sonra tablodaki "Geçersiz verileri işaretle" ile mevcut veriyi denetle ve kural alanındaki bir hücreye değer yazarak dene.'));
   }
   ekle() {
     const t = { ...this.t }, hata = m => { this.hata.textContent = m; };
-    if (!/^[A-Z]{1,3}\d+(:[A-Z]{1,3}\d+)?$/.test(t.alan)) return hata('Alanı E2:E241 biçiminde yazın.');
-    if (t.tur === 'liste' && !String(t.kaynak).trim()) return hata('Liste kaynağını yazın.');
-    if (['tamSayi', 'ondalik', 'tarih', 'uzunluk'].includes(t.tur) && String(t.d1).trim() === '') return hata('Sınır değerini yazın.');
-    if (['tamSayi', 'ondalik', 'tarih', 'uzunluk'].includes(t.tur) && ['arasinda', 'arasindaDegil'].includes(t.op) && String(t.d2).trim() === '') return hata('"En çok" değerini yazın.');
+    if (!/^[A-Z]{1,3}\d+(:[A-Z]{1,3}\d+)?$/.test(t.alan)) return hata('Alanı E2:E241 biçiminde yaz.');
+    if (t.tur === 'liste' && !String(t.kaynak).trim()) return hata('Liste kaynağını yaz.');
+    if (['tamSayi', 'ondalik', 'tarih', 'uzunluk'].includes(t.tur) && String(t.d1).trim() === '') return hata('Sınır değerini yaz.');
+    if (['tamSayi', 'ondalik', 'tarih', 'uzunluk'].includes(t.tur) && ['arasinda', 'arasindaDegil'].includes(t.op) && String(t.d2).trim() === '') return hata('"En çok" değerini yaz.');
     if (t.tur === 'ozel' && !String(t.formul).trim().startsWith('=')) return hata('Özel formül = ile başlar ve DOĞRU/YANLIŞ döndürür.');
     const k = { tur: t.tur, alan: t.alan, hataStili: t.hataStili };
     if (t.hataIletisi) k.hataIletisi = t.hataIletisi;
@@ -107,7 +107,7 @@ export class HedefAraAlani {
   }
   ayar() { return { ...this.a, hedefDeger: sayiOku(this.a.hedefDeger) }; }
   calistir() {
-    const a = this.ayar(); if (a.hedefDeger == null || Number.isNaN(a.hedefDeger)) { this.sonuc.textContent = 'Hedef değeri sayı olarak yazın.'; return; }
+    const a = this.ayar(); if (a.hedefDeger == null || Number.isNaN(a.hedefDeger)) { this.sonuc.textContent = 'Hedef değeri sayı olarak yaz.'; return; }
     const r = hedefAra(this.s.kitap, this.s.sayfa, a);
     if (r.tamam) this.eski = { hucre: a.degisenHucre, deger: r.eski };
     this.s.izgara.guncelle(); this.s.izgara.hucreBilgisi();
@@ -130,7 +130,7 @@ export class VeriTablosuAlani {
   ayar() { return { satirGiris: this.a.satirGiris, sutunGiris: this.a.sutunGiris }; }
   calistir() {
     const s = this.s; let t;
-    try { if (!/^[A-Z]{1,3}\d+$/.test(this.a.satirGiris) || !/^[A-Z]{1,3}\d+$/.test(this.a.sutunGiris)) throw new Error('İki giriş hücresini de B2 biçiminde yazın.'); t = veriTablosu(s.kitap, s.sayfa, { formulHucreler: [s.formul], satirGiris: this.a.satirGiris, sutunGiris: this.a.sutunGiris, satirDegerleri: s.satirDegerleri, sutunDegerleri: s.sutunDegerleri }); }
+    try { if (!/^[A-Z]{1,3}\d+$/.test(this.a.satirGiris) || !/^[A-Z]{1,3}\d+$/.test(this.a.sutunGiris)) throw new Error('İki giriş hücresini de B2 biçiminde yaz.'); t = veriTablosu(s.kitap, s.sayfa, { formulHucreler: [s.formul], satirGiris: this.a.satirGiris, sutunGiris: this.a.sutunGiris, satirDegerleri: s.satirDegerleri, sutunDegerleri: s.sutunDegerleri }); }
     catch (e) { this.cikti.textContent = e.message; return; }
     s.kitap.hesapla();
     const b = v => typeof v === 'number' ? (s.bicim ? ozelBicim(v, s.bicim).metin : goster(+v.toPrecision(10))) : goster(v);
@@ -183,8 +183,8 @@ export class CozucuAlani {
   }
   kisitEkle() {
     const t = this.taslak;
-    if (!/^[A-Z]{1,3}\d+(:[A-Z]{1,3}\d+)?$/.test(t.sol)) { this.sonuc.textContent = 'Hücre başvurusunu D8 ya da B4:C4 biçiminde yazın.'; return; }
-    if (!['tamsayi', 'ikili'].includes(t.op) && !String(t.sag).trim()) { this.sonuc.textContent = 'Kısıtlama değerini ya da hücresini yazın.'; return; }
+    if (!/^[A-Z]{1,3}\d+(:[A-Z]{1,3}\d+)?$/.test(t.sol)) { this.sonuc.textContent = 'Hücre başvurusunu D8 ya da B4:C4 biçiminde yaz.'; return; }
+    if (!['tamsayi', 'ikili'].includes(t.op) && !String(t.sag).trim()) { this.sonuc.textContent = 'Kısıtlama değerini ya da hücresini yaz.'; return; }
     const sag = ['tamsayi', 'ikili'].includes(t.op) ? undefined : /^[A-Za-z]/.test(t.sag) ? adr(t.sag) : sayiOku(t.sag);
     this.m.kisitlar.push({ sol: t.sol, op: t.op, ...(sag !== undefined ? { sag } : {}) }); this.taslak = { sol: '', op: '<=', sag: '' }; this.sonuc.textContent = ''; this.ciz();
   }
@@ -204,7 +204,7 @@ export class GelismisFiltreAlani {
     this.sonuc = h('div.small-note', { 'aria-live': 'polite' });
     const kutu = h('input', { type: 'checkbox', checked: this.a.benzersiz, on: { change: e => { this.a.benzersiz = e.target.checked; } } });
     this.el = h('div.durum-kutu', {}, h('h4', {}, 'Gelişmiş Filtre'),
-      h('p.small-note.muted', {}, `Ölçütleri tablodaki ${s.bolge} alanına yazın: ilk satıra liste başlıkları, altına koşullar. Aynı satır VE, alt alta satırlar YA DA.`),
+      h('p.small-note.muted', {}, `Ölçütleri tablodaki ${s.bolge} alanına yaz: ilk satıra liste başlıkları, altına koşullar. Aynı satır VE, alt alta satırlar YA DA.`),
       h('div.pivot-alanlar', {}, alan('Liste aralığı', metin(this.a.liste, x => { this.a.liste = adr(x); }, 'A1:K241')),
         alan('Ölçüt aralığı', metin(this.a.olcut, x => { this.a.olcut = adr(x); }, 'M1:N2')),
         h('div.alan', {}, h('span', {}, ' '), h('label.cip', {}, kutu, 'Yalnızca benzersiz kayıtlar')),

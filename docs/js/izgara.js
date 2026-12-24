@@ -37,7 +37,7 @@ export class Izgara {
     const s = this.s;
     this.adKutu = h('input.adkutu', { type: 'text', 'aria-label': 'Ad kutusu: hücre adresi yazıp Enter', spellcheck: 'false', autocomplete: 'off', size: 5 });
     this.adKutu.addEventListener('keydown', e => { if (e.key !== 'Enter') return; e.preventDefault(); const p = adresCoz(this.adKutu.value.toUpperCase()); if (p && p.r <= this.s.satirSayisi && p.c <= this.s.sutunSayisi) this.sec(p.r, p.c, true); else this.adKutu.value = adres(this.secili.r, this.secili.c); });
-    this.giris = h('input.fx', { type: 'text', spellcheck: 'false', autocomplete: 'off', 'aria-label': 'Formül çubuğu', placeholder: 'Formül yazın: =TOPLA(…', id: this.id + '-fx' });
+    this.giris = h('input.fx', { type: 'text', spellcheck: 'false', autocomplete: 'off', 'aria-label': 'Formül çubuğu', placeholder: 'Formül yaz: =TOPLA(…', id: this.id + '-fx' });
     this.oneriler = h('ul.oneri', { role: 'listbox', id: this.id + '-oneri', hidden: true });
     this.giris.setAttribute('aria-controls', this.oneriler.id);
     this.ipucu = h('div.sozdizimi', { 'aria-live': 'polite' });
@@ -76,7 +76,7 @@ export class Izgara {
     window.addEventListener('mouseup', () => { surukle = null; });
     this.tablo.addEventListener('click', e => { const p = hucreAl(e); if (!p) return; if (this.refModu(true)) return; this.sec(p.r, p.c, true); });
     this.tablo.addEventListener('touchend', e => { const p = hucreAl(e); if (!p || !this.refModu()) return; e.preventDefault(); this.refEkle(this.sonRef ? this.sonRef.bas : p, p, !!this.sonRef); this.giris.focus(); }, { passive: false });
-    const kaydirma = h('div.izgara-kaydir', { tabindex: '0', 'aria-label': 'Tablo: ok tuşlarıyla hücre seçin, Enter ile formül çubuğuna geçin' }, this.tablo);
+    const kaydirma = h('div.izgara-kaydir', { tabindex: '0', 'aria-label': 'Tablo: ok tuşlarıyla hücre seç, Enter ile formül çubuğuna geç' }, this.tablo);
     kaydirma.addEventListener('keydown', e => {
       const d = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
       if (d) { e.preventDefault(); const r = Math.min(this.s.satirSayisi, Math.max(1, this.secili.r + d[0])), c = Math.min(this.s.sutunSayisi, Math.max(1, this.secili.c + d[1])); this.sec(r, c, false); }
@@ -189,10 +189,10 @@ export class Izgara {
     if (!this.hedef) return;
     const ilk = this.k.icerik(this.sayfa, this.hedef.r1, this.hedef.c1);
     const f = this.secili.r === this.hedef.r1 && this.giris.value.startsWith('=') ? this.giris.value : ilk;
-    if (typeof f !== 'string' || !f.startsWith('=')) { this.aciklama.textContent = 'Önce ' + adres(this.hedef.r1, this.hedef.c1) + ' hücresine formülü yazın.'; return; }
+    if (typeof f !== 'string' || !f.startsWith('=')) { this.aciklama.textContent = 'Önce ' + adres(this.hedef.r1, this.hedef.c1) + ' hücresine formülü yaz.'; return; }
     for (let r = this.hedef.r1; r <= this.hedef.r2; r++) this.k.yaz(this.sayfa, { r, c: this.hedef.c1 }, kaydir(f, r - this.hedef.r1, 0));
     this.k.hesapla(); this.guncelle(); this.hucreBilgisi();
-    this.aciklama.textContent = `${adres(this.hedef.r1, this.hedef.c1)} formülü ${adres(this.hedef.r2, this.hedef.c1)} hücresine kadar kopyalandı. Bir alt hücreyi seçip başvuruların nasıl kaydığına bakın.`;
+    this.aciklama.textContent = `${adres(this.hedef.r1, this.hedef.c1)} formülü ${adres(this.hedef.r2, this.hedef.c1)} hücresine kadar kopyalandı. Bir alt hücreyi seçip başvuruların nasıl kaydığına bak.`;
     if (this.s.onDegis) this.s.onDegis();
   }
   // Koşullu biçim kuralları ve mini grafikler dışarıdan değiştirilebilir (Koşullu biçim / Mini grafik alıştırmaları)

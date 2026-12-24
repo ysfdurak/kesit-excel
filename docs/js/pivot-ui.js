@@ -39,7 +39,7 @@ export class PivotAlani {
       this.secim('Göster', y.goster, Object.entries(GOSTER).map(([k, g]) => [k, g]), v => { y.goster = v || 'deger'; this.yenile(); }, null),
       this.secim('Sırala', y.sirala ? 'deger-' + (y.sirala.yon || 'azalan') : '', [['deger-azalan', 'Değere göre: büyükten küçüğe'], ['deger-artan', 'Değere göre: küçükten büyüğe']], v => { if (v) y.sirala = { gore: 'deger', yon: v.split('-')[1] }; else delete y.sirala; this.yenile(); }, 'Etikete göre (A→Z)'),
       this.secim('Değer filtresi', y.ilk ? (y.ilk.yon || 'ust') + y.ilk.n : '', [['ust3', 'İlk 3'], ['ust5', 'İlk 5'], ['ust10', 'İlk 10'], ['alt3', 'Son 3'], ['alt5', 'Son 5']], v => { if (v) y.ilk = { n: Number(v.replace(/\D/g, '')), yon: v.startsWith('alt') ? 'alt' : 'ust' }; else delete y.ilk; this.yenile(); }, 'Yok'),
-      this.secim('Filtre / dilimleyici ekle', '', B.filter(([b]) => !y.filtreler.some(f => f.alan === b) && !this.tarihMi(b)), v => { if (v) { y.filtreler.push({ alan: v, degerler: [] }); this.yenile(); } }, 'Alan seçin…'));
+      this.secim('Filtre / dilimleyici ekle', '', B.filter(([b]) => !y.filtreler.some(f => f.alan === b) && !this.tarihMi(b)), v => { if (v) { y.filtreler.push({ alan: v, degerler: [] }); this.yenile(); } }, 'Alan seç…'));
     // Dilimleyiciler: her alan için düğme satırı; hiçbiri seçili değilse tümü
     const dilimler = y.filtreler.map((f, fi) => h('div.dilimleyici', { role: 'group', 'aria-label': f.alan + ' dilimleyicisi' },
       h('div.dilim-bas', {}, h('b', {}, f.alan), h('button.btn.tiny', { type: 'button', on: { click: () => { f.degerler = []; this.yenile(); } } }, 'Temizle'), h('button.btn.tiny', { type: 'button', 'aria-label': f.alan + ' dilimleyicisini kaldır', on: { click: () => { y.filtreler.splice(fi, 1); this.yenile(); } } }, '✕')),
@@ -50,7 +50,7 @@ export class PivotAlani {
         this.yenile();
       } } }, String(v))))));
     this.sonuc = h('div.pivot-sonuc', { 'aria-live': 'polite' });
-    this.formul = h('div.esdeger', { 'aria-live': 'polite' }, 'Bir sayıya tıklayın: o hücrenin eşdeğer formülü burada görünür.');
+    this.formul = h('div.esdeger', { 'aria-live': 'polite' }, 'Bir sayıya tıkla: o hücrenin eşdeğer formülü burada görünür.');
     this.grafikKutu = h('div.pivot-grafik');
     const grafikDug = h('button.btn.tiny', { type: 'button', 'aria-pressed': String(this.grafikAcik), on: { click: () => { this.grafikAcik = !this.grafikAcik; this.yenile(); } } }, this.grafikAcik ? 'Pivot grafiği gizle' : 'Pivot grafik ekle');
     // Hesaplanmış alan (Özet Tablo Analizi > Alanlar, Öğeler ve Kümeler)
@@ -86,7 +86,7 @@ export class PivotAlani {
   degerYaz(v, yuzde) { if (v == null) return ''; if (v && v.kod) return goster(v); if (typeof v !== 'number') return String(v); return yuzde ? trSayi(v * 100, 1) + ' %' : trSayi(Math.round(v * 100) / 100); }
   hesapla() {
     temizle(this.sonuc); temizle(this.grafikKutu);
-    let p; try { p = pivot(this.t, this.yapi); } catch (e) { this.sonuc.append(h('p.muted', {}, e.message === 'En az bir alan seçin' ? 'Başlamak için Satırlar\'dan bir alan, Değerler\'den bir sayı alanı seçin.' : e.message)); this.p = null; return; }
+    let p; try { p = pivot(this.t, this.yapi); } catch (e) { this.sonuc.append(h('p.muted', {}, e.message === 'En az bir alan seç' ? 'Başlamak için Satırlar\'dan bir alan, Değerler\'den bir sayı alanı seç.' : e.message)); this.p = null; return; }
     this.p = p;
     const tablo = h('table.veri.pivot-tablo', {}, h('thead', {}, h('tr', {}, p.basliklar.map(b => h('th', { scope: 'col' }, b)))),
       h('tbody', {}, p.satirlar.map((r, i) => h('tr', { sinif: i === p.satirlar.length - 1 ? 'toplam' : '' }, h('th', { scope: 'row' }, r[0]), r.slice(1).map((v, j) => h('td.sayi', { tabindex: '0', veri: { i, j }, on: { click: () => this.esdeger(i, j), dblclick: () => this.ayrintiGoster(i, j), keydown: e => { if (e.key === 'Enter') this.esdeger(i, j); } } }, this.degerYaz(v, p.yuzde)))))));

@@ -55,19 +55,19 @@ export class KosulluAlani {
     const liste = this.kurallar.length ? h('ol.kural-listesi', {}, this.kurallar.map((k, i) => h('li', {}, h('code', {}, kuralOzeti(k)), ' ',
       i > 0 ? h('button.btn.tiny', { type: 'button', 'aria-label': 'Kuralı yukarı taşı', on: { click: () => { [this.kurallar[i - 1], this.kurallar[i]] = [this.kurallar[i], this.kurallar[i - 1]]; this.ciz(); this.uygula(); } } }, '↑') : null,
       h('button.btn.tiny', { type: 'button', 'aria-label': 'Kuralı sil', on: { click: () => { this.kurallar.splice(i, 1); this.ciz(); this.uygula(); } } }, 'Sil'))))
-      : h('p.small-note.muted', {}, 'Henüz kural yok. Kural türünü seçin, alanı yazın, Kuralı ekle\'ye basın.');
+      : h('p.small-note.muted', {}, 'Henüz kural yok. Kural türünü seç, alanı yaz, Kuralı ekle\'ye bas.');
     yerlestir(temizle(this.el), h('h4', {}, 'Kural yöneticisi'), liste, h('p.small-note.muted', {}, 'İki kural aynı hücreye dolgu vermek isterse listede üstte olan kazanır (Excel\'de de öyle).'), form, this.hata);
   }
   ekle() {
     const t = { ...this.taslak }, hata = m => { this.hata.textContent = m; };
-    if (!/^[A-Z]{1,3}\d+(:[A-Z]{1,3}\d+)?$/.test(t.alan)) return hata('Alanı D2:D43 biçiminde yazın.');
+    if (!/^[A-Z]{1,3}\d+(:[A-Z]{1,3}\d+)?$/.test(t.alan)) return hata('Alanı D2:D43 biçiminde yaz.');
     if (t.tur === 'deger') {
-      if (String(t.deger ?? '').trim() === '') return hata('Karşılaştırılacak değeri yazın.');
+      if (String(t.deger ?? '').trim() === '') return hata('Karşılaştırılacak değeri yaz.');
       t.deger = sayiMi(t.deger) ? sayi(t.deger) : t.deger;
-      if (t.op === 'arasinda') { if (!sayiMi(t.deger2 ?? '') || typeof t.deger !== 'number') return hata('"Arasında" için iki sayı yazın.'); t.deger2 = sayi(t.deger2); } else delete t.deger2;
+      if (t.op === 'arasinda') { if (!sayiMi(t.deger2 ?? '') || typeof t.deger !== 'number') return hata('"Arasında" için iki sayı yaz.'); t.deger2 = sayi(t.deger2); } else delete t.deger2;
     } else { delete t.op; delete t.deger; delete t.deger2; }
-    if (t.tur === 'ilkN') { t.n = Math.max(1, Math.round(sayi(t.n ?? 10))); if (!Number.isFinite(t.n)) return hata('Kaç öğe olduğunu sayıyla yazın.'); }
-    if (t.tur === 'formul' && !String(t.formul || '').trim()) return hata('Formülü yazın; DOĞRU dönen hücreler biçimlenir.');
+    if (t.tur === 'ilkN') { t.n = Math.max(1, Math.round(sayi(t.n ?? 10))); if (!Number.isFinite(t.n)) return hata('Kaç öğe olduğunu sayıyla yaz.'); }
+    if (t.tur === 'formul' && !String(t.formul || '').trim()) return hata('Formülü yaz; DOĞRU dönen hücreler biçimlenir.');
     if (!['deger', 'ilkN', 'ortalama', 'yinelenen', 'formul'].includes(t.tur)) delete t.stil;
     for (const k of Object.keys(t)) if (t[k] === undefined || t[k] === false) delete t[k];
     this.kurallar.push(t); this.hata.textContent = '';

@@ -42,7 +42,7 @@ export class PanoAlani {
       h('div.pivot-alanlar', {},
         h('div.alan', {}, h('label', { for: this.id + 'bas' }, 'Pano başlığı'), h('input', { id: this.id + 'bas', type: 'text', value: p.baslik || '', placeholder: 'Satış panosu · 2024', on: { change: e => { p.baslik = e.target.value; this.degisti(); } } })),
         this.sec('Zaman çizelgesi', p.zaman?.alan || '', alanlar.filter(([b]) => this.tarihMi(b)), v => { p.zaman = v ? { alan: v, bas: null, son: null } : null; this.degisti(); }, '(yok)'),
-        this.sec('Dilimleyici ekle', '', alanlar.filter(([b]) => !this.tarihMi(b) && !p.dilimler.some(d => d.alan === b)), v => { if (v) { p.dilimler.push({ alan: v, degerler: [] }); this.degisti(); } }, 'Alan seçin…')),
+        this.sec('Dilimleyici ekle', '', alanlar.filter(([b]) => !this.tarihMi(b) && !p.dilimler.some(d => d.alan === b)), v => { if (v) { p.dilimler.push({ alan: v, degerler: [] }); this.degisti(); } }, 'Alan seç…')),
       h('h4', {}, 'KPI kutusu'),
       h('div.pivot-alanlar', {}, this.sec('Alan', yeniK.alan, alanlar, v => { yeniK.alan = v; }), this.sec('Özet', yeniK.ozet, KPI_OZET, v => { yeniK.ozet = v; }),
         h('div.alan', {}, h('span', {}, ' '), h('button.btn.tiny', { type: 'button', disabled: p.kpi.length >= 4, on: { click: () => { p.kpi.push({ ...yeniK }); this.degisti(); } } }, 'KPI ekle'))),
@@ -96,6 +96,6 @@ export class PanoAlani {
         dilimler.length ? (this.dar() ? h('details.dilim-kutu', { open: !!this.dilimAcik, on: { toggle: e => { this.dilimAcik = e.target.open; } } }, h('summary', {}, `Dilimleyiciler (${dilimler.length})` + (aktif.length ? ' · ' + aktif.length + ' filtre açık' : '')), h('div.dilimleyiciler', {}, dilimler)) : h('div.dilimleyiciler', {}, dilimler)) : null,
         h('p.small-note.muted', { 'aria-live': 'polite' }, aktif.length ? 'Filtre: ' + aktif.map(f => f.zaman ? f.alan + ': ' + ayAd(z.bas) + (z.son !== z.bas ? ' – ' + ayAd(z.son) : '') : f.alan + ' = ' + f.degerler.join(', ')).join('; ') : 'Filtre yok: bütün kayıtlar.' + (dilimler.length && !this.dar() ? ' Tık bir değer seçer, Ctrl+tık ekler.' : '')),
         kpi.length ? h('div.kpi-sira', {}, kpi) : null,
-        kartlar.length ? h('div.pano-izgara', { sinif: kartlar.length === 1 ? 'tek' : '' }, kartlar) : h('p.muted', {}, 'Henüz grafik yok. "Panoyu düzenle" bölümünden grafik ekleyin.')));
+        kartlar.length ? h('div.pano-izgara', { sinif: kartlar.length === 1 ? 'tek' : '' }, kartlar) : h('p.muted', {}, 'Henüz grafik yok. "Panoyu düzenle" bölümünden grafik ekle.')));
   }
 }
