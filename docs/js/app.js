@@ -52,6 +52,7 @@ document.getElementById('menu')?.addEventListener('click', ac);
 document.querySelector('[data-open-menu]')?.addEventListener('click', ac);
 document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('sidebar').classList.remove('open'); if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); location.hash = '#islevler'; setTimeout(() => document.getElementById('is-ara')?.focus(), 50); } });
 document.getElementById('search-shortcut')?.addEventListener('click', () => { location.hash = '#islevler'; setTimeout(() => document.getElementById('is-ara')?.focus(), 50); });
+window.KESIT_GEZINME?.kur('excel', () => { const son = D.durum().son; if (!son) return null; const d = S.devamDersi(); return { ad: d.baslik, adres: '#ders/' + d.id, sira: d.id !== son }; });
 window.addEventListener('hashchange', git);
 git();
 // Kayıt yazılamayınca beş Kesit'te aynı ileti (ortak sözlük, karar 19 Aralık 2026); durum.js bir kez yayınlar

@@ -95,10 +95,15 @@ function boyut(sayfa, ...alanlar) {
 const bicimler = sayfa => (SAYFALAR[sayfa].bicim || []);
 
 /* ---------------------------------------------------------------- ana sayfa */
+/** Kaldığın ders: yarım kalan son ders; o bittiyse ondan sonraki açık ders. Ana sayfa ve Kesit ana sayfasındaki kart bunu kullanır. */
+export function devamDersi() {
+  const son = D.durum().son, i = DERSLER.findIndex(x => x.id === son); if (i < 0) return DERSLER[0];
+  return D.dersBitti(son) ? DERSLER.slice(i + 1).find(x => !D.dersBitti(x.id)) || DERSLER.find(x => !D.dersBitti(x.id)) || DERSLER[i] : DERSLER[i];
+}
 export function anaSayfa(main) {
   const d = D.durum(), biten = DERSLER.filter(x => D.dersBitti(x.id)).length;
   const alSay = Object.values(d.dersler).reduce((n, x) => n + Object.keys(x.a || {}).length, 0);
-  const devam = d.son ? dersBul(d.son) : DERSLER[0];
+  const devam = devamDersi();
   const rol = ROLLER.find(r => r.id === d.rol);
   yerlestir(main, 
     h('section.family-hero', {},
@@ -221,7 +226,7 @@ export function dersSayfasi(main, id) {
       h('div.btn-row', {}, h('button.btn.primary', { type: 'button', on: { click: e => kitapIndir(e.currentTarget, d) } }, 'Bu dersin kitabını indir (.xlsx)'), tumKitapDugmesi())),
     h('section.callout.warning', { id: 'b-hata' }, h('h2', {}, 'Sık hata'), h('p', {}, h('b', {}, 'Yanlış: '), h('code', {}, d.sikHata.yanlis)), h('p', {}, h('b', {}, 'Doğru: '), h('code', {}, d.sikHata.dogru)), h('p', {}, bicimli(d.sikHata.neden))),
     h('section.question', { id: 'b-mulakat' }, h('span.eyebrow', {}, 'MÜLAKAT SORUSU'), h('h3', {}, d.mulakat.soru), h('details', {}, h('summary', {}, 'Önce kendin cevapla, sonra açıp karşılaştır'), h('p', {}, bicimli(d.mulakat.cevap)))),
-    h('nav.ders-gecis', { 'aria-label': 'Dersler arası geçiş' }, geri ? link('ders/' + geri.id, '← ' + geri.baslik, 'btn') : h('span'), ileri ? link('ders/' + ileri.id, ileri.baslik + ' →', 'btn primary') : link('ilerleme', 'İlerlemeni gör →', 'btn primary')));
+    h('nav.ders-gecis', { 'aria-label': 'Dersler arası geçiş' }, geri ? link('ders/' + geri.id, [h('small', {}, '← Önceki'), h('span', {}, geri.baslik)], 'btn geri') : null, ileri ? link('ders/' + ileri.id, [h('small', {}, 'Sonraki →'), h('span', {}, ileri.baslik)], 'btn ileri' + (D.dersBitti(id) ? ' primary' : '')) : link('ilerleme', [h('small', {}, 'Son ders'), h('span', {}, 'İlerlemeni gör →')], 'btn ileri primary')));
   yerlestir(main, h('div.lesson-layout', {}, anahat, govde));
 }
 
