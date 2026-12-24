@@ -43,7 +43,7 @@ def main():
         # Yedekten geri yükleme birleştirmeli
         c = ctx.new_page(); c.on('pageerror', lambda e: hatalar.append(str(e)))
         c.goto(adres + '#ilerleme'); c.wait_for_selector('#yedek-dosya', state='attached')
-        yedek = {'uygulama': 'Kesit Excel', 'tarih': '2026-12-01', 'surum': 1, 'dersler': {'m14-d1': {'a': {'e1': 5, 'a1': 6}, 't': None}}, 'rol': None, 'tema': None}
+        yedek = {'uygulama': 'Kesit Excel', 'tarih': '2026-12-01', 'surum': 1, 'dersler': {'m14-d1': {'a': {'e1': 5, 'a1': 6}, 't': None}}, 'rol': None, 'tema': None, 'dolgu': 'x' * 300000}  # 200 KB sınırı uygulamanın kendi yazdığı büyük yedeği reddediyordu
         with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
             json.dump(yedek, f)
         c.set_input_files('#yedek-dosya', f.name); c.wait_for_timeout(1000); os.unlink(f.name)
