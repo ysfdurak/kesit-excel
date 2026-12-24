@@ -24,7 +24,7 @@ export class Kitap {
     this.adlar = new Map(); this.tablolar = new Map(); this.adDerinlik = 0;
     this.sifirla();
   }
-  sifirla() { this.sonuc = new Map(); this.tasma = new Map(); this.tasmaBoyut = new Map(); this.tasmaSahibi = new Map(); this.hesapta = new Set(); this.adim = { n: 0 }; }
+  sifirla() { this.sonuc = new Map(); this.tasma = new Map(); this.tasmaBoyut = new Map(); this.tasmaSahibi = new Map(); this.hesapta = new Set(); this.capalar = new Map(); this.adim = { n: 0 }; }
   sayfa(ad = 'Sayfa1') { const v = this.sayfaBul(ad); if (v) return v; const s = new Sayfa(this, ad); this.sayfalar.set(ad, s); return s; }
   sayfaBul(ad) { if (this.sayfalar.has(ad)) return this.sayfalar.get(ad); const b = trB(ad); for (const [k, v] of this.sayfalar) if (trB(k) === b) return v; return null; }
 
@@ -107,13 +107,24 @@ export class Kitap {
     if (!this.tasma.has(tk)) this.oncekiCapalar(s, r, c);
     return this.tasma.has(tk) ? this.tasma.get(tk) : null;
   }
-  // Boş hücre okunurken, onu taşmayla doldurabilecek (solunda/üstünde) formüller önce hesaplanır
+  // Boş hücre okunurken, onu taşmayla doldurabilecek (solunda/üstünde) formüller önce hesaplanır.
+  // Sayfanın formülleri bir kez listelenir, hesaplananlar listeden düşer: 24 Aralık 2026'ya kadar her boş hücrede sayfanın
+  // bütün hücreleri taranıyordu; 240 satırlık koşullu aramada denetim ekranı saniyelerce donduruyordu.
   oncekiCapalar(s, r, c) {
-    for (const [k, h] of s.h) {
-      if (h.f == null) continue;
-      const [a, b] = k.split(',').map(Number);
-      if (a <= r && b <= c && !this.sonuc.has(s.ad + '!' + k) && !this.hesapta.has(s.ad + '!' + k)) this.formulHesapla(s, a, b, h);
+    let l = this.capalar.get(s.ad);
+    if (!l) {
+      l = [];
+      for (const [k, h] of s.h) if (h.f != null) { const [a, b] = k.split(',').map(Number); l.push({ a, b, h, k: s.ad + '!' + k }); }
+      this.capalar.set(s.ad, l);
     }
+    if (!l.length) return;
+    let biten = false;
+    for (const x of l) {
+      if (x.a > r || x.b > c) continue;
+      if (this.sonuc.has(x.k)) biten = true;
+      else if (!this.hesapta.has(x.k)) { this.formulHesapla(s, x.a, x.b, x.h); biten = true; }
+    }
+    if (biten) this.capalar.set(s.ad, this.capalar.get(s.ad).filter(x => !this.sonuc.has(x.k)));
   }
   formulHesapla(s, r, c, h) {
     const k = s.ad + '!' + anahtar(r, c);

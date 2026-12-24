@@ -90,7 +90,7 @@ export function pivot(tablo, yapi) {
   const B = tablo.basliklar, idx = ad => { const i = B.indexOf(ad); if (i < 0 && hesaplanan.has(ad)) return -1; if (i < 0) throw new Error('Alan bulunamadı: ' + ad); return i; };
   const g = yapi.grupla || {};
   const degerler = (yapi.degerler || []).filter(d => d && d.alan);
-  if (!yapi.satir && !yapi.sutun && !degerler.length) throw new Error('En az bir alan seçin');
+  if (!yapi.satir && !yapi.sutun && !degerler.length) throw new Error('En az bir alan seç');
   if (yapi.sutun && degerler.length > 1) throw new Error('Sütun alanı varken tek değer alanı kullanılır');
   // Tur 2 (19 Aralık 2026): sütun alanı varken değer alanı yoksa ekranda "Cannot read properties of undefined (reading 'derli')" çıkıyordu
   if (yapi.sutun && !degerler.length) throw new Error('Sütunlar\'a alan koydun; tabloyu görmek için Değerler\'den bir alan da seç.');

@@ -66,7 +66,7 @@ function ifadeDerle(kaynakIfade, basliklar) {
     const a = calis(n.a, r), b = calis(n.b, r);
     if (hucreHatali(a)) return a; if (hucreHatali(b)) return b;
     if (a == null || b == null) return null; // M'de null ile işlem null verir
-    if (n.o === '&') return typeof a === 'string' && typeof b === 'string' ? a + b : hataHucre('& yalnız metinleri birleştirir; sayıyı önce Number.ToText ile çevirin');
+    if (n.o === '&') return typeof a === 'string' && typeof b === 'string' ? a + b : hataHucre('& yalnız metinleri birleştirir; sayıyı önce Number.ToText ile çevir');
     if (typeof a !== 'number' || typeof b !== 'number') return hataHucre(`${n.o} için iki sayı gerekir`);
     return n.o === '+' ? a + b : n.o === '-' ? a - b : n.o === '*' ? a * b : b === 0 ? hataHucre('Sıfıra bölme') : a / b;
   };
@@ -125,7 +125,7 @@ export const ADIMLAR = {
     ad: 'Sınırlayıcıya Göre Bölünmüş Sütun', etiket: 'Sütunu böl', alanlar: [['sutun', 'sutun', 'Sütun'], ['ayirici', 'metin', 'Ayırıcı'], ['adlar', 'metin', 'Yeni adlar (virgülle)']],
     uygula: (t, a) => {
       const x = kopya(t); const i = sutunNo(x, a.sutun), adlar = String(a.adlar || '').split(',').map(s => s.trim()).filter(Boolean);
-      if (adlar.length !== 2) throw new Error('İki yeni ad yazın (ör. Kod, Ad)');
+      if (adlar.length !== 2) throw new Error('İki yeni ad yaz (ör. Kod, Ad)');
       x.basliklar.splice(i, 1, ...adlar); x.turler.splice(i, 1, 'text', 'text');
       x.satirlar = x.satirlar.map(r => { const v = r[i]; let p = [null, null]; if (typeof v === 'string') { const k = v.indexOf(a.ayirici); p = k < 0 ? [v, null] : [v.slice(0, k), v.slice(k + a.ayirici.length)]; } const n = r.slice(); n.splice(i, 1, ...p); return n; });
       return x;

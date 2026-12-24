@@ -25,17 +25,17 @@ import * as D from './durum.js';
 const dersBul = id => DERSLER.find(d => d.id === id);
 const alistirmaYonergesi = d => {
   const t = new Set(d.alistirmalar.map(a => a.tur || 'formul'));
-  if (t.has('dogrulama')) return 'Kuralı ekleyin, tablodaki "Geçersiz verileri işaretle" ile mevcut veriyi görün, kural alanındaki bir hücreye değer yazarak deneyin, sonra Kontrol et. Denetçi mevcut verideki geçersiz hücreleri ve deneme girişlerini çözümle karşılaştırır.';
-  if (t.has('birlestir')) return 'Birleştir kutusuna her ayın aralığını ekleyin, işlevi ve etiket kutularını seçin, Tamam ile sonucu görün, sonra Kontrol et.';
-  if (t.has('gelismisFiltre')) return 'Ölçütleri tablodaki açık (düzenlenebilir) alana yazın: ilk satıra başlıklar, altına koşullar. Gelişmiş Filtre kutusuna liste ve ölçüt aralığını yazıp Tamam ile sonucu görün, sonra Kontrol et.';
-  if (t.has('hedefAra') || t.has('cozucu') || t.has('veriTablosu')) return 'Aracın kutularını doldurup çalıştırın; tablo yeniden hesaplanır. Sonra Kontrol et: denetçi seçtiğiniz hücreleri ve bulunan sonucu çözümle karşılaştırır.';
-  if (t.has('bicim')) return 'Biçim kodunu yazın; önizleme tablosu her değerin nasıl görüneceğini gösterir. Sonra Denetle.';
-  if (t.has('hucreBul')) return 'Formül denetimi düğmeleriyle (Etkileyenleri izle, Formülü değerlendir) hatanın kaynağını bulun ve hücre adresini yazın.';
-  if (t.has('makro')) return 'Makroyu düzenleyiciye yazın, Çalıştır ile sonucu tabloda görün, sonra Kontrol et. Denetçi makroyu görünen tabloda ve satır sayısı farklı gizli bir kopyada çalıştırır.';
-  if (t.has('grafik') || t.has('pivotGrafik') || t.has('pano')) return 'Grafiği soruya göre kurun, sonra Kontrol et. Denetçi türü, veri aralığını ve ayarları (eksen, yığın, başlık) kontrol eder.';
-  if (t.has('kosullu')) return 'Kural yöneticisinden kuralı ekleyin, tabloda sonucu görün, sonra Kontrol et. Kural gizli bir kopyada da denenir.';
-  if (t.size === 1 && t.has('secmeli')) return 'Bir seçenek işaretleyip Kontrol et\'e basın.';
-  return 'Formülü hedef hücreye (yeşil çerçeve) yazın, Yaz\'a basın, sonra Kontrol et. Alan hedeflerinde ilk hücreye yazmanız yeter: denetçi formülü alanın tamamına kopyalayıp dener.';
+  if (t.has('dogrulama')) return 'Kuralı ekle, tablodaki "Geçersiz verileri işaretle" ile mevcut veriyi gör, kural alanındaki bir hücreye değer yazarak dene, sonra Kontrol et. Denetçi mevcut verideki geçersiz hücreleri ve deneme girişlerini çözümle karşılaştırır.';
+  if (t.has('birlestir')) return 'Birleştir kutusuna her ayın aralığını ekle, işlevi ve etiket kutularını seç, Tamam ile sonucu gör, sonra Kontrol et.';
+  if (t.has('gelismisFiltre')) return 'Ölçütleri tablodaki açık (düzenlenebilir) alana yaz: ilk satıra başlıklar, altına koşullar. Gelişmiş Filtre kutusuna liste ve ölçüt aralığını yazıp Tamam ile sonucu gör, sonra Kontrol et.';
+  if (t.has('hedefAra') || t.has('cozucu') || t.has('veriTablosu')) return 'Aracın kutularını doldurup çalıştır; tablo yeniden hesaplanır. Sonra Kontrol et: denetçi seçtiğin hücreleri ve bulunan sonucu çözümle karşılaştırır.';
+  if (t.has('bicim')) return 'Biçim kodunu yaz; önizleme tablosu her değerin nasıl görüneceğini gösterir. Sonra Denetle.';
+  if (t.has('hucreBul')) return 'Formül denetimi düğmeleriyle (Etkileyenleri izle, Formülü değerlendir) hatanın kaynağını bul ve hücre adresini yaz.';
+  if (t.has('makro')) return 'Makroyu düzenleyiciye yaz, Çalıştır ile sonucu tabloda gör, sonra Kontrol et. Denetçi makroyu görünen tabloda ve satır sayısı farklı gizli bir kopyada çalıştırır.';
+  if (t.has('grafik') || t.has('pivotGrafik') || t.has('pano')) return 'Grafiği soruya göre kur, sonra Kontrol et. Denetçi türü, veri aralığını ve ayarları (eksen, yığın, başlık) kontrol eder.';
+  if (t.has('kosullu')) return 'Kural yöneticisinden kuralı ekle, tabloda sonucu gör, sonra Kontrol et. Kural gizli bir kopyada da denenir.';
+  if (t.size === 1 && t.has('secmeli')) return 'Bir seçenek işaretleyip Kontrol et\'e bas.';
+  return 'Formülü hedef hücreye (yeşil çerçeve) yaz, Yaz\'a bas, sonra Kontrol et. Alan hedeflerinde ilk hücreye yazman yeter: denetçi formülü alanın tamamına kopyalayıp dener.';
 };
 const ATOLYELER = [['atolye', 'Formül'], ['pivot', 'Özet tablo'], ['sorgu', 'Power Query'], ['gorsel', 'Görselleştirme'], ['makro', 'Makro (VBA)']];
 const atolyeGecis = aktif => h('nav.atolye-gecis', { 'aria-label': 'Atölyeler' }, ATOLYELER.map(([k, a]) => k === aktif ? h('span.cip.secili', { 'aria-current': 'page' }, a) : h('a.cip', { href: '#' + k }, a)));
@@ -57,7 +57,7 @@ function kitapKur(hazirlik, sayfa, a = {}) {
 // Formül alıştırması ve örneğine ek parçalar: form denetimleri (bağlı hücre), grafik önizleme, Ad Yöneticisi listesi
 function formulEkleri(a, k, iz) {
   const parcalar = [];
-  if (a.adlar) parcalar.push(h('details.ad-yonetici', {}, h('summary', {}, `Ad Yöneticisi (${Object.keys(a.adlar).length} ad)`), h('table.veri', {}, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Ad'), h('th', { scope: 'col' }, 'Başvurur'))), h('tbody', {}, Object.entries(a.adlar).map(([ad, t]) => h('tr', {}, h('td', {}, h('code', {}, ad)), h('td', {}, h('code', {}, t)))))), h('p.small-note.muted', {}, 'Formülde adı yazmanız yeter: =TOPLA(Adet_Alanı). Excel\'de Formüller > Ad Yöneticisi.')));
+  if (a.adlar) parcalar.push(h('details.ad-yonetici', {}, h('summary', {}, `Ad Yöneticisi (${Object.keys(a.adlar).length} ad)`), h('table.veri', {}, h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, 'Ad'), h('th', { scope: 'col' }, 'Başvurur'))), h('tbody', {}, Object.entries(a.adlar).map(([ad, t]) => h('tr', {}, h('td', {}, h('code', {}, ad)), h('td', {}, h('code', {}, t)))))), h('p.small-note.muted', {}, 'Formülde adı yazman yeter: =TOPLA(Adet_Alanı). Excel\'de Formüller > Ad Yöneticisi.')));
   let grafikKap = null;
   const grafikCizim = () => {
     if (!grafikKap) return;
@@ -79,7 +79,7 @@ function formulEkleri(a, k, iz) {
       if (dn.tur === 'kaydirma') { const cikti = h('output', {}, String(ilk ?? dn.min)); return h('label', {}, etiket + ' ', h('input', { type: 'range', min: dn.min, max: dn.max, step: dn.adim || 1, value: ilk ?? dn.min, on: { input: e => { cikti.textContent = e.target.value; yaz(Number(e.target.value)); } } }), cikti); }
       if (dn.tur === 'secenek') return h('span', { role: 'radiogroup', 'aria-label': dn.etiket }, dn.etiket + ': ', dn.secenekler.map((x, i) => h('label', {}, h('input', { type: 'radio', name: 'fd' + a.id + dn.hucre, checked: ilk === i + 1, on: { change: () => yaz(i + 1) } }), x)));
       return null;
-    }), h('span.small-note.muted', {}, 'Denetim bağlı hücreye değer yazar; formülünüz o hücreye bakarak sonucu değiştirmeli.'));
+    }), h('span.small-note.muted', {}, 'Denetim bağlı hücreye değer yazar; formülün o hücreye bakarak sonucu değiştirmeli.'));
     parcalar.push(el);
   }
   if (a.grafik) { grafikKap = h('div.grafik-onizleme', { 'aria-live': 'polite' }); parcalar.push(h('div', {}, h('b', {}, 'Grafik önizleme · ' + a.grafik.alan), grafikKap)); setTimeout(grafikCizim, 0); }
@@ -110,7 +110,7 @@ export function anaSayfa(main) {
       h('div.hero-main.article', {}, h('div.stripe', { 'aria-hidden': 'true' }, h('i'), h('i'), h('i')),
         h('span.eyebrow', {}, 'KESİT EXCEL · TÜRKÇE EXCEL, GERÇEK VERİYLE'),
         h('h1', {}, 'Formülü ezberleme, ', h('em', {}, 'veride dene'), '.'),
-        h('p', {}, `Tarayıcıda çalışan bir Excel ızgarası ve Türkçe işlevler. ${DERSLER.length} ders, ${ALISTIRMA_SAYISI} alıştırma; her cevap gördüğünüz tabloda ve sayıları değiştirilmiş gizli bir kopyada denetlenir. Pivot, Power Query, grafik, pano, VBA makro, veri doğrulama, finans, Çözücü, LAMBDA ve Gelişmiş Filtre de var. Kurulum ve hesap yok.`),
+        h('p', {}, `Tarayıcıda çalışan bir Excel ızgarası ve Türkçe işlevler. ${DERSLER.length} ders, ${ALISTIRMA_SAYISI} alıştırma; her cevap gördüğün tabloda ve sayıları değiştirilmiş gizli bir kopyada denetlenir. Pivot, Power Query, grafik, pano, VBA makro, veri doğrulama, finans, Çözücü, LAMBDA ve Gelişmiş Filtre de var. Kurulum ve hesap yok.`),
         h('div.btn-row', {}, link('ders/' + (devam ? devam.id : 'm1-d1'), d.son ? 'Kaldığın yerden devam et' : 'İlk derse başla', 'btn primary'), link('seviye', `Seviyeni bul (${SEVIYE.length} soru)`, 'btn'), link('atolye', 'Formül atölyesi', 'btn soft'))),
       h('div.today.article', {}, h('h3', {}, 'Bugün'),
         h('div.kpis', {}, h('div', {}, h('strong', {}, biten), h('small', {}, `/ ${DERSLER.length} ders`)), h('div', {}, h('strong', {}, alSay), h('small', {}, `/ ${ALISTIRMA_SAYISI} alıştırma`)), h('div', {}, h('strong', {}, d.seviye ? modulBul(d.seviye)?.no ?? '–' : '–'), h('small', {}, 'önerilen modül'))),
@@ -118,7 +118,7 @@ export function anaSayfa(main) {
         h('p', {}, rol ? `Öğrenme yolun: ${rol.ad}. ${rol.dersler.filter(id => D.dersBitti(id)).length}/${rol.dersler.length} ders tamam.` : 'Bir rol seçersen sana uygun ders sırasını gösteririz.'),
         link('yol', rol ? 'Yolumu göster' : 'Rol seç', 'text-link'))),
     h('div.section-head', {}, h('h2', {}, 'Nasıl öğrenilir'), h('p.muted', {}, 'Her ders aynı dört adımı izler.')),
-    h('div.learning-loop', {}, [['1', 'Anlat', 'Kısa anlatım: işlev ne yapar, hangi soruyu çözer, nerede yanıltır.'], ['2', 'Gör', 'Canlı örnek: formül hazır, hücrelere tıklayıp başvuruların rengini görün.'], ['3', 'Yap', 'Alıştırma: Satışlar, Personel, Teslimat gibi Kesit verilerinde formülü siz yazarsınız.'], ['4', 'Kontrol et', 'Cevap gizli bir kopyada da denenir; sonucu elle yazmak ya da $ unutmak yakalanır.']]
+    h('div.learning-loop', {}, [['1', 'Anlat', 'Kısa anlatım: işlev ne yapar, hangi soruyu çözer, nerede yanıltır.'], ['2', 'Gör', 'Canlı örnek: formül hazır, hücrelere tıklayıp başvuruların rengini gör.'], ['3', 'Yap', 'Alıştırma: Satışlar, Personel, Teslimat gibi Kesit verilerinde formülü sen yazarsın.'], ['4', 'Kontrol et', 'Cevap gizli bir kopyada da denenir; sonucu elle yazmak ya da $ unutmak yakalanır.']]
       .map(([n, b, t]) => h('div.article', {}, h('span.level-code', {}, n), h('h3', {}, b), h('p', {}, t)))),
     h('div.section-head', {}, h('h2', {}, 'Seviyeler'), h('p.muted', {}, `${MODULLER.length} modül, temelden pano, makro ve Çözücü'ye.`)),
     h('div.climb', {}, ['temel', 'orta', 'ileri'].map(s => {
@@ -222,7 +222,7 @@ export function dersSayfasi(main, id) {
     ...(d.ornek ? [h('section.article', { id: 'b-ornek' }, h('h2', {}, 'Canlı örnek'), ornekCiz(d))] : []),   // append'e null verilirse sayfaya "null" yazılır (7 ders)
     h('section', { id: 'b-alistirma' }, h('h2', {}, 'Alıştırmalar'), h('p.muted', {}, alistirmaYonergesi(d)), d.alistirmalar.map((a, i) => alistirmaCiz(d, a, i))),
     h('section.callout.excel-calis', { id: 'b-excel' }, h('h2', {}, 'Gerçek Excel\'de çalış'),
-      h('p', {}, `Bu dersin ${d.alistirmalar.length} alıştırması hazırlanmış hâliyle bir Excel kitabında: her alıştırmanın kendi sayfası, sarı hedef hücreler, en sonda Türkçe ve İngilizce çözümler ile beklenen sonuç. Formülleri Türkçe Excel yazımıyla yazın.`),
+      h('p', {}, `Bu dersin ${d.alistirmalar.length} alıştırması hazırlanmış hâliyle bir Excel kitabında: her alıştırmanın kendi sayfası, sarı hedef hücreler, en sonda Türkçe ve İngilizce çözümler ile beklenen sonuç. Formülleri Türkçe Excel yazımıyla yaz.`),
       h('div.btn-row', {}, h('button.btn.primary', { type: 'button', on: { click: e => kitapIndir(e.currentTarget, d) } }, 'Bu dersin kitabını indir (.xlsx)'), tumKitapDugmesi())),
     h('section.callout.warning', { id: 'b-hata' }, h('h2', {}, 'Sık hata'), h('p', {}, h('b', {}, 'Yanlış: '), h('code', {}, d.sikHata.yanlis)), h('p', {}, h('b', {}, 'Doğru: '), h('code', {}, d.sikHata.dogru)), h('p', {}, bicimli(d.sikHata.neden))),
     h('section.question', { id: 'b-mulakat' }, h('span.eyebrow', {}, 'MÜLAKAT SORUSU'), h('h3', {}, d.mulakat.soru), h('details', {}, h('summary', {}, 'Önce kendin cevapla, sonra açıp karşılaştır'), h('p', {}, bicimli(d.mulakat.cevap)))),
@@ -239,7 +239,7 @@ function ornekCiz(d) {
   const { R, C } = boyut(o.sayfa, o.hucre, o.alan, ...Object.keys(o.hazirlik || {}), ...Object.keys(o.formuller || {}));
   const hedefAd = o.hucre, p0 = adresCoz(hedefAd);
   const iz = new Izgara({ kitap: k, sayfa: o.sayfa, satirSayisi: R, sutunSayisi: C, bicimler: bicimler(o.sayfa), hedef: hedefAd, hedefBicim: o.bicim, ilkSecim: hedefAd, denetim: !!o.denetimAraci, ozelBicim: o.ozelBicim, duzenlenebilir: (r, c) => r === p0.r && c === p0.c });
-  return [h('p', {}, bicimli(o.aciklama)), h('p.small-note.muted', {}, `Sayfa: ${o.sayfa}. ${hedefAd} hücresindeki formülü değiştirip deneyebilirsiniz; renkli hücreler formülün baktığı yerlerdir.`), ...formulEkleri(o, k, iz), iz.el];
+  return [h('p', {}, bicimli(o.aciklama)), h('p.small-note.muted', {}, `Sayfa: ${o.sayfa}. ${hedefAd} hücresindeki formülü değiştirip deneyebilirsin; renkli hücreler formülün baktığı yerlerdir.`), ...formulEkleri(o, k, iz), iz.el];
 }
 
 function alistirmaCiz(d, a, i) {
@@ -251,7 +251,7 @@ function alistirmaCiz(d, a, i) {
   const sonuc = r => {
     geri.hidden = false; geri.className = 'feedback ' + (r.tamam ? 'good' : 'bad'); yerlestir(temizle(geri), h('p', {}, r.mesaj));
     if (r.notlar) for (const n of r.notlar) yerlestir(geri, h('p.small-note', {}, n));
-    if (r.m) yerlestir(geri, h('details', {}, h('summary', {}, 'Sorgunuzun M kodu'), h('pre', {}, r.m)));
+    if (r.m) yerlestir(geri, h('details', {}, h('summary', {}, 'Sorgunun M kodu'), h('pre', {}, r.m)));
     if (r.tamam) { D.alistirmaTamam(d.id, a.id); durumEt.textContent = '✓ Çözüldü'; kutu.classList.add('cozuldu'); if (d.alistirmalar.every(x => D.alistirmaBitti(d.id, x.id))) { D.dersTamamla(d.id); bildir('Ders tamamlandı: ' + d.baslik, 'iyi'); } }
     else { deneme++; ipucuGuncelle(); }
   };
@@ -303,7 +303,7 @@ export function atolyeSayfasi(main, ilkFormul) {
     if (ilkFormul) { const hedef = { r: 2, c: C + 1 }; iz.sec(hedef.r, hedef.c, true); iz.giris.value = ilkFormul; iz.uygula(); ilkFormul = null; }
   };
   ad.addEventListener('change', kur);
-  yerlestir(main, atolyeGecis('atolye'), baslikBlok('ATÖLYE', 'Formül atölyesi', 'Serbest çalışma alanı. Bütün sayfalar burada; değişiklikler kaydedilmez, sayfa yenilenince veri sıfırlanır. Başka sayfaya başvurmak için Ürünler!B2 gibi yazın.'),
+  yerlestir(main, atolyeGecis('atolye'), baslikBlok('ATÖLYE', 'Formül atölyesi', 'Serbest çalışma alanı. Bütün sayfalar burada; değişiklikler kaydedilmez, sayfa yenilenince veri sıfırlanır. Başka sayfaya başvurmak için Ürünler!B2 gibi yaz.'),
     h('div.filters', {}, h('label', { for: 'at-sayfa' }, 'Sayfa '), ad, h('button.btn.tiny', { type: 'button', on: { click: kur } }, 'Sıfırla')), alan);
   kur();
 }
@@ -311,14 +311,14 @@ export function pivotSayfasi(main) {
   const ad = h('select', { id: 'pv-sayfa' }, Object.entries(SAYFALAR).filter(([, t]) => t.basliklar && !t.ham).map(([s]) => h('option', { value: s }, s)));
   const alan = h('div'); const kur = () => { const p = new PivotAlani({ tablo: SAYFALAR[ad.value], sayfaAd: ad.value }); yerlestir(temizle(alan), p.el); };
   ad.addEventListener('change', kur);
-  yerlestir(main, atolyeGecis('pivot'), baslikBlok('ATÖLYE', 'Özet tablo atölyesi', 'Satır, sütun, değer ve filtre seçin. Her sayının hangi formülle aynı olduğunu tıklayınca görürsünüz.'), h('div.filters', {}, h('label', { for: 'pv-sayfa' }, 'Kaynak '), ad), alan);
+  yerlestir(main, atolyeGecis('pivot'), baslikBlok('ATÖLYE', 'Özet tablo atölyesi', 'Satır, sütun, değer ve filtre seç. Her sayının hangi formülle aynı olduğunu tıklayınca görürsün.'), h('div.filters', {}, h('label', { for: 'pv-sayfa' }, 'Kaynak '), ad), alan);
   kur();
 }
 export function sorguSayfasi(main) {
   const ad = h('select', { id: 'pq-sayfa' }, Object.keys(SAYFALAR).map(s => h('option', { value: s }, s)));
   const alan = h('div'); const kur = () => { const q = new SorguAlani({ kaynakAd: ad.value, kaynak: SAYFALAR[ad.value], kaynaklar: SAYFALAR }); yerlestir(temizle(alan), q.el); };
   ad.addEventListener('change', kur);
-  yerlestir(main, atolyeGecis('sorgu'), baslikBlok('ATÖLYE', 'Power Query atölyesi', 'Bir kaynak seçin, adım ekleyin. Her adımın sonucunu ve Power Query\'nin yazacağı M kodunu görürsünüz. Bayi ve Müşteri ham sayfaları temizlik için hazırlandı.'),
+  yerlestir(main, atolyeGecis('sorgu'), baslikBlok('ATÖLYE', 'Power Query atölyesi', 'Bir kaynak seç, adım ekle. Her adımın sonucunu ve Power Query\'nin yazacağı M kodunu görürsün. Bayi ve Müşteri ham sayfaları temizlik için hazırlandı.'),
     h('div.filters', {}, h('label', { for: 'pq-sayfa' }, 'Kaynak '), ad), alan);
   ad.value = 'Bayi'; kur();
 }
@@ -384,14 +384,14 @@ export function ilerlemeSayfasi(main) {
   const dosya = h('input', { type: 'file', id: 'yedek-dosya', accept: 'application/json,.json', hidden: true });
   dosya.addEventListener('change', async () => { const f = dosya.files[0]; if (!f) return; if (f.size > 200000) { bildir('Dosya çok büyük.'); return; } try { D.iceAl(await f.text()); bildir('İlerleme geri yüklendi.', 'iyi'); location.hash = '#ilerleme?' + Date.now(); } catch (e) { bildir(e.message); } });
   const indir = () => { const b = new Blob([D.disaAktar()], { type: 'application/json' }); const u = URL.createObjectURL(b); const a = h('a', { href: u, download: 'kesit-excel-ilerleme.json' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
-  yerlestir(main, baslikBlok('İLERLEMEM', `${biten}/${DERSLER.length} ders tamam`, 'İlerleme bu tarayıcıda saklanır. Başka cihaza taşımak için yedeği indirip orada geri yükleyin.'),
+  yerlestir(main, baslikBlok('İLERLEMEM', `${biten}/${DERSLER.length} ders tamam`, 'İlerleme bu tarayıcıda saklanır. Başka cihaza taşımak için yedeği indirip orada geri yükle.'),
     h('div.stats', {}, MODULLER.map(m => { const ds = modulDersleri(m.id); const b = ds.filter(x => D.dersBitti(x.id)).length; return h('a.stat', { href: '#dersler/' + m.id }, h('strong', {}, `${b}/${ds.length}`), h('small', {}, `${m.no}. ${m.baslik}`)); })),
     h('div.btn-row', {}, h('button.btn', { type: 'button', on: { click: indir } }, 'Yedeği indir'), h('button.btn', { type: 'button', on: { click: () => dosya.click() } }, 'Yedekten geri yükle'), dosya,
       h('button.btn', { type: 'button', on: { click: () => { if (confirmIki()) { D.sifirla(); location.hash = '#ilerleme?' + Date.now(); } } } }, 'İlerlemeyi sıfırla')));
 }
 // Tarayıcı onay penceresi yerine iki adımlı onay (iletişim kutusu otomasyonu bozar ve mobilde kaba görünür)
 let sifirlaZaman = 0;
-function confirmIki() { if (Date.now() - sifirlaZaman < 4000) return true; sifirlaZaman = Date.now(); bildir('Sıfırlamak için düğmeye 4 saniye içinde bir kez daha basın.'); return false; }
+function confirmIki() { if (Date.now() - sifirlaZaman < 4000) return true; sifirlaZaman = Date.now(); bildir('Sıfırlamak için düğmeye 4 saniye içinde bir kez daha bas.'); return false; }
 
 /* ---------------------------------------------------------------- veri ve hakkında */
 // Ders model sayfaları elle kurulmuştur; Kesit ortak verisinden gelmez (icerik/modeller.js)
@@ -403,7 +403,7 @@ const MODEL_ACIKLAMA = {
   'Fiyat': 'Depo hizmeti kâr modeli: başabaş ve kâr hedefi (Hedef Ara; Modül 16).',
   'Üretim': 'Ürün karması: kaynak kısıtları ve birim kâr (Çözücü, doğrusal; Modül 16).',
   'Vardiya': 'Haftalık forklift operatörü planı: 5 gün çalış, 2 gün izin; en az kişiyle talebi karşıla (Çözücü; Modül 16).',
-  'Denetim': 'Bilerek hatalı bütçe özeti: formül denetimi ve Gözcü Penceresi ile hatanın kaynağını bulun (Modül 15).',
+  'Denetim': 'Bilerek hatalı bütçe özeti: formül denetimi ve Gözcü Penceresi ile hatanın kaynağını bul (Modül 15).',
   'Listeler': 'Bağımlı açılır liste için kategori → ürün listeleri (veri doğrulama; Modül 15).',
   'Kayıt': 'Sipariş giriş formu; bazı satırlar bilerek kurala uymuyor (veri doğrulama; Modül 15).',
   'İadeler': 'İade nedenleri ve adetleri, sırasız (Pareto grafiği; Modül 20).',
@@ -421,19 +421,19 @@ export function veriSayfasi(main) {
   const csv = t => { const q = v => v == null ? '' : /[;"\n]/.test(String(v)) ? '"' + String(v).replace(/"/g, '""') + '"' : String(v); return [t.basliklar, ...t.satirlar].filter(Boolean).map(r => r.map(q).join(';')).join('\r\n'); };
   const indir = (ad, t) => { const b = new Blob(['﻿' + csv(t)], { type: 'text/csv;charset=utf-8' }); const u = URL.createObjectURL(b); const a = h('a', { href: u, download: ad.toLocaleLowerCase('tr').replace(/\s+/g, '-') + '.csv' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
   yerlestir(main, baslikBlok('VERİ', 'Kesit verileriyle', 'Dersler Kesit ailesinin ortak veri setlerinden alınmış sayfalarla çalışır: Anadolu Market (Kesit SQL), Pusula İK, Lezzet Kurye ve kirli veri tabloları. Kişiler ve şirketler kurgusaldır. Tarihler Excel seri sayısıdır.'),
-    h('section.article.veri-kart', {}, h('h3', {}, 'Bütün sayfalar tek Excel kitabında'), h('p', {}, `${Object.keys(SAYFALAR).length} sayfa: Kesit verileri ve ders model sayfaları. Başlıklı sayfalar Excel Tablosudur, Satışlar[Adet] gibi başvurular gerçek Excel'de de çalışır. Dersleri ve makroları kendi Excel'inizde denemek için.`),
+    h('section.article.veri-kart', {}, h('h3', {}, 'Bütün sayfalar tek Excel kitabında'), h('p', {}, `${Object.keys(SAYFALAR).length} sayfa: Kesit verileri ve ders model sayfaları. Başlıklı sayfalar Excel Tablosudur, Satışlar[Adet] gibi başvurular gerçek Excel'de de çalışır. Dersleri ve makroları kendi Excel'inde denemek için.`),
       h('div.btn-row', {}, h('a.btn.primary', { href: 'indir/kesit-excel-veri.xlsx', download: 'kesit-excel-veri.xlsx' }, 'Veri kitabını indir (.xlsx)'), tumKitapDugmesi())),
     Object.entries(SAYFALAR).map(([ad, t]) => h('section.article.veri-kart', {}, h('h3', {}, ad, h('small.muted', {}, ' · ' + (t.kaynak || 'Ders modeli'))), h('p', {}, t.aciklama || MODEL_ACIKLAMA[ad] || ''),
       h('p.small-note', {}, `${t.satirlar.length} satır${t.basliklar ? ' · Sütunlar: ' + t.basliklar.join(', ') : ' · başlık satırı yok (ham)'}`),
       h('button.btn.tiny', { type: 'button', on: { click: () => indir(ad, t) } }, 'CSV indir (; ayırıcılı, Türkçe Excel için)'))));
 }
 export function hakkindaSayfasi(main) {
-  yerlestir(main, baslikBlok('HAKKINDA', 'Kesit Excel nasıl çalışır?', 'Her şey tarayıcıda çalışır. Sunucu ve hesap yoktur; girdiğiniz formüller ve ilerlemeniz cihazdan çıkmaz.' + (location.hostname === 'kesit.ysfdurak.com' ? ' Bu adreste yalnız hangi ekranın açıldığı, orada geçen süre ve gelinen site anonim sayılır (ayrıntı: ysfdurak.com/tr/gizlilik; adrese ?olcum=kapat ekleyerek kapatabilirsiniz).' : '')),
+  yerlestir(main, baslikBlok('HAKKINDA', 'Kesit Excel nasıl çalışır?', 'Her şey tarayıcıda çalışır. Sunucu ve hesap yoktur; girdiğin formüller ve ilerlemen cihazdan çıkmaz.' + (location.hostname === 'kesit.ysfdurak.com' ? ' Bu adreste yalnız hangi ekranın açıldığı, orada geçen süre ve gelinen site anonim sayılır (ayrıntı: ysfdurak.com/tr/gizlilik; adrese ?olcum=kapat ekleyerek kapatabilirsin).' : '')),
     h('section.article', {}, h('h2', {}, 'Formül motoru'), h('p', {}, `Excel formüllerini okuyan ve hesaplayan motor bu proje için yazıldı (eval kullanmaz). ${Object.keys(ISLEVLER).length} işlev, Türkçe ve İngilizce adlar, ; ve , ayırıcıları, dinamik dizi taşması ve Excel\'in tarih sistemi desteklenir.`),
       h('p', {}, 'Doğruluk LibreOffice Calc ile karşılaştırılarak test edilir: 146 formül LibreOffice\'te hesaplanıp motorun sonucuyla karşılaştırılır; LibreOffice\'te olmayan Excel 365 işlevleri (ÇAPRAZARA, FİLTRE, BENZERSİZ…) ve Türkçe Excel\'e özgü davranışlar 31 elle doğrulanmış vakayla denenir.'),
       h('p', {}, 'Bilinçli farklar: döngüsel başvuru #DÖNGÜ, okunamayan formül #FORMÜL olarak gösterilir (Excel uyarı penceresi açar). Taşan aralığa # ile başvuru, adlandırılmış aralık, Excel Tablosu başvuruları ve dolaylı başvurular (DOLAYLI, KAYDIR) desteklenmez. Dizi sabitlerinde her zaman , sütun, ; satır ayırır.')),
-    h('section.article', {}, h('h2', {}, 'Denetçi ve gizli varyant'), h('p', {}, 'Cevabınız iki kez hesaplanır: gördüğünüz tabloda ve satırları karıştırılmış, sayıları ve metin dağılımı değiştirilmiş gizli bir kopyada. Doğru formül ikisinde de çözümle aynı sonucu verir. Sonucu elle yazmak, yanlış hücreye bağlanmak ya da $ işaretini unutmak gizli kopyada yakalanır.')),
-    h('section.article', {}, h('h2', {}, 'Lisans'), h('p', {}, 'Kod ve içerik (dersler, veri) PolyForm Shield 1.0.0 lisanslıdır. Kişisel, okul ve şirket içi kullanım ücretsizdir ve izin gerektirmez. Satmak ya da rakip bir ürün yapmak yazılı izne bağlıdır. Kurum olarak kullanıyorsanız GitHub üzerinden haber vermeniz bizi mutlu eder.'),
+    h('section.article', {}, h('h2', {}, 'Denetçi ve gizli varyant'), h('p', {}, 'Cevabın iki kez hesaplanır: gördüğün tabloda ve satırları karıştırılmış, sayıları ve metin dağılımı değiştirilmiş gizli bir kopyada. Doğru formül ikisinde de çözümle aynı sonucu verir. Sonucu elle yazmak, yanlış hücreye bağlanmak ya da $ işaretini unutmak gizli kopyada yakalanır.')),
+    h('section.article', {}, h('h2', {}, 'Lisans'), h('p', {}, 'Kod ve içerik (dersler, veri) PolyForm Shield 1.0.0 lisanslıdır. Kişisel, okul ve şirket içi kullanım ücretsizdir ve izin gerektirmez. Satmak ya da rakip bir ürün yapmak yazılı izne bağlıdır. Kurum olarak kullanıyorsan GitHub üzerinden haber vermen bizi mutlu eder.'),
       h('p', {}, h('a', { href: 'https://github.com/ysfdurak/kesit-excel', target: '_blank', rel: 'noopener' }, 'Kaynak kod ve lisans ↗'))));
 }
 
@@ -451,7 +451,7 @@ const YENI_TURLER = {
   pivotGrafik(a, ornek) {
     const p = new PivotAlani({ tablo: SAYFALAR[a.sayfa], sayfaAd: a.sayfa, yapi: ornek ? a.yapi : a.baslangic, grafik: ornek || !!a.grafikAcik, grafikSecenek: a.secenek });
     return { el: p.el, denetle: () => {
-      if (!p.grafikAcik) return { tamam: false, mesaj: 'Özet tablo hazırsa "Pivot grafik ekle" düğmesine basın; denetim grafiği de kontrol eder.' };
+      if (!p.grafikAcik) return { tamam: false, mesaj: 'Özet tablo hazırsa "Pivot grafik ekle" düğmesine bas; denetim grafiği de kontrol eder.' };
       let pv; try { pv = pivot(SAYFALAR[a.sayfa], p.yapi); } catch (e) { return { tamam: false, mesaj: e.message }; }
       if (a.cozum.yapi) { const r = pivotDenetle({ ...a, cozum: a.cozum.yapi }, SAYFALAR, p.yapi); if (!r.tamam) return r; }
       void pv; return hataListesi(grafikAlistirmaDenetle({ ...a, cozum: {} }, SAYFALAR, { kaynak: { pivot: p.yapi }, secenek: p.grafikSecenek }));
@@ -479,7 +479,7 @@ const YENI_TURLER = {
   secmeli(a) {
     let secim = null; const ad = 'sc' + Math.random().toString(36).slice(2, 7);
     const el = h('fieldset.secmeli', {}, h('legend.sr-only', {}, a.soru), sikSirasi(a).map(i => h('label.secenek', {}, h('input', { type: 'radio', name: ad, value: String(i), on: { change: () => { secim = i; } } }), ' ', bicimli(a.secenekler[i]))));
-    return { el, denetle: () => secim == null ? { tamam: false, mesaj: 'Bir seçenek işaretleyin.' } : secim === a.dogru ? { tamam: true, mesaj: 'Doğru. ' + (a.aciklama || '') } : { tamam: false, mesaj: (a.yanlisAciklama?.[secim] || 'Bu seçenek değil.') } };
+    return { el, denetle: () => secim == null ? { tamam: false, mesaj: 'Bir seçenek işaretle.' } : secim === a.dogru ? { tamam: true, mesaj: 'Doğru. ' + (a.aciklama || '') } : { tamam: false, mesaj: (a.yanlisAciklama?.[secim] || 'Bu seçenek değil.') } };
   },
 };
 // Model sayfasının ızgarası (salt okunur; araçlar hücreleri kendisi değiştirir)
@@ -508,7 +508,7 @@ Object.assign(YENI_TURLER, {
   sayi(a) {
     const id = 'sy' + a.id + Math.random().toString(36).slice(2, 5), giris = h('input.fx', { id, type: 'text', inputmode: 'decimal', placeholder: 'sayı', autocomplete: 'off' });
     const ek = a.pivot ? new PivotAlani({ tablo: SAYFALAR[a.sayfa], sayfaAd: a.sayfa, yapi: a.pivot }).el : a.okunan ? modelIzgara(a, kitapKur(a.hazirlik, a.sayfa, a), { denetim: !!a.denetimAraci }).el : null;
-    return { el: h('div', {}, ek, h('div.filters', {}, h('label', { for: id }, 'Cevabınız: '), giris)), denetle: () => sayiDenetle(a, SAYFALAR, giris.value) };
+    return { el: h('div', {}, ek, h('div.filters', {}, h('label', { for: id }, 'Cevabın: '), giris)), denetle: () => sayiDenetle(a, SAYFALAR, giris.value) };
   },
   ad(a) {
     const i1 = 'ad' + a.id + Math.random().toString(36).slice(2, 5), i2 = i1 + 't', lambdaMi = /^=LAMBDA/i.test(a.cozum.tanim);
@@ -567,7 +567,7 @@ export function gorselSayfasi(main, sekme = 'grafik') {
     const s = ad.value, t = SAYFALAR[s];
     if (sekme === 'grafik') {
       const k = kitapKur({}, s), kaynak = s === 'Bütçe' ? { alan: 'B1:D7' } : { alan: 'A1:' + String.fromCharCode(64 + Math.min(t.basliklar.length, 4)) + '8' };
-      yerlestir(temizle(alan), h('p.small-note.muted', {}, 'Veri aralığını değiştirerek farklı sütunları çizdirin. Ham tablolarda önce Pivot grafik sekmesinde özetleyin: 240 satırı tek grafiğe dökmek okunmaz.'), new GrafikAlani({ tablolar: SAYFALAR, kitap: k, sayfa: s, kaynak, secenek: { tur: s === 'Bütçe' ? 'cizgi' : 'sutun' } }).el);
+      yerlestir(temizle(alan), h('p.small-note.muted', {}, 'Veri aralığını değiştirerek farklı sütunları çizdir. Ham tablolarda önce Pivot grafik sekmesinde özetle: 240 satırı tek grafiğe dökmek okunmaz.'), new GrafikAlani({ tablolar: SAYFALAR, kitap: k, sayfa: s, kaynak, secenek: { tur: s === 'Bütçe' ? 'cizgi' : 'sutun' } }).el);
     } else if (sekme === 'pivot') {
       yerlestir(temizle(alan), new PivotAlani({ tablo: t, sayfaAd: s, grafik: true, yapi: s === 'Satışlar' ? { satir: 'Kategori', sutun: null, degerler: [{ alan: 'Adet', ozet: 'toplam' }], filtreler: [{ alan: 'Kanal', degerler: [] }], grupla: {}, goster: 'deger' } : null }).el);
     } else if (sekme === 'kosullu') {
@@ -585,14 +585,14 @@ export function gorselSayfasi(main, sekme = 'grafik') {
   ad.addEventListener('change', kur);
   const sekmeler = h('div.sekmeler', { role: 'tablist', 'aria-label': 'Görselleştirme araçları' }, GORSEL_SEKME.map(([k, a], i) => h('button', { type: 'button', role: 'tab', id: 'gr-tab-' + k, tabindex: k === sekme ? '0' : '-1', 'aria-selected': String(k === sekme), 'aria-controls': 'gr-panel',
     on: { click: () => { location.hash = '#gorsel/' + k; }, keydown: e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const y = GORSEL_SEKME[(i + d + GORSEL_SEKME.length) % GORSEL_SEKME.length][0]; location.hash = '#gorsel/' + y; setTimeout(() => document.getElementById('gr-tab-' + y)?.focus(), 50); } } }, a)));
-  yerlestir(main, atolyeGecis('gorsel'), baslikBlok('ATÖLYE', 'Görselleştirme atölyesi', 'Grafik kurun, özet tablodan grafik çıkarın, koşullu biçimle tabloyu okunur yapın, dilimleyicili pano hazırlayın. Grafikleri SVG ya da PNG olarak indirebilirsiniz.'),
+  yerlestir(main, atolyeGecis('gorsel'), baslikBlok('ATÖLYE', 'Görselleştirme atölyesi', 'Grafik kur, özet tablodan grafik çıkar, koşullu biçimle tabloyu okunur yap, dilimleyicili pano hazırla. Grafikleri SVG ya da PNG olarak indirebilirsin.'),
     sekmeler, h('div.filters', {}, h('label', { for: 'gr-sayfa' }, 'Kaynak '), ad), alan);
   kur();
 }
 
 /* ---------------------------------------------------------------- atölye: makro */
 const ORNEK_MAKROLAR = {
-  'Merhaba': 'Sub Merhaba()\n    MsgBox "Merhaba, " & ActiveSheet.Name & " sayfasındasınız."\nEnd Sub\n',
+  'Merhaba': 'Sub Merhaba()\n    MsgBox "Merhaba, " & ActiveSheet.Name & " sayfasındasın."\nEnd Sub\n',
   'Tutar sütunu (döngü)': "Sub TutarHesapla()\n    ' Satışlar: H Adet, I Birim Fiyat, J İndirim. L sütununa net tutarı yazar.\n    Dim son As Long, r As Long\n    son = Cells(Rows.Count, 1).End(xlUp).Row\n    Range(\"L1\").Value = \"Net Tutar\"\n    Range(\"L1\").Font.Bold = True\n    For r = 2 To son\n        Cells(r, 12).Value = Cells(r, 8).Value * Cells(r, 9).Value * (1 - Cells(r, 10).Value)\n    Next r\n    Range(\"L2:L\" & son).NumberFormat = \"#,##0.00\"\n    MsgBox son - 1 & \" satır hesaplandı.\"\nEnd Sub\n",
   'İptalleri boya (If)': "Sub IptalleriBoya()\n    Dim hucre As Range, adet As Long\n    For Each hucre In Range(\"K2:K\" & Cells(Rows.Count, 1).End(xlUp).Row)\n        If hucre.Value = \"İptal\" Then\n            hucre.EntireRow.Interior.Color = RGB(255, 230, 230)\n            adet = adet + 1\n        End If\n    Next hucre\n    MsgBox adet & \" iptal satırı boyandı.\"\nEnd Sub\n",
   'Kategori özeti (WorksheetFunction)': "Sub KategoriOzeti()\n    Dim kat As Variant, r As Long\n    r = 2\n    Range(\"N1\").Value = \"Kategori\": Range(\"O1\").Value = \"Toplam Adet\"\n    For Each kat In Array(\"Elektronik\", \"Giyim\", \"Kitap\", \"Spor\")\n        Cells(r, 14).Value = kat\n        Cells(r, 15).Value = WorksheetFunction.SumIfs(Range(\"H:H\"), Range(\"F:F\"), kat)\n        r = r + 1\n    Next kat\nEnd Sub\n",
@@ -606,13 +606,13 @@ export function makroSayfasi(main) {
   const kur = (kod) => { const s = ad.value, { R, C } = boyut(s); const m = new MakroAlani({ kitapYap: () => kitapKur({}, s), sayfa: s, satirSayisi: R, sutunSayisi: C + 5, bicimler: bicimler(s), kod: kod ?? ORNEK_MAKROLAR[ornek.value], kaydedici: true }); yerlestir(temizle(alan), m.el); };
   ad.addEventListener('change', () => kur(alan.querySelector('textarea')?.value));
   ornek.addEventListener('change', () => kur());
-  yerlestir(main, atolyeGecis('makro'), baslikBlok('ATÖLYE', 'Makro atölyesi (VBA)', 'VBA kodunu yazın ve tarayıcıda çalıştırın. Kesit, Excel VBA\'nın sık kullanılan bölümünü taklit eder; aynı kodu .bas dosyası olarak indirip gerçek Excel\'de deneyebilirsiniz.'),
+  yerlestir(main, atolyeGecis('makro'), baslikBlok('ATÖLYE', 'Makro atölyesi (VBA)', 'VBA kodunu yaz ve tarayıcıda çalıştır. Kesit, Excel VBA\'nın sık kullanılan bölümünü taklit eder; aynı kodu .bas dosyası olarak indirip gerçek Excel\'de deneyebilirsin.'),
     h('div.filters', {}, h('label', { for: 'mk-ornek' }, 'Örnek makro '), ornek, h('label', { for: 'mk-sayfa' }, ' Sayfa '), ad), alan,
     h('details.callout', {}, h('summary', {}, 'Gerçek Excel\'de denemek için'), h('ol', {},
-      h('li', {}, 'Veri kitabını (.xlsx) indirip açın, Dosya > Farklı Kaydet ile "Excel Makro İçerebilen Çalışma Kitabı (.xlsm)" olarak kaydedin.'),
-      h('li', {}, 'Alt+F11 ile VBA düzenleyicisini açın; Dosya > Dosya Al (Import File) ile indirdiğiniz KesitMakro.bas dosyasını seçin.'),
-      h('li', {}, 'İlgili sayfaya geçip Alt+F8 ile makroyu seçin ve Çalıştır deyin. Sonucu buradaki tabloyla karşılaştırın.'),
-      h('li', {}, 'Makro çalışmazsa Dosya > Seçenekler > Güven Merkezi > Makro Ayarları\'na bakın; internetten indirilen dosyada önce dosyanın Özellikler penceresinden "Engellemeyi kaldır" gerekir.')),
+      h('li', {}, 'Veri kitabını (.xlsx) indirip aç, Dosya > Farklı Kaydet ile "Excel Makro İçerebilen Çalışma Kitabı (.xlsm)" olarak kaydet.'),
+      h('li', {}, 'Alt+F11 ile VBA düzenleyicisini aç; Dosya > Dosya Al (Import File) ile indirdiğin KesitMakro.bas dosyasını seç.'),
+      h('li', {}, 'İlgili sayfaya geçip Alt+F8 ile makroyu seç ve Çalıştır de. Sonucu buradaki tabloyla karşılaştır.'),
+      h('li', {}, 'Makro çalışmazsa Dosya > Seçenekler > Güven Merkezi > Makro Ayarları\'na bak; internetten indirilen dosyada önce dosyanın Özellikler penceresinden "Engellemeyi kaldır" gerekir.')),
       h('p.small-note', {}, 'Kesit\'in desteklemediği bir nesneyle (Chart, PivotTable, UserForm, dosya işlemleri) karşılaşınca açık bir hata verir; bunlar yalnız gerçek Excel\'de çalışır.')));
   kur();
 }

@@ -22,7 +22,7 @@ export class SorguAlani {
         h('button.btn.tiny', { type: 'button', 'aria-label': `${ADIMLAR[a.tip]?.ad} adımını sil`, on: { click: () => { this.adimlar.splice(i, 1); this.secili = Math.min(this.secili, this.adimlar.length); this.degisti(); } } }, '✕'))));
     const kolonlar = this.calistir(this.adimlar.length).tablo.basliklar;
     this.form = h('div.adim-form');
-    const tipSec = h('select', { id: 'pq-tip', on: { change: e => this.formKur(e.target.value, kolonlar) } }, h('option', { value: '' }, 'Adım seçin…'), Object.entries(ADIMLAR).map(([k, a]) => h('option', { value: k }, a.etiket)));
+    const tipSec = h('select', { id: 'pq-tip', on: { change: e => this.formKur(e.target.value, kolonlar) } }, h('option', { value: '' }, 'Adım seç…'), Object.entries(ADIMLAR).map(([k, a]) => h('option', { value: k }, a.etiket)));
     const ekle = h('div.adim-ekle', {}, h('label', { for: 'pq-tip' }, 'Yeni adım'), tipSec, this.form);
     const hataSatiri = tum.hata ? h('p.uyari', {}, `${tum.hata.adim + 1}. adım çalışmadı: ${tum.hata.mesaj}`) : null;
     const onizleme = this.tabloCiz(r.tablo);

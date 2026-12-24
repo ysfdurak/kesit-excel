@@ -83,7 +83,13 @@ export const EN_TR = {};
 for (const [tr, en] of Object.entries(TR_EN)) if (!EN_TR[en]) EN_TR[en] = tr;
 EN_TR.AVERAGEIF = 'EĞERORTALAMA'; EN_TR.CHOOSE = 'ELEMAN'; EN_TR.PROPER = 'YAZIM.DÜZENİ'; EN_TR.MAXIFS = 'ÇOKEĞERMAK'; EN_TR.MINIFS = 'ÇOKEĞERMİN';
 
-const trBuyuk = s => s.toLocaleUpperCase('tr');
+// Türkçe büyük harfe çevirmek pahalıdır ve sütunlarda aynı metinler (şehir, ürün) binlerce kez karşılaştırılır: sonuç saklanır.
+const buyukler = new Map();
+const trBuyuk = s => {
+  let b = buyukler.get(s);
+  if (b === undefined) { b = s.toLocaleUpperCase('tr'); if (s.length <= 100) { if (buyukler.size >= 5000) buyukler.clear(); buyukler.set(s, b); } }
+  return b;
+};
 export function islevAdi(ad, islevler) {
   let a = String(ad).replace(/^_xlfn\.|^_xlws\./i, '');
   const tr = trBuyuk(a);

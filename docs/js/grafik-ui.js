@@ -53,7 +53,7 @@ export class GrafikAlani {
   veri() {
     const t = this.s.tablolar[this.s.sayfa];
     if (this.kaynak.pivot) return pivotVerisi(pivot(t, this.kaynak.pivot));
-    const al = alanCoz(this.kaynak.alan); if (!al) throw new Error('Veri aralığını A1:D7 biçiminde yazın');
+    const al = alanCoz(this.kaynak.alan); if (!al) throw new Error('Veri aralığını A1:D7 biçiminde yaz');
     const kt = this.s.kitap; if (!kt) throw new Error('Kitap yok');
     return aralikVerisi(kt.degerler(this.s.sayfa, al), { seriYonu: this.kaynak.seriYonu || 'otomatik', bicimler: (t.bicim || []).slice(al.c1 - 1, al.c2), tarihSeri: !!this.kaynak.tarihSeri });
   }

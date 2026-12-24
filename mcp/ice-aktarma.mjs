@@ -18,16 +18,16 @@ export const SINIRLAR = { bayt: 50 * 1024 * 1024, satir: 100000, hucre: 32767 };
 
 export const HATA_METINLERI = {
   'bos': 'Dosya boş: okunacak satır yok.',
-  'xlsx': 'Bu bir Excel çalışma kitabı (.xlsx); CSV olarak kaydedip yükleyin.',
-  'xls': 'Eski Excel (.xls) ya da parola korumalı dosya; .xlsx ya da CSV olarak kaydedip yükleyin.',
+  'xlsx': 'Bu bir Excel çalışma kitabı (.xlsx); CSV olarak kaydedip yükle.',
+  'xls': 'Eski Excel (.xls) ya da parola korumalı dosya; .xlsx ya da CSV olarak kaydedip yükle.',
   'metin-degil': 'Dosya metin değil (program, resim ya da bozuk dosya).',
   'kodlama': 'Dosyanın karakter kodlaması bozuk.',
   'bayt-siniri': 'Dosya çok büyük.',
-  'satir-siniri': 'Dosyada sınırdan fazla satır var; hiçbiri alınmadı, dosyayı bölün.',
+  'satir-siniri': 'Dosyada sınırdan fazla satır var; hiçbiri alınmadı, dosyayı böl.',
   'baslik-yok': 'Başlık satırı bulunamadı.',
   // atlanan satır nedenleri
   'bos-satir': 'Boş satır.',
-  'ornek': 'Şablondaki örnek satır; silin ya da kendi verinizle değiştirin.',
+  'ornek': 'Şablondaki örnek satır; sil ya da kendi verinle değiştir.',
   'uzun-hucre': 'Hücre çok uzun; kısaltılmadan alınmadı.'
 };
 

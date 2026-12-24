@@ -82,6 +82,13 @@ def main():
         z = kapali.new_page(); z.goto(adres + '#ders/m2-d6'); z.wait_for_timeout(1200)
         if 'kaydedilemedi' not in z.evaluate("document.querySelector('#toast')?.innerText || ''"):
             sorun.append('kapalı depo: açılışta uyarı yok')
+        # Telefonda üst çubuk hangi uygulamada olunduğunu söyler (KGH-03); masaüstünde yan menüdeki ad yeter
+        m = tarayici.new_context(service_workers='block', viewport={'width': 390, 'height': 800}).new_page()
+        m.goto(adres + '#dersler'); m.wait_for_timeout(800)
+        ad = m.evaluate("(()=>{const e=document.querySelector('header .ust-marka');if(!e)return '';const r=e.getBoundingClientRect();return r.width>0&&r.right<=innerWidth&&r.height>=44?e.innerText.trim():''})()")
+        if ad != 'Excel': sorun.append(f'telefonda üst çubukta uygulama adı yok: {ad!r}')
+        m.set_viewport_size({'width': 1280, 'height': 800})
+        if m.is_visible('header .ust-marka'): sorun.append('masaüstünde üst çubukta ad iki kez görünüyor')
         tarayici.close()
     srv.shutdown()
     if hatalar: sorun.append('sayfa hatası: ' + hatalar[0][:200])

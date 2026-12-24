@@ -39,7 +39,7 @@ export class MakroAlani {
       h('button.btn.primary', { type: 'button', on: { click: () => this.calistir() } }, '▶ Çalıştır'),
       h('button.btn.tiny', { type: 'button', on: { click: () => { this.kitapYenile(); this.yazdir('Veri ilk hâline döndü.'); } } }, 'Veriyi sıfırla'));
     const kaydedici = s.kaydedici === false ? null : h('details.kaydedici', {}, h('summary', {}, 'Makro kaydedici (Excel\'deki Geliştirici > Makro Kaydet)'),
-      h('p.small-note', {}, 'Kaydı başlatın, sonra aşağıdaki tabloda hücre seçin, formül ya da değer yazın, biçim düğmelerini kullanın. Her hareketiniz VBA satırına dönüşür. Excel kaydedicisi gibi seçilen adresi sabit yazar: "son satıra kadar" demez, o an kaç satır varsa onu yazar.'),
+      h('p.small-note', {}, 'Kaydı başlat, sonra aşağıdaki tabloda hücre seç, formül ya da değer yaz, biçim düğmelerini kullan. Her hareketin VBA satırına dönüşür. Excel kaydedicisi gibi seçilen adresi sabit yazar: "son satıra kadar" demez, o an kaç satır varsa onu yazar.'),
       h('div.bicim-cubugu', {}, this.kayitDug,
         h('label', { for: this.id + 'bicimalan' }, 'Biçimlenecek alan '), this.bicimAlan = h('input.fx', { id: this.id + 'bicimalan', type: 'text', placeholder: 'seçili hücre', size: 10 }),
         h('button.btn.tiny', { type: 'button', on: { click: () => this.bicim('    Selection.Font.Bold = True') } }, 'Kalın'),
@@ -99,7 +99,7 @@ export class MakroAlani {
     if (!this.kayit) {
       this.kayit = []; this.kayitDug.textContent = '■ Kaydı durdur'; this.kayitDug.setAttribute('aria-pressed', 'true'); this.kayitDug.prepend(h('span.kayit-nokta', { 'aria-hidden': 'true' }));
       this.izKap.classList.add('kayit-acik'); this.iz.sec(this.iz.secili.r, this.iz.secili.c, false);
-      bildir('Kayıt başladı: tabloda seçin, yazın, biçimleyin.');
+      bildir('Kayıt başladı: tabloda seç, yaz, biçimle.');
     } else {
       const satirlar = this.kayit; this.kayit = null;
       this.kayitDug.textContent = 'Kaydı başlat'; this.kayitDug.setAttribute('aria-pressed', 'false'); this.izKap.classList.remove('kayit-acik');
@@ -107,7 +107,7 @@ export class MakroAlani {
       const kod = `Sub ${ad}()\n'\n' ${ad} Makro (kaydedici)\n'\n${satirlar.join('\n')}\nEnd Sub\n`;
       this.kod.value = this.kod.value.replace(/\s*$/, '\n\n') + kod; this.altlariYenile(); this.altSec.value = ad;
       if (this.s.onDegis) this.s.onDegis(this.kod.value);
-      this.yazdir(h('span', {}, `Kaydedilen ${satirlar.length} satır ${ad} adıyla koda eklendi. "Veriyi sıfırla" deyip Çalıştır'a basarak tekrar oynatabilirsiniz.`));
+      this.yazdir(h('span', {}, `Kaydedilen ${satirlar.length} satır ${ad} adıyla koda eklendi. "Veriyi sıfırla" deyip Çalıştır'a basarak tekrar oynatabilirsin.`));
     }
   }
   kaydet(satir, secim = false) {
@@ -126,7 +126,7 @@ export class MakroAlani {
   bicim(satir) {
     const alan = this.hedefAlan(), sec = `    Range("${alan}").Select`;
     if (!this.satirCalistir(sec + '\n' + satir)) return;
-    if (this.kayit) { this.kaydet(sec, true); this.kayit.push(satir); } else bildir('Biçim uygulandı. Koda dönüşmesi için önce kaydı başlatın.');
+    if (this.kayit) { this.kaydet(sec, true); this.kayit.push(satir); } else bildir('Biçim uygulandı. Koda dönüşmesi için önce kaydı başlat.');
   }
   asagiDoldur() {
     const { r, c } = this.iz.secili, son = this.sonSatir();
