@@ -53,6 +53,19 @@ def main():
             sorun.append('yedek: geri yükleme bu cihazdaki ilerlemeyi sildi (' + ', '.join(sorted(d)) + ')')
         if 'e1' not in ((d.get('m14-d1') or {}).get('a') or {}):
             sorun.append("yedek: 'e' kimlikli ek alıştırma (m14-d1/e1) yedekten düştü")
+        # Seviye testi sonucu ve son ders yedekle yeni cihaza geçer; bu cihazda varsa cihazdaki kalır (KEX-04)
+        y = tarayici.new_context(service_workers='block').new_page(); y.on('pageerror', lambda e: hatalar.append(str(e)))
+        y.goto(adres + '#ilerleme'); y.wait_for_selector('#yedek-dosya', state='attached')
+        for gelen, beklenen in (({'seviye': 'm5', 'son': 'm2-d6'}, ('m5', 'm2-d6')), ({'seviye': 'm9', 'son': 'm1-d1'}, ('m5', 'm2-d6'))):
+            with tempfile.NamedTemporaryFile('w', suffix='.json', delete=False) as f:
+                json.dump({**yedek, **gelen}, f)
+            y.set_input_files('#yedek-dosya', f.name); y.wait_for_timeout(600); os.unlink(f.name)
+            son = json.loads(y.evaluate('(k) => localStorage.getItem(k)', ANAHTAR) or '{}')
+            if (son.get('seviye'), son.get('son')) != beklenen:
+                sorun.append(f"yedek: seviye/son ders {beklenen} olmalıydı, {(son.get('seviye'), son.get('son'))}")
+        y.goto(adres + '?x=1'); y.wait_for_timeout(800)
+        if 'önerilen modül' not in y.inner_text('main') or '–' in y.inner_text('main').split('önerilen modül')[0][-12:]:
+            sorun.append('yedek: yeni cihazda ana sayfada önerilen modül görünmüyor')
         # Dolu depo (denetim, 23 Aralık 2026): kaydedilemeyen ilerleme sessiz kalmaz; dolgu 1 bayta kadar doldurur
         dol = """()=>{localStorage.removeItem('dolgu');let s='',n=1<<20;while(n>=1){try{localStorage.setItem('dolgu',s+'x'.repeat(n));s+='x'.repeat(n)}catch{n>>=1}}}"""
         z = tarayici.new_context(service_workers='block').new_page(); z.on('pageerror', lambda e: hatalar.append(str(e)))

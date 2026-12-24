@@ -1,7 +1,11 @@
 # Sürüm notları
 
-## Yayınlanmamış · 22 Aralık 2026
+## 0.9.3 · 24 Aralık 2026 (sınır değeri ve hata nedeni)
 
+- **Sınır değeri denetleniyor:** "500 ve üstü" isteyen görevde "500'den büyük" yazan formül artık geçmiyor. Gizli kopyada bazı satırlar tam eşiğe eşitleniyor (prim, onay sınırı, tarih aralığı). Önceden 8 görev yanlış formülü "Doğru" sayıyordu.
+- **Yanlış cevabın gerçek nedeni:** `$` uyarısı yalnız sorun gerçekten `$` ise çıkıyor ve hangi başvurunun nasıl yazılacağını söylüyor. İlk farklı satır girdisiyle gösteriliyor (J4 = 15%), hata sınır değerindeyse bu söyleniyor.
+- **Seviye testi sonucu ve son ders yedekle taşınıyor:** yeni cihaza yüklenen yedekte önerilen modül kaybolmuyor.
+- **EĞERSAY ailesi, metin saklanan numara:** müşteri no ya da barkod metin olarak saklanmışsa ölçüt onu da buluyor (Excel gibi). Ders 9.2'deki "Yinelenen" görevi bu yüzden hep boş sonuç veriyordu.
 - **MCP, CSV okuma:** Türkçe Excel'in kaydettiği CSV'de harfler bozulmuyor; hücresinde `12"` geçen satırlar birleşmiyor.
 
 ## 0.9.2 · 22 Aralık 2026 (gerçek Excel dosyalarıyla sınama)

@@ -1,5 +1,5 @@
 // Türkçe Excel eğitmenlerinin (Mustafa Bolat, Ömer Bağcı, Faruk Çubukçu) ve Udemy kurslarının müfredatıyla
-// karşılaştırmada eksik çıkan konular (0.8.0). Ayrıntı: PROJE_REHBERI §9.y.
+// karşılaştırmada eksik çıkan konular (0.8.0). Ayrıntı: PROJE §9.y.
 const S = `Satışlar`;
 const TAMAM = { F1: `Tamam`, F2: true, F3: true, F4: false, F5: true, F6: false, F7: false, F8: true, F9: false };
 const KAYNAK = { N1: `Kaynak`, N2: `kariyer sitesi`, N3: `LinkedIn`, N4: `referans`, N5: `iç başvuru`, N6: `üniversite`, N7: `ajans`, O1: `Hâlâ çalışan oranı` };

@@ -51,18 +51,23 @@ function temizle(v) {
   const temiz = bos();
   for (const [k, x] of Object.entries(v.dersler || {})) if (/^m\d+-d\d+$/.test(k) && x && typeof x === 'object') temiz.dersler[k] = { a: Object.fromEntries(Object.entries(x.a || {}).filter(([a, t]) => /^[a-z]\d+$/.test(a) && typeof t === 'number')), t: typeof x.t === 'number' ? x.t : null };
   temiz.rol = typeof v.rol === 'string' ? v.rol : null; temiz.tema = v.tema === 'dark' || v.tema === 'light' ? v.tema : null;
+  // Seviye testinin sonucu ve son açılan ders de yedeğe dahil (KEX-04): önceden okunmuyor, yeni cihazda test baştan isteniyordu
+  temiz.seviye = typeof v.seviye === 'string' && /^m\d+$/.test(v.seviye) ? v.seviye : null;
+  temiz.son = typeof v.son === 'string' && /^m\d+-d\d+$/.test(v.son) ? v.son : null;
   temiz.sifirlandi = typeof v.sifirlandi === 'number' ? v.sifirlandi : 0;
   for (const [k, x] of Object.entries(v.taslak && typeof v.taslak === 'object' ? v.taslak : {})) if (TASLAK_ANAHTAR.test(k) && x && typeof x.v === 'string' && x.v.length <= TASLAK_SINIR) temiz.taslak[k] = { v: x.v, t: typeof x.t === 'number' ? x.t : 0 };
   return temiz;
 }
 // Birleştirme: hiçbir şey silinmez; bu cihazdaki kayıt öncelikli, yalnız eksikler eklenir (Kesit SQL, Python, Power BI ile aynı kural)
-function birlestir(g) {
+// canli: öbür sekme az önce yazdı; seviye ve son ders için onunki yenidir (yoksa bu sekme eski seviyeyi geri yazardı)
+function birlestir(g, { canli = false } = {}) {
   for (const [k, x] of Object.entries(g.dersler)) {
     const d = D.dersler[k] || (D.dersler[k] = { a: {}, t: null });
     for (const [a, t] of Object.entries(x.a)) if (!d.a[a]) d.a[a] = t;
     if (!d.t && x.t) d.t = x.t;
   }
   if (!D.rol && g.rol) D.rol = g.rol; if (!D.tema && g.tema) D.tema = g.tema;
+  if (g.seviye && (canli || !D.seviye)) D.seviye = g.seviye; if (g.son && (canli || !D.son)) D.son = g.son;
   // Taslak: daha yeni yazılan kazanır (iki sekmede aynı alıştırma); yalnız öbüründe olan eklenir
   D.taslak = D.taslak || {};
   for (const [k, x] of Object.entries(g.taslak || {})) if (!D.taslak[k] || (x.t || 0) > (D.taslak[k].t || 0)) D.taslak[k] = x;
@@ -83,6 +88,6 @@ if (typeof window !== 'undefined' && window.addEventListener) window.addEventLis
   let v; try { v = JSON.parse(e.newValue); } catch { return; }
   if (!v || v.surum !== 1 || typeof v.dersler !== 'object' || Array.isArray(v.dersler)) return;
   const g = temizle(v);
-  if ((g.sifirlandi || 0) > (D.sifirlandi || 0)) { D = { ...bos(), ...g, seviye: v.seviye ?? null, son: typeof v.son === 'string' ? v.son : null }; return; }
-  birlestir(g);
+  if ((g.sifirlandi || 0) > (D.sifirlandi || 0)) { D = { ...bos(), ...g }; return; }
+  birlestir(g, { canli: true });
 });
