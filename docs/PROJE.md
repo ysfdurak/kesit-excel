@@ -1,6 +1,7 @@
-# Kesit Excel · Proje rehberi
+# Kesit Excel · Proje dokümanı
 
 > Yaşayan belge. Kod değiştikçe aynı commit'te güncellenir. Amaç: kodu kim yazmış olursa olsun projeyi baştan sona anlatabilmek, mülakatta savunabilmek ve güvenle değiştirebilmek.
+> **Nasıl okunur:** 15 dakikan varsa §1, §2 ve §7e. Bir saatin varsa üstüne §3, §5.4 ve §10. Derin okuma: §5'in tamamı ve §12'deki alıştırmalar.
 > Ortak altyapı (GitHub, Pages, güvenlik temeli, lisans) için: `ysfdurak.com` deposundaki `docs/GUVENLIK_TEMELI.md` ve altyapı el kitabı.
 
 ---
@@ -13,7 +14,7 @@
 | **Kimin için** | Excel'i işte kullanacak herkes; özellikle veri analisti, BI, operasyon/planlama, finans, BT iş analisti ve ofis rolleri. Kesit ailesinin (SQL, Power BI, Python, İstatistik) beşinci üyesi |
 | **Canlı** | https://kesit.ysfdurak.com/excel/ (15.12.2026'dan beri, öncesinde GitHub Pages; kök adres `docs/`'a yönlendirir) |
 | **Depo** | `ysfdurak/kesit-excel` |
-| **Durum** | 0.9.0 · depo açık, CI yeşil; testler 221, LibreOffice 291/291, güvenlik taraması temiz; gerçek Excel'de (LTSC İngilizce/Türkçe menü ve Türkçe web Excel 365) örneklem yapıldı (§7.x–7.z); 0.7.0–0.9.0 içeriği gerçek Excel'de henüz denenmedi (§5.20–5.22) |
+| **Durum** | 0.9.3 (24 Aralık 2026) · testler 242, LibreOffice karşılaştırması 300/300; gerçek Excel'de (LTSC İngilizce/Türkçe menü ve Türkçe web Excel 365) örneklem yapıldı (§7.x–7.z); 0.7.0–0.9.0 içeriği gerçek Excel'de henüz denenmedi (§5.20–5.22) |
 | **Sunucu** | Yok (Cloudflare Workers üzerinde statik yayın). VPS gerekmiyor; gerekçe §6 |
 
 **Tek cümle:** "Excel formülünü ezberletmek yerine Kesit verisinde yazdırıyor; cevabı gördüğünüz tabloda ve sayıları değiştirilmiş gizli bir kopyada denetleyip hatanın nedenini söylüyor."
@@ -37,7 +38,7 @@
 | Power Query'yi **adım seçerek** öğretmek | Excel'de de kullanıcı M yazmaz, tıklar; M'i okumayı öğrenmek yeter | M yorumlayıcısı yazmak (Kesit Power BI'daki 5 MB'lık yorumlayıcı yeniden kullanılamadı) |
 | **Kesit ortak verisi** | Aile tutarlılığı: aynı Anadolu Market SQL'de, Python'da, burada | Uydurma küçük tablolar |
 | **Statik site + MCP** | Hesap ve kalıcı ortak veri yok; tek çekirdek hem web hem MCP | Sunuculu sürüm (gereksiz maliyet ve güvenlik yüzeyi) |
-| Kapsam dışı (V1) | VBA, Power Pivot/DAX, M'i elle yazmak, grafik çizimi | Kapsam belgesinde gerekçeli |
+| İlk sürümde kapsam dışıydı | Power Pivot/DAX ve M'i elle yazmak bugün de yok; VBA alt kümesi ve grafik 0.2.0'da eklendi | Kapsam belgesinde gerekçeli |
 
 ---
 
@@ -50,9 +51,9 @@
                       │                       ▼                    ▼                         │
                       │        icerik/ (dersler, veri, roller)   motor/ ◀───────────────┐    │
                       │                                          formul.js  (belirteç→AST→değer)
-                      │                                          islevler.js (131 işlev)│    │
+                      │                                          islevler.js (212 işlev)│    │
                       │                                          kitap.js  (sayfa, taşma, döngü)
-                      │                                          pivot.js · sorgu.js · denetci.js
+                      │                                          pivot.js · sorgu.js · denetci.js · esik.js
                       └──────────────────────────────────────────────────────────────────┘    │
  Claude Desktop ──stdio──▶ mcp/server.mjs ── import ──────────────────────────────────────────┘
 ```
@@ -93,10 +94,10 @@
 
 > ⚠️ **Şöyle daha iyi olur:** `formul.js` 400 satırı geçti ve `TR_EN` tablosu da içinde. Tabloyu `motor/adlar.js`'e taşımak hem okunurluğu artırır hem de MCP'nin yalnız adlara ihtiyaç duyduğu yerlerde daha küçük bir içe aktarma sağlar.
 
-### 5.2 `motor/islevler.js` (202 işlev)
+### 5.2 `motor/islevler.js` (212 işlev)
 - `tanim(ad, fn, { tembel })`: `tembel` işlevler (EĞER, EĞERHATA, ÇOKEĞER, ELEMAN, LET, SATIR) bağımsız değişkenleri **değerlendirilmemiş** AST olarak alır. Böylece `=EĞER(A1=0;0;1/A1)` hiç `#SAYI/0!` üretmez ve LET ad tanımlayabilir.
 - `yay(fn)`: tek değerli bir işlevi diziye yayar: `=SOLDAN(A2:A5;2)` dört sonuç taşırır (Excel 365 davranışı).
-- **Ölçüt** (`olcut`): `">1000"`, `"<>"`, `""`, `"E*"`, `"~*"`. Sayı ölçütü yalnız sayılarla, metin ölçütü yalnız metinlerle eşleşir (Excel gibi: `"5"` metni sayı 5'e eşit sayılmaz).
+- **Ölçüt** (`olcut`): `">1000"`, `"<>"`, `""`, `"E*"`, `"~*"`. Sayı ölçütü yalnız sayılarla, metin ölçütü yalnız metinlerle eşleşir . **0.9.3'te düzeldi:** ölçüt metin olarak `"102"` ise metin saklanan "102" hücresi de eşit sayılır (Excel ve LibreOffice gibi). Önceden sayılmıyordu; Ders 9.2'deki "Yinelenen" görevi bu yüzden hep boş sonuç veriyordu ve boş yazan her formül geçiyordu. Ölçüt sayı (`102`, tırnaksız) olunca metin hücreleri sayılmaz; LibreOffice de böyle, gerçek Excel'de **[doğrulanacak]**.
 - **Yuvarlama** (`yuvarlaYon`): `2,675` ikili kayan noktada `2,67499…` olduğu için `Math.round(x*100)/100` yanlış sonuç verir. Kaydırma ondalık gösterimle yapılır (`'2.675e2'`), sonra 15 anlamlı basamağa indirilir.
 - **İş günü** (`isgunu`, `tamIsgunu`): hafta sonu maskesi Pazartesi'den başlayan 7 elemanlı dizi; `İŞGÜNÜ.ULUSL`'nin 1–17 kodları ve `"0000011"` metni aynı maskeye çevrilir.
 
@@ -108,11 +109,45 @@
 
 ### 5.4 `motor/denetci.js` (alıştırma denetimi)
 1. Formül ayrıştırılır; zorunlu işlev (`gerekli`) ve yasak işlev kontrolü.
-2. **Görünen tabloda** öğrenci formülü ve çözüm aynı kitaplarda hesaplanır, hedef (ya da taşma için `okunan`) alanı karşılaştırılır. Fark varsa ilk farklı hücre adresiyle söylenir; ilk satır doğru, aşağısı yanlışsa `$` uyarısı eklenir.
+2. **Görünen tabloda** öğrenci formülü ve çözüm aynı kitaplarda hesaplanır, hedef (ya da taşma için `okunan`) alanı karşılaştırılır. Fark varsa ilk farklı hücre, o satırdaki girdilerle söylenir (`M4 hücresinde (J4 = 15%): sizin sonucunuz Orta, beklenen Yüksek`). Neden §5.4a'daki gibi denenerek bulunur.
 3. **Gizli varyant** (`varyant`): satırlar karıştırılır; sayısal sütunlar ±%40, tarihler ±10 gün, yüzdeler yeniden; metin sütunları **sütunun kendi değerlerinden yeniden örneklenir**; boşların %8'i dolar ya da boşalır; satırların ~%5'i düşer. Kimlik sütunları (No, Sicil, Kod) korunur.
-4. Görünen tabloda tutup varyantta tutmazsa: formülde hiç başvuru yoksa "elle yazmışsınız", varsa "verinin bir özelliğine dayanıyor".
+4. **Eşik denemesi** (0.9.3): varyantın bazı satırları tam sınır değerine eşitlenir (§5.4a).
+5. Görünen tabloda tutup varyantta tutmazsa: formülde hiç başvuru yoksa "elle yazmışsınız", varsa "verinin bir özelliğine dayanıyor".
 
 > **Ders (Kasım 2026):** Varyant ilk sürümde metin sütunlarını yalnız **karıştırıyordu**. Karıştırma "kaç satır Mobil?" sorusunun cevabını değiştirmez; elle yazılmış 103 geçiyordu. Ders testine "sabit cevap gizli denemede yakalanmalı" kuralı eklenince iki alıştırma bunu gösterdi; sonra satır sayısını soran bir alıştırma (240) aynı açığı satır düşürmenin gerekli olduğunu gösterdi. **Bunu teknik test değil, "hile yapan öğrenci" gözüyle yazılmış bir test buldu.**
+
+### 5.4a `motor/esik.js`: sınır değeri ve hatanın gerçek nedeni (0.9.3)
+
+**Neden var?** "500 ve üstüne prim" isteyen görevde `>500` yazan formül, tabloda tam 500 olan satır yoksa doğru sonucu verir. 24 Aralık 2026 denetiminde 8 görev böyle yanlış bir formülü "Doğru" sayıyordu. İşte en pahalı Excel hatası budur: tam sınırdaki kişi primini alamaz.
+
+**Kavram: sınır değeri testi.** Depoda baremi sınarken 499, 500 ve 501 koliyle denersin; 200 ve 900 ile denemek barem hakkında bir şey söylemez. Denetçi de artık gizli kopyada bazı satırları tam 500 yapıyor.
+
+**İçeride ne oluyor?** Eşik elle yazılmaz, çözüm formülünden okunur:
+
+| Çözümde | Okunan | Gizli kopyada |
+|---|---|---|
+| `I2>=500` | sütun I, değer 500 | bazı satırlarda I = 500 |
+| `EĞERSAY(I2:I241;">="&P2)` | ölçüt metni hesaplanır: `>=1000` | I = 1000 |
+| `D2<C2*0,9` | satıra göre değişen sınır | D = o satırın C × 0,9'u |
+| `H2*I2>=$P$2` | iki sütunun çarpımı | I, çarpım tam 1000 olacak değere getirilir |
+
+```js
+// Yanlış sonucun nedeni tahmin edilmez, denenir: işareti ya da $'ı değiştirilmiş yazım beklenen sonucu veriyorsa neden odur
+if (isaretCevir(form).some(x => vakit() && tutar(x, tabs, beklenen))) return ESIK_ILETISI;
+…
+const d = dolarDenemeleri(form, alistirma.ikiYon).find(x => vakit() && tutar(x.formul, tabs, beklenen));
+```
+
+- `isaretCevir` öğrencinin formülünde `>=` ile `>`'ı, `<=` ile `<`'ı değiştirir. Değişen formül beklenen sonucu veriyorsa hata kesin olarak sınırdadır.
+- `dolarDenemeleri` aynı şeyi `$` için yapar ve düzelten yazımı bulursa adıyla söyler: "P2 yerine P$2".
+- `vakit()` bir saniyelik süre sınırıdır. İç içe dizi formülünde tek hesap yarım saniye sürebilir; neden bulunamazsa uydurulmaz, yalnız farklı satır gösterilir.
+
+**Yanlış / doğru.** Eski kod "ilk satır doğru, aşağısı yanlış" ise her seferinde "$ işaretlerine bakın" diyordu. Bu belirtiye bakıp ezbere teşhis koymaktır: `$`'ı doğru olan 18 yanlış cevabın 9'unda öğrenciyi yanlış yere gönderiyordu. Doğrusu, şüphelenilen parçayı değiştirip sonucu yeniden ölçmektir.
+
+**Bedeli ve sınırı.** Yalnız "temiz" sınırlar kullanılır (tam sayı ya da iki ondalık). 120 dakika, gün cinsinden 1/12'dir ve bilgisayarda tam yazılamaz; o satır eklenseydi `H2-F2>120/1440` yazan doğru cevap haksız yere kalabilirdi. Bu yüzden m9-d8/a2'de sınır denenmez. Makro kodundan eşik okunamaz; görev yazarı `esikler: [{ sutun, deger }]` ile verir. Model (ham) sayfalarda gizli kopya olmadığı için bu deneme de yoktur.
+
+<details><summary>Neden bütün satırlar eşiğe eşitlenmiyor?</summary>O zaman öteki koşullar sınanmazdı. Dolu satırların en çok %40'ı kullanılır ve satırlar üçer atlanır; "İzmir ve 500 üstü" gibi görevde ikinci koşulu sağlayan satır da denk gelsin.</details>
+<details><summary>Kendin dene: hatayı bilerek geri getir</summary>Yerel kopyada `denetci.js`'teki `esigeEsitle` çağrısını yorum satırı yap, `node --test tests/esik.test.mjs` çalıştır. "hiçbir formül görevi, sınırı yanlış yazılmış çözümü kabul etmez" testi kalmalı ve kabul edilen formülleri tek tek yazmalı. Sonra geri al.</details>
 
 ### 5.5 `motor/pivot.js` ve `motor/sorgu.js`
 - `pivot(tablo, yapi)`: satır/sütun anahtarları Excel gibi büyük/küçük harften bağımsız gruplanır; tarih alanı ay/çeyrek/yıl gruplanır; `goster` yüzde dönüşümünü yapar.
@@ -126,7 +161,7 @@
 - `yardim.js`: `h()` DOM kurucusu ve `yerlestir()`. **Ders:** `Element.append(dizi)` diziyi düzleştirmez, `"[object HTMLElement],…"` yazar; `append(null)` de "null" yazar. İlk ölçümde 5 sayfa boş göründü; `yerlestir` ikisini de düzeltir.
 - `[hidden]{display:none!important}`: `.btn{display:inline-flex}` `hidden` özniteliğini eziyordu; tek hücreli alıştırmada "Aşağı doldur" görünüyordu.
 
-### 5.7 `motor/grafik.js` (23 grafik türü, SVG; 0.4.0 eklemeleri §5.16)
+### 5.7 `motor/grafik.js` (24 grafik türü, SVG; 0.4.0 eklemeleri §5.16)
 
 **İçeride ne oluyor?** Grafik üç adımda çizilir:
 
@@ -220,85 +255,6 @@ DEVRESEL_ÖDEME, BD, GD bu denklemi doğrudan çözer; TAKSİT_SAYISI logaritmay
 3. Tamsayı kısıtı varsa **dal-sınır**: LP çözümünde kesirli bir değişken (ör. 3,4) varsa iki alt problem açılır (≤3 ve ≥4), en iyisi tutulur.
 
 Vakalar bilerek kesirli çıkacak şekilde seçildi: Üretim LP 185.555,56 → tamsayı 185.500; Vardiya (5 gün çalış, 2 gün izin) LP 22,33 → tamsayı 23 operatör. İlk denemede katsayılar "tamamen birimsel" (TU) bir matris verdi; LP zaten tamsayı çıktı ve "tamsayı kısıtını unutan öğrenci" yakalanamadı. Test bunu yakaladı, modeli değiştirdim.
-
-### 7.x Gerçek Excel'de örneklem (27.11.2026, kullanıcının bilgisayarı)
-
-Ortam: Windows, Excel **Office LTSC** (2021 sınıfı), menüler **İngilizce**, Windows bölge ayarı **Türkçe** (ondalık virgül, ayırıcı `;`). Önce dosya aktarılamadığı için veri ve model sayfaları panodan yapıştırıldı ve bir VBA makrosuyla kuruldu; sonra kullanıcı veri kitabını ve `.bas` dosyasını indirdi, ikisi Excel'in kendi Aç ve Import pencereleriyle açıldı (`.Formula` İngilizce yazımla); Hedef Ara, Çözücü, veri doğrulama ve Power Query menülerden çalıştırıldı.
-
-| Konu | Kesit | Excel | Sonuç |
-| --- | --- | --- | --- |
-| 9 hesap işlevi (TOPLA.ÇARPIM, ALTTOPLAM, BASIKLIK, ÇARPIKLIK, TRIMMEAN, BENZERSİZ, FİLTRE, SIRALA) | 12 satırlık Satışlar | aynı | ✓ |
-| `METNEÇEVİR(B2;"aaaa yyyy")` | Ocak 2024 | Ocak 2024 (`mmmm` çalışmıyor) | ✓ |
-| DEVRESEL_ÖDEME (Kredi B6) | 106.285,35 | aynı | ✓ |
-| Hedef Ara: Fiyat B10=0 (B5) · B10=150.000 (B4) · Kredi B6=80.000 (B3) | 23.235,29 · 41,96 · 1.354.843,37 | aynı | ✓ |
-| Veri Tablosu (vade × faiz, 4×4) | 16 değer | aynı, hücrede `=TABLE(B5;B4)` | ✓ |
-| Çözücü Üretim (tamsayı) | 185.500 (64/110/39) | **varsayılan %1 toleransla 185.400**; %0 ile 185.500 (79/110/29) | ⚠ ders metnine not |
-| Çözücü Vardiya | 23 | 23 (başka bir karışım) | ✓ |
-| Makrolar: Tutar, İptalleri boya, Kategori özeti | | aynı; Türkçe İ ve `#,##0.00` doğru | ✓ |
-| `FormulaLocal = "=EĞER(...;...)"` | çalışır | **#NAME?**: İngilizce menülü Excel `IF` ister | ⚠ makro yorumu düzeltildi |
-| Excel Tablosu `Satışlar`, `=TOPLA(Satışlar[Adet])` | 22 | 22 | ✓ |
-| 3B başvuru `Ocak:Mart!B2:B8` · `Ocak:Mart!B2` | 3.616 · 682 | aynı | ✓ |
-| Gelişmiş Filtre: VE, YA DA, önek ("Eski"), boş ölçüt satırı, benzersiz | 3 · 3 · 2 · 12 · 6 satır | aynı satırlar | ✓ |
-| Birleştir (Ocak+Şubat+Mart, sol sütun) | 7 kategori | aynı toplamlar, Excel Mart'ın sırasını kullanıyor | ✓ |
-| Özet tablo Kanal × Adet | 8 / 11 / 3 | aynı; etiketler menü dilinde (Row Labels, Grand Total) | ✓ |
-| Power Query: Gruplandır (Kanal, Toplam Adet) | `Table.Group(... List.Sum([Adet]), type number)` | aynı sonuç, Excel `type nullable number` yazar | ✓ |
-| Veri doğrulama: liste `Web;Mobil;Mağaza`, 1–50 tamsayı, EĞERSAY benzersiz | C5, C13, E9, E20, E24, A11, A22 | aynı 7 hücre | ✓ |
-| Koşullu biçim `=$I2>1000` | I10 | I10 | ✓ |
-| Biçim `#.##0 "adet"`, `0,0 "lt"`, `%0,0`, `gg.aa.yyyy`, `gggg` | | aynı | ✓ |
-| `#.##0, "bin"` | 1.250.000, bin | aynı (ölçeklemiyor) | ⚠ ders metni `#.##0,` diyordu, `#.##0.` yapıldı |
-| `[Kırmızı]` | kırmızı | **reddedildi**; `[Red]` çalışır | ⚠ renk adı menü dilini izler, ders metnine not |
-| `dd.mm.yyyy` | 01.01.2024 | **00.mm.2024** (Türkçe ayarda d dakika) | ⚠ ders metnine not |
-| Dizi sabiti sütun ayırıcı | `,` | **`\`** (`{1\2\3}`) | ⚠ motor `\` yazımını da kabul ediyor |
-| TRIMRANGE, TEXTBEFORE, REGEX, PERCENTOF, LAMBDA ailesi, GRUPLAÖLÇÜT | var | #NAME? (bu sürümde yok) | sınanamadı |
-| Veri kitabı `kesit-excel-veri.xlsx` (indirilen dosya) | 29 sayfa, 16 Excel Tablosu | Korumalı görünümde açıldı, **onarım uyarısı yok**; 29 sayfa, 16 tablo; tek hata hücresi `Denetim!D11` (#DIV/0!, dersin bilerek koyduğu hata) | ✓ |
-| Kitapta Kredi!B6 · `TOPLA(Satışlar[Adet])` · Fiyat!B10 | 106.285,35 · 371 · 47.000 | aynı | ✓ |
-| `KesitMakro.bas` (VBA > File > Import File) | 1254 kod sayfası | içeri alındı; MsgBox'ta "Satışlar sayfasındasınız" Türkçe harfleri doğru | ✓ |
-| 5 örnek makro tam veride | 240 satır, 31 iptal, Elektronik 39 / Giyim 47 / Kitap 118 / Spor 37, L toplamı 210.964,25 | aynı; Formül yazdır'daki FormulaLocal `EĞER` İngilizce menüde #NAME? (yukarıdaki satır) | ✓ |
-
-**Ders:** Kural "her şey Türkçe" değil: **ayırıcılar ve tarih harfleri Windows bölge ayarını, işlev ve renk adları ile özet tablo etiketleri Excel'in menü dilini izler.** Kesit Türkçe menülü Excel'i varsayıyordu; İngilizce menülü ama Türkçe bölgeli Excel (Türkiye'de şirket bilgisayarlarında yaygın) iki tarafı karıştırıyor.
-
-### 7.y Türkçe menülü Excel'de örneklem (27.11.2026, aynı bilgisayar)
-
-Microsoft'un Office dil paketi (tr-tr, 64 bit) kuruldu, Excel'in görüntüleme dili Türkçe yapıldı, sınamadan sonra yine İngilizceye alındı. Yöntem: bir makro Kesit'in Türkçe–İngilizce ad tablosundaki (`TR_EN`) **191 adın** her birini İngilizce yazımla (`.Formula`) hücreye yazdı ve Excel'in Türkçe karşılığını (`.FormulaLocal`) okuyup Kesit'in adıyla karşılaştırdı. Ardından Türkçe adlar doğrudan (`FormulaLocal`) yazıldı; hata metinleri, renk adları ve özet tablo başlıkları okundu.
-
-| Konu | Kesit (önce) | Türkçe Excel | Sonuç |
-| --- | --- | --- | --- |
-| 191 ad, LTSC'de bulunanlar | 166 ad | 166'sı **birebir aynı** (EĞER, DÜŞEYARA, ÇAPRAZARA, ETARİHLİ, TOPLA.ÇARPIM…) | ✓ |
-| Tabloda olmayan `TRIMMEAN` | TRIMMEAN (İngilizce kalıyordu) | **KIRPORTALAMA** | ⚠ eklendi, Ders 21.5 ve işlev rehberi Türkçe adla |
-| `PI` | PI() | **Pİ()** (noktalı İ); PI() yazınca da çalışır | ⚠ Kesit artık Pİ gösterir |
-| `RANK` | SIRA() | **RANK()**; `=SIRA(...)` → #AD? | ⚠ düzeltildi |
-| Kesit'in fazladan kabul ettiği adlar | SEÇ, MAKEĞER, MİNEĞER, ORTALAMAEĞER, YAZIMDÜZENİ | hepsi #AD? ya da yazılamıyor (doğrusu ELEMAN, ÇOKEĞERMAK, ÇOKEĞERMİN, EĞERORTALAMA, YAZIM.DÜZENİ) | ⚠ kaldırıldı: Kesit de #AD? verir |
-| Sıfıra bölme hatası | #BÖL/0! | **#SAYI/0!** (`#BÖL/0!` formüle yazılamıyor) | ⚠ motor, 6 ders metni ve testler düzeltildi |
-| Diğer hatalar | #YOK, #SAYI!, #BAŞV!, #DEĞER!, #AD?, DOĞRU/YANLIŞ | aynı | ✓ |
-| Renk adları | Kırmızı, Mavi, Yeşil, Macenta… | `[Kırmızı] [Mavi] [Yeşil] [Pembe] [Siyah] [Beyaz] [Camgöbeği] [Sarı] [Renk10]`; magenta = **Pembe** | ⚠ Pembe eklendi, ders notu genişletildi |
-| Özet tablo başlıkları | `Toplam / Adet`, `En Büyük / Birim Fiyat` | **Toplam Adet**, Say Adet, Ortalama Birim Fiyat, **Mak** Birim Fiyat, **Min** Birim Fiyat; Satır Etiketleri, Genel Toplam, (boş) | ⚠ başlıklar Excel gibi yapıldı |
-| Excel 365'e özgü 18 işlev (ÖNCEKİMETİN, GRUPLAÖLÇÜT, SÜTUNA, AL, DÜŞEYYIĞ, NORMİFADE…) ve LAMBDA ailesi | var | bu sürümde yok | sınanamadı |
-
-**Ders:** Ad tablosunu elle yazmak yerine Excel'in kendisine sordurmak (191 ad, 10 saniye) altı hatayı birden buldu; bunların ikisi (`SIRA`, `#BÖL/0!`) ders metninde de vardı ve öğrenciye yanlış ad öğretiyordu. "Kolay anlaşılsın" diye eklenen takma adlar (SEÇ, MAKEĞER) Excel'de çalışmadığı için zararlıydı. Yeni testler: `motor.test.mjs` "Türkçe Excel adları", `model.test.mjs` "pivot başlıkları".
-
-### 7.z Türkçe web Excel'de 365 işlevleri (27.11.2026)
-
-Kullanıcı Microsoft hesabıyla web Excel'e girdi; boş bir kitapta (OneDrive'da `Book.xlsx`) her aday ad `=SATIRSAY(…)` içinde yazıldı: sayı dönerse ad geçerli, #AD? dönerse geçersiz. Bulunamayan adlar otomatik tamamlama listesinden ve İşlev ekle > Mantıksal kategorisinden okundu. Microsoft'un Türkçe destek sayfaları bu iş için güvenilir değil: aynı işlev bir sayfada Türkçe, ötekinde İngilizce adla geçiyor, bazı adlar (SÜTUNKAYDIR, YÜZDEOFBAKİYE, NORMİFADETEST) Excel'de hiç yok.
-
-| İşlev | Kesit (önce) | Türkçe Excel 365 | Sonuç |
-| --- | --- | --- | --- |
-| TEXTBEFORE/AFTER/SPLIT, GROUPBY, PIVOTBY, TOCOL, TOROW, WRAPROWS, WRAPCOLS, EXPAND, REGEXREPLACE, REGEXEXTRACT, TAKE, DROP, VSTACK, HSTACK, CHOOSECOLS, CHOOSEROWS | ÖNCEKİMETİN … SÜTUNSAR, GENİŞLET, NORMİFADEDEĞİŞTİR, AL, BIRAK… | 19'u birebir aynı | ✓ |
-| LAMBDA, LET, MAP, BYROW, BYCOL, SCAN, REDUCE, PERCENTOF | İngilizce ad | Türkçede de İngilizce ad | ✓ |
-| REGEXTEST | REGEXTEST | **NORMİFADESINA** | ⚠ düzeltildi |
-| MAKEARRAY | MAKEARRAY | **DİZİOLUŞTUR** | ⚠ düzeltildi |
-| TRIMRANGE | TRIMRANGE | **KIRPARALIĞI** | ⚠ düzeltildi |
-| ISOMITTED | ISOMITTED | **ATLANMIŞ** (otomatik tamamlamada çıkmıyor; İşlev ekle aramasında "eksik" ile bulundu); `LAMBDA(x;[y];EĞER(ATLANMIŞ(y);"yok";"var"))(1)` → yok, `(1;2)` → var | ⚠ düzeltildi |
-| GRUPLAÖLÇÜT toplam satırı | a 4 · b 2 · Toplam 6 | aynı, etiket "Toplam" | ✓ |
-| `NORMİFADEAYIKLA("a1b22c333";"[0-9]+";1)` | alt alta 1, 22, 333 | **yan yana** 1 · 22 · 333 | ⚠ motor ve ders metni düzeltildi |
-| Dizi sabiti `{1;2;3}` | 3 satır | web Excel'de **1 satır 3 sütun**; `{1\2\3}` 3 satır | ⚠ ders metni düzeltildi (masaüstü ile web tersine) |
-
-**Ders:** Belge yerine Excel'in kendisine sormak yine kazandırdı: 3 yanlış ad ve bir ayırıcı farkı. Masaüstü (Türkçe bölge) ile web Excel'in dizi sabiti ayırıcıları tersine çıktı; bu yüzden ders artık "yönün önemli olduğu yerde SATIRSAY ile deneyin" diyor.
-
-> ✅ Excel 365 işlev adlarının hepsi gerçek Türkçe Excel'de doğrulandı. Kalan elle denemeler kullanıcıda: Android'de dokunarak bir alıştırma, grafiği PNG indirip sunumda netlik; yayından sonra canlı adres ve güvenlik başlıkları.
-
-> 💡 **Şöyle daha iyi olur:** `npm test` yalnız 3 test dosyasını çalıştırıyordu (model, görsel ve modern testleri CI'da hiç koşmuyordu). Artık `tests/*.test.mjs` hepsini çalıştırıyor: 155 test.
-
-> 🧪 **Burada bir test daha yapalım (sizin bilgisayarda):** Kredi, Üretim ve Vardiya sayfalarını gerçek Excel'e kopyalayıp Hedef Ara ve Çözücü'yü (Simplex LP, "Kısıtlanmamış değişkenleri negatif olmayan yap" açık) çalıştırın. Beklenen: taksit 106.285,35; Üretim 185.500 (tamsayı); Vardiya 23.
 
 ### 5.13 İleri pivot ve pano (0.3.0)
 
@@ -508,7 +464,8 @@ Kullanıcı Bilengo ve Momentum Plus kurslarına ve eğitmenlerin kendi siteleri
 ## 6. Sunucu ve yayın
 
 - **Cloudflare Workers**, `main` dalından (15.12.2026'ya kadar GitHub Pages; o adres artık yönlendirir). `index.html` + `yonlendir.js` → `docs/`. Satır içi betik yok (diğer Kesit depolarındaki satır içi yönlendirmeden farklı; CSP gereği).
-- **CSP** (`docs/index.html` meta): `default-src 'self'; script-src 'self'; style-src 'self'; … object-src 'none'; form-action 'none'`. Pages başlık eklemeye izin vermediği için HSTS, `X-Frame-Options` gibi başlıklar yok; `github.io` HTTPS'i zorlar.
+- **Yayına gitmeyenler:** `cloudflare-paket.json` → `disari` listesi (testler, araçlar, MCP, bu belge). `docs/` içine yeni bir belge eklersen listeye de ekle, yoksa siteyle birlikte yayınlanır.
+- **CSP** (`docs/index.html` meta): `default-src 'self'; script-src 'self'; style-src 'self'; … object-src 'none'; form-action 'none'`. Öteki güvenlik başlıkları kökteki `_headers` dosyasından gelir; GitHub Pages döneminde başlık eklenemiyordu, Cloudflare'e geçince eklendi.
 - **VPS neden gerekmiyor?** Kalıcı ortak veri, giriş, sunucu tarafı hesap yok. **VPS ne zaman gerekir?** Öğretmen paneli (öğrenci ilerlemesini toplamak), sınıf/kurum hesapları, ortak sıralama ya da yapay zekâ ile formül açıklama eklenirse.
 - **Ölçüm (21 Aralık 2026):** anonim ve yalnız kesit.ysfdurak.com'da. `docs/olcum-ders.js` (tek kaynak: `ysfdurak.com/sablonlar/olcum-ders/`) ortak ölçümü yükler; adresin `#` kısmından ekran adı çıkar (`ders:<kimlik>`, diğerleri adıyla), süre ve gelinen site gider. Formüller, cevaplar ve ilerleme cihazdan çıkmaz. Kurum paketinde bağlayıcı boşaltılır (`statik_paket.py`). Karar `ysfdurak.com/sunucu/olcum/kapsam.json` → `olculen`.
 - **Güvenlik taraması:** `tara.py --audit` temiz; depo adı haftalık tarama listesinde (PR #84).
@@ -519,13 +476,14 @@ Kullanıcı Bilengo ve Momentum Plus kurslarına ve eğitmenlerin kendi siteleri
 
 | Katman | Ne | Sayı |
 |---|---|---|
-| Motor birim | TR/EN eşdeğerliği (tüm vakalar + geri çeviri), kaydırma, çeviri biçimi, taşma ve engel, döngü, bozuk formüller, sınırlar, Türkçe harf, Türkçe giriş | 9 test |
-| LibreOffice | 203 formül LibreOffice 24.2'de hesaplanır ve karşılaştırılır (0.3.0'da 41 finans/DOLAYLI/KAYDIR/ADRES, 0.4.0'da 16 regresyon/SIKLIK/TOPLAMA eklendi); 52 vaka elle (LAMBDA yardımcıları, GRUPLAÖLÇÜT ve dizi biçimlendirme LO 24.2'de yok; TOPLAMA'nın dizi biçimi ve farklı uzunluklu EĞİM'de Excel belgesine uyduk) (FAİZ_ORANI'nın çözümsüz vakasında Excel #SAYI!, LO #YOK verir: Excel'e uyduk) (LO'da olmayan Excel 365 işlevleri, Türkçe BÜYÜKHARF, Türkçe METNEÇEVİR, örtük kesişimsiz dizi) | 262/262 |
-| Dersler | Her örnek hatasız; her çözüm denetçiden geçer; tek hücreli sayısal alıştırmada sabit cevap **gizli denemede** yakalanır; hedefin ilk satırı boş bir kaynağa bakmaz. Grafikte başlangıç ayarı geçmez; koşullu biçimde boş kural, panoda boş pano, makroda boş Sub geçmez; sabit son satırlı makro (`yanlis`) gizli kopyada yakalanır | 105 test, 231 alıştırma |
-| Görselleştirme ve makro | 15 grafik türü geçerli XML, tarih sütunu kategori, histogram ve çeyrekler, `$` kaydırmalı koşullu kural, pano KPI süzmesi, ders örneği makrolar, R1C1, `.bas` 1254 | 7 test |
-| Model (0.3.0) | Tablo/ad başvurusu, DOLAYLI/KAYDIR/ADRES, özel biçim (30 vaka), doğrulama ve bağımlı liste, formül adımları, Hedef Ara, Veri Tablosu, Çözücü (LP ve tamsayı ayrı sonuç vermeli), hesaplanmış alan, ayrıntı, ÖZETVERİAL, işlev rehberi örnekleri | 9 test |
+| Eşik ve neden (0.9.3) | 385 formül görevinin çözümü geçer; eşitliği yanlış yazılmış 84 denemenin 82'si reddedilir (2'sinin gerekçesi testte); doğru ama başka yazılmış 8 formül geçer; `$` iletisi yalnız neden `$` ise çıkar; koşullu biçim ve makroda sınır; metin saklanan numara | 7 test |
+| Motor birim | TR/EN eşdeğerliği (tüm vakalar + geri çeviri), kaydırma, çeviri biçimi, taşma ve engel, döngü, bozuk formüller, sınırlar, Türkçe harf, Türkçe giriş | 15 test |
+| LibreOffice | 236 formül LibreOffice 24.2'de hesaplanır ve karşılaştırılır (0.3.0'da 41 finans/DOLAYLI/KAYDIR/ADRES, 0.4.0'da 16 regresyon/SIKLIK/TOPLAMA eklendi); 64 vaka elle (LAMBDA yardımcıları, GRUPLAÖLÇÜT ve dizi biçimlendirme LO 24.2'de yok; TOPLAMA'nın dizi biçimi ve farklı uzunluklu EĞİM'de Excel belgesine uyduk) (FAİZ_ORANI'nın çözümsüz vakasında Excel #SAYI!, LO #YOK verir: Excel'e uyduk) (LO'da olmayan Excel 365 işlevleri, Türkçe BÜYÜKHARF, Türkçe METNEÇEVİR, örtük kesişimsiz dizi) | 262/262 |
+| Dersler | Her örnek hatasız; her çözüm denetçiden geçer; tek hücreli sayısal alıştırmada sabit cevap **gizli denemede** yakalanır; hedefin ilk satırı boş bir kaynağa bakmaz. Grafikte başlangıç ayarı geçmez; koşullu biçimde boş kural, panoda boş pano, makroda boş Sub geçmez; sabit son satırlı makro (`yanlis`) gizli kopyada yakalanır | 168 test, 607 alıştırma |
+| Görselleştirme ve makro | 15 grafik türü geçerli XML, tarih sütunu kategori, histogram ve çeyrekler, `$` kaydırmalı koşullu kural, pano KPI süzmesi, ders örneği makrolar, R1C1, `.bas` 1254 | 10 test |
+| Model (0.3.0) | Tablo/ad başvurusu, DOLAYLI/KAYDIR/ADRES, özel biçim (30 vaka), doğrulama ve bağımlı liste, formül adımları, Hedef Ara, Veri Tablosu, Çözücü (LP ve tamsayı ayrı sonuç vermeli), hesaplanmış alan, ayrıntı, ÖZETVERİAL, işlev rehberi örnekleri | 10 test |
 | Modern (0.4.0–0.5.0) | LAMBDA (çağrı, ad, LET kapanışı, eta, parametre sayısı, hücrede #HESAP!), MAP/BYROW/BYCOL/SCAN/REDUCE/MAKEARRAY, GRUPLAÖLÇÜT (başlık, toplam, sıralama, ara toplam, filtre), ÖZETÖLÇÜT, SÜTUNA/SATIRSAR/GENİŞLET, regresyon ve SIKLIK, 3B başvuru, Gelişmiş Filtre (VE/YA DA, ile başlar, =tam, boş satır, benzersiz), isteğe bağlı parametre ve ISOMITTED, M2# ve TRIMRANGE, düzenli ifadeler, PERCENTOF, Birleştir (konum ve etiket), Zaman Çizelgesi kuralı, 8 yeni grafik türü (iki kipte geçerli SVG, NaN yok, çift class yok, %100+ halka dolu), vurgu ve hedef çizgisi, Mart sırası tuzağı | 14 test |
-| MCP | 8 araç (`durum_cozumle` dahil) (grafik SVG gömülü renk, makro yalıtılmış kopya ve hata satırı, yeni alıştırma türleri), TR/EN aynı sonuç, taşma, CSV izinli klasör, dış yol reddi, sabit cevabın gizli denemede yakalanması | 1 test, 30+ doğrulama |
+| MCP | 8 araç (`durum_cozumle` dahil) (grafik SVG gömülü renk, makro yalıtılmış kopya ve hata satırı, yeni alıştırma türleri), TR/EN aynı sonuç, taşma, CSV izinli klasör, dış yol reddi, sabit cevabın gizli denemede yakalanması | 5 test |
 | Arayüz (Playwright, elle) | 19 sayfa × 390/1350 px: konsol hatası 0, yatay taşma 0; uçtan uca: öneri → tıkla-başvuru → F4 → aşağı doldur → Denetle → pivot → Power Query | örneklem |
 
 **Örneklem testi (bu oturum)**
@@ -594,6 +552,129 @@ Kullanıcı Bilengo ve Momentum Plus kurslarına ve eğitmenlerin kendi siteleri
 > 🧪 **Burada bir test daha yapalım (sizin bilgisayarda):** `docs/indir/kesit-excel-veri.xlsx`'i açıp `.xlsm` kaydedin; Makro atölyesinden beş örnek makroyu (Merhaba, Tutar sütunu, İptalleri boya, Kategori özeti, Formül yazdır) `.bas` olarak alıp Alt+F11 > Dosya Al ile içeri alın ve çalıştırın. Bakılacaklar: Türkçe harfler düzgün mü (1254), `FormulaLocal` Türkçe Excel'de çalışıyor mu, sonuçlar Kesit'teki tabloyla aynı mı. Fark çıkarsa motor değil Excel haklıdır; vakayı `tests/` altına ekleyelim.
 > 🧪 **Burada bir test daha yapalım:** Gerçek Türkçe Excel'de (Windows, Türkiye bölge ayarı) 10 dersin çözüm formülünü yapıştırıp sonuçları karşılaştırmak. LibreOffice bağımsız bir hakem ama Türkçe yerelleştirmeyi (METNEÇEVİR kodları, dizi sabiti ayırıcıları) sınayamıyor. Özellikle `METNEÇEVİR(B2;"aaaa yyyy")` ve `{…}` dizi sabitleri.
 > 🧪 **Bir test daha:** Android telefonda (Chrome) bir alıştırmayı yalnız dokunarak çözmek: klavye açıkken hücreye dokunmak başvuru ekliyor mu, ızgara kaydırması formül çubuğunu ekrandan atıyor mu?
+
+### 7.x Gerçek Excel'de örneklem (27.11.2026, kullanıcının bilgisayarı)
+
+Ortam: Windows, Excel **Office LTSC** (2021 sınıfı), menüler **İngilizce**, Windows bölge ayarı **Türkçe** (ondalık virgül, ayırıcı `;`). Önce dosya aktarılamadığı için veri ve model sayfaları panodan yapıştırıldı ve bir VBA makrosuyla kuruldu; sonra kullanıcı veri kitabını ve `.bas` dosyasını indirdi, ikisi Excel'in kendi Aç ve Import pencereleriyle açıldı (`.Formula` İngilizce yazımla); Hedef Ara, Çözücü, veri doğrulama ve Power Query menülerden çalıştırıldı.
+
+| Konu | Kesit | Excel | Sonuç |
+| --- | --- | --- | --- |
+| 9 hesap işlevi (TOPLA.ÇARPIM, ALTTOPLAM, BASIKLIK, ÇARPIKLIK, TRIMMEAN, BENZERSİZ, FİLTRE, SIRALA) | 12 satırlık Satışlar | aynı | ✓ |
+| `METNEÇEVİR(B2;"aaaa yyyy")` | Ocak 2024 | Ocak 2024 (`mmmm` çalışmıyor) | ✓ |
+| DEVRESEL_ÖDEME (Kredi B6) | 106.285,35 | aynı | ✓ |
+| Hedef Ara: Fiyat B10=0 (B5) · B10=150.000 (B4) · Kredi B6=80.000 (B3) | 23.235,29 · 41,96 · 1.354.843,37 | aynı | ✓ |
+| Veri Tablosu (vade × faiz, 4×4) | 16 değer | aynı, hücrede `=TABLE(B5;B4)` | ✓ |
+| Çözücü Üretim (tamsayı) | 185.500 (64/110/39) | **varsayılan %1 toleransla 185.400**; %0 ile 185.500 (79/110/29) | ⚠ ders metnine not |
+| Çözücü Vardiya | 23 | 23 (başka bir karışım) | ✓ |
+| Makrolar: Tutar, İptalleri boya, Kategori özeti | | aynı; Türkçe İ ve `#,##0.00` doğru | ✓ |
+| `FormulaLocal = "=EĞER(...;...)"` | çalışır | **#NAME?**: İngilizce menülü Excel `IF` ister | ⚠ makro yorumu düzeltildi |
+| Excel Tablosu `Satışlar`, `=TOPLA(Satışlar[Adet])` | 22 | 22 | ✓ |
+| 3B başvuru `Ocak:Mart!B2:B8` · `Ocak:Mart!B2` | 3.616 · 682 | aynı | ✓ |
+| Gelişmiş Filtre: VE, YA DA, önek ("Eski"), boş ölçüt satırı, benzersiz | 3 · 3 · 2 · 12 · 6 satır | aynı satırlar | ✓ |
+| Birleştir (Ocak+Şubat+Mart, sol sütun) | 7 kategori | aynı toplamlar, Excel Mart'ın sırasını kullanıyor | ✓ |
+| Özet tablo Kanal × Adet | 8 / 11 / 3 | aynı; etiketler menü dilinde (Row Labels, Grand Total) | ✓ |
+| Power Query: Gruplandır (Kanal, Toplam Adet) | `Table.Group(... List.Sum([Adet]), type number)` | aynı sonuç, Excel `type nullable number` yazar | ✓ |
+| Veri doğrulama: liste `Web;Mobil;Mağaza`, 1–50 tamsayı, EĞERSAY benzersiz | C5, C13, E9, E20, E24, A11, A22 | aynı 7 hücre | ✓ |
+| Koşullu biçim `=$I2>1000` | I10 | I10 | ✓ |
+| Biçim `#.##0 "adet"`, `0,0 "lt"`, `%0,0`, `gg.aa.yyyy`, `gggg` | | aynı | ✓ |
+| `#.##0, "bin"` | 1.250.000, bin | aynı (ölçeklemiyor) | ⚠ ders metni `#.##0,` diyordu, `#.##0.` yapıldı |
+| `[Kırmızı]` | kırmızı | **reddedildi**; `[Red]` çalışır | ⚠ renk adı menü dilini izler, ders metnine not |
+| `dd.mm.yyyy` | 01.01.2024 | **00.mm.2024** (Türkçe ayarda d dakika) | ⚠ ders metnine not |
+| Dizi sabiti sütun ayırıcı | `,` | **`\`** (`{1\2\3}`) | ⚠ motor `\` yazımını da kabul ediyor |
+| TRIMRANGE, TEXTBEFORE, REGEX, PERCENTOF, LAMBDA ailesi, GRUPLAÖLÇÜT | var | #NAME? (bu sürümde yok) | sınanamadı |
+| Veri kitabı `kesit-excel-veri.xlsx` (indirilen dosya) | 29 sayfa, 16 Excel Tablosu | Korumalı görünümde açıldı, **onarım uyarısı yok**; 29 sayfa, 16 tablo; tek hata hücresi `Denetim!D11` (#DIV/0!, dersin bilerek koyduğu hata) | ✓ |
+| Kitapta Kredi!B6 · `TOPLA(Satışlar[Adet])` · Fiyat!B10 | 106.285,35 · 371 · 47.000 | aynı | ✓ |
+| `KesitMakro.bas` (VBA > File > Import File) | 1254 kod sayfası | içeri alındı; MsgBox'ta "Satışlar sayfasındasınız" Türkçe harfleri doğru | ✓ |
+| 5 örnek makro tam veride | 240 satır, 31 iptal, Elektronik 39 / Giyim 47 / Kitap 118 / Spor 37, L toplamı 210.964,25 | aynı; Formül yazdır'daki FormulaLocal `EĞER` İngilizce menüde #NAME? (yukarıdaki satır) | ✓ |
+
+**Ders:** Kural "her şey Türkçe" değil: **ayırıcılar ve tarih harfleri Windows bölge ayarını, işlev ve renk adları ile özet tablo etiketleri Excel'in menü dilini izler.** Kesit Türkçe menülü Excel'i varsayıyordu; İngilizce menülü ama Türkçe bölgeli Excel (Türkiye'de şirket bilgisayarlarında yaygın) iki tarafı karıştırıyor.
+
+### 7.y Türkçe menülü Excel'de örneklem (27.11.2026, aynı bilgisayar)
+
+Microsoft'un Office dil paketi (tr-tr, 64 bit) kuruldu, Excel'in görüntüleme dili Türkçe yapıldı, sınamadan sonra yine İngilizceye alındı. Yöntem: bir makro Kesit'in Türkçe–İngilizce ad tablosundaki (`TR_EN`) **191 adın** her birini İngilizce yazımla (`.Formula`) hücreye yazdı ve Excel'in Türkçe karşılığını (`.FormulaLocal`) okuyup Kesit'in adıyla karşılaştırdı. Ardından Türkçe adlar doğrudan (`FormulaLocal`) yazıldı; hata metinleri, renk adları ve özet tablo başlıkları okundu.
+
+| Konu | Kesit (önce) | Türkçe Excel | Sonuç |
+| --- | --- | --- | --- |
+| 191 ad, LTSC'de bulunanlar | 166 ad | 166'sı **birebir aynı** (EĞER, DÜŞEYARA, ÇAPRAZARA, ETARİHLİ, TOPLA.ÇARPIM…) | ✓ |
+| Tabloda olmayan `TRIMMEAN` | TRIMMEAN (İngilizce kalıyordu) | **KIRPORTALAMA** | ⚠ eklendi, Ders 21.5 ve işlev rehberi Türkçe adla |
+| `PI` | PI() | **Pİ()** (noktalı İ); PI() yazınca da çalışır | ⚠ Kesit artık Pİ gösterir |
+| `RANK` | SIRA() | **RANK()**; `=SIRA(...)` → #AD? | ⚠ düzeltildi |
+| Kesit'in fazladan kabul ettiği adlar | SEÇ, MAKEĞER, MİNEĞER, ORTALAMAEĞER, YAZIMDÜZENİ | hepsi #AD? ya da yazılamıyor (doğrusu ELEMAN, ÇOKEĞERMAK, ÇOKEĞERMİN, EĞERORTALAMA, YAZIM.DÜZENİ) | ⚠ kaldırıldı: Kesit de #AD? verir |
+| Sıfıra bölme hatası | #BÖL/0! | **#SAYI/0!** (`#BÖL/0!` formüle yazılamıyor) | ⚠ motor, 6 ders metni ve testler düzeltildi |
+| Diğer hatalar | #YOK, #SAYI!, #BAŞV!, #DEĞER!, #AD?, DOĞRU/YANLIŞ | aynı | ✓ |
+| Renk adları | Kırmızı, Mavi, Yeşil, Macenta… | `[Kırmızı] [Mavi] [Yeşil] [Pembe] [Siyah] [Beyaz] [Camgöbeği] [Sarı] [Renk10]`; magenta = **Pembe** | ⚠ Pembe eklendi, ders notu genişletildi |
+| Özet tablo başlıkları | `Toplam / Adet`, `En Büyük / Birim Fiyat` | **Toplam Adet**, Say Adet, Ortalama Birim Fiyat, **Mak** Birim Fiyat, **Min** Birim Fiyat; Satır Etiketleri, Genel Toplam, (boş) | ⚠ başlıklar Excel gibi yapıldı |
+| Excel 365'e özgü 18 işlev (ÖNCEKİMETİN, GRUPLAÖLÇÜT, SÜTUNA, AL, DÜŞEYYIĞ, NORMİFADE…) ve LAMBDA ailesi | var | bu sürümde yok | sınanamadı |
+
+**Ders:** Ad tablosunu elle yazmak yerine Excel'in kendisine sordurmak (191 ad, 10 saniye) altı hatayı birden buldu; bunların ikisi (`SIRA`, `#BÖL/0!`) ders metninde de vardı ve öğrenciye yanlış ad öğretiyordu. "Kolay anlaşılsın" diye eklenen takma adlar (SEÇ, MAKEĞER) Excel'de çalışmadığı için zararlıydı. Yeni testler: `motor.test.mjs` "Türkçe Excel adları", `model.test.mjs` "pivot başlıkları".
+
+### 7.z Türkçe web Excel'de 365 işlevleri (27.11.2026)
+
+Kullanıcı Microsoft hesabıyla web Excel'e girdi; boş bir kitapta (OneDrive'da `Book.xlsx`) her aday ad `=SATIRSAY(…)` içinde yazıldı: sayı dönerse ad geçerli, #AD? dönerse geçersiz. Bulunamayan adlar otomatik tamamlama listesinden ve İşlev ekle > Mantıksal kategorisinden okundu. Microsoft'un Türkçe destek sayfaları bu iş için güvenilir değil: aynı işlev bir sayfada Türkçe, ötekinde İngilizce adla geçiyor, bazı adlar (SÜTUNKAYDIR, YÜZDEOFBAKİYE, NORMİFADETEST) Excel'de hiç yok.
+
+| İşlev | Kesit (önce) | Türkçe Excel 365 | Sonuç |
+| --- | --- | --- | --- |
+| TEXTBEFORE/AFTER/SPLIT, GROUPBY, PIVOTBY, TOCOL, TOROW, WRAPROWS, WRAPCOLS, EXPAND, REGEXREPLACE, REGEXEXTRACT, TAKE, DROP, VSTACK, HSTACK, CHOOSECOLS, CHOOSEROWS | ÖNCEKİMETİN … SÜTUNSAR, GENİŞLET, NORMİFADEDEĞİŞTİR, AL, BIRAK… | 19'u birebir aynı | ✓ |
+| LAMBDA, LET, MAP, BYROW, BYCOL, SCAN, REDUCE, PERCENTOF | İngilizce ad | Türkçede de İngilizce ad | ✓ |
+| REGEXTEST | REGEXTEST | **NORMİFADESINA** | ⚠ düzeltildi |
+| MAKEARRAY | MAKEARRAY | **DİZİOLUŞTUR** | ⚠ düzeltildi |
+| TRIMRANGE | TRIMRANGE | **KIRPARALIĞI** | ⚠ düzeltildi |
+| ISOMITTED | ISOMITTED | **ATLANMIŞ** (otomatik tamamlamada çıkmıyor; İşlev ekle aramasında "eksik" ile bulundu); `LAMBDA(x;[y];EĞER(ATLANMIŞ(y);"yok";"var"))(1)` → yok, `(1;2)` → var | ⚠ düzeltildi |
+| GRUPLAÖLÇÜT toplam satırı | a 4 · b 2 · Toplam 6 | aynı, etiket "Toplam" | ✓ |
+| `NORMİFADEAYIKLA("a1b22c333";"[0-9]+";1)` | alt alta 1, 22, 333 | **yan yana** 1 · 22 · 333 | ⚠ motor ve ders metni düzeltildi |
+| Dizi sabiti `{1;2;3}` | 3 satır | web Excel'de **1 satır 3 sütun**; `{1\2\3}` 3 satır | ⚠ ders metni düzeltildi (masaüstü ile web tersine) |
+
+**Ders:** Belge yerine Excel'in kendisine sormak yine kazandırdı: 3 yanlış ad ve bir ayırıcı farkı. Masaüstü (Türkçe bölge) ile web Excel'in dizi sabiti ayırıcıları tersine çıktı; bu yüzden ders artık "yönün önemli olduğu yerde SATIRSAY ile deneyin" diyor.
+
+> ✅ Excel 365 işlev adlarının hepsi gerçek Türkçe Excel'de doğrulandı. Kalan elle denemeler kullanıcıda: Android'de dokunarak bir alıştırma, grafiği PNG indirip sunumda netlik; yayından sonra canlı adres ve güvenlik başlıkları.
+
+> 💡 **Şöyle daha iyi olur:** `npm test` yalnız 3 test dosyasını çalıştırıyordu (model, görsel ve modern testleri CI'da hiç koşmuyordu). Artık `tests/*.test.mjs` hepsini çalıştırıyor: 155 test.
+
+> 🧪 **Burada bir test daha yapalım (sizin bilgisayarda):** Kredi, Üretim ve Vardiya sayfalarını gerçek Excel'e kopyalayıp Hedef Ara ve Çözücü'yü (Simplex LP, "Kısıtlanmamış değişkenleri negatif olmayan yap" açık) çalıştırın. Beklenen: taksit 106.285,35; Üretim 185.500 (tamsayı); Vardiya 23.
+
+### 7e. Ölçülmüş sayılar
+
+| Ne | Sonuç | Nasıl ölçüldü |
+|---|---|---|
+| Otomatik test | 242 / 242 | `npm test`, 24 Aralık 2026 |
+| LibreOffice karşılaştırması | 300 / 300 (236 LibreOffice, 64 elle) | `python3 tools/lo_karsilastir.py`, 24 Aralık 2026 |
+| Gerçek dosyalarda formül | 617 Excel dosyası, 8.578 formül | 0.9.2 sürüm notu |
+| Bir cevabın denetlenmesi | ortanca 42 ms; görevlerin %95'inde 218 ms altında; en yavaşı 1,6 sn (m9-d7/a4) | Node'da 385 çözüm, 24 Aralık 2026, meşgul bir makinede; telefonda **[doğrulanacak]** |
+| Seçmeli sorular | 125 soru; konuyu bilmeyen çözücü %22 (şans %25) | `node tests/soru-denetimi.cjs` |
+
+> 💡 **Şöyle daha iyi olur:** m9-d7/a4'ün denetimi 1,6 saniye sürüyor. Çözüm her satırda bütün sütunu yeniden tarıyor (240 × 240). Hesap ayrı bir iş parçacığına (Web Worker) alınırsa ekran o sırada donmaz.
+
+### 7f. Sorun giderme
+
+| Belirti | Olası neden | Bak / yap |
+|---|---|---|
+| Sayfa bomboş, konsolda "Failed to load module" | `index.html` çift tıklanarak açılmış | `python3 -m http.server 8090 --directory docs`, sonra `localhost:8090` |
+| Yeni sürüm yayında ama eski ekran görünüyor | Service worker eski kopyayı tutuyor | `docs/sw.js` → `CACHE` adı değişti mi; yeni dosya `CORE` listesinde mi |
+| Çevrimdışı açılınca bir ekran çalışmıyor | Yeni dosya `CORE`'a eklenmemiş | `docs/sw.js` |
+| "İlerleme kaydedilemedi" uyarısı | Depolama dolu ya da gizli pencere | İlerlemem → Yedeği indir |
+| Doğru görünen formül gizli denemede kalıyor | Sabit sayı, satır sırasına güvenme ya da sınır | İletideki sütun ve değere bak; `node tools/cozum_kontrol.mjs "^m3"` çözümün ilk değerlerini yazar |
+| `npm test`'te yalnız MCP testi kalıyor | MCP paketleri kurulmamış | `npm ci --prefix mcp` |
+| CI'da "Durum belgesi" kırmızı | `package.json` ile `DURUM.md` sürümü farklı | `node tools/durum-kontrol.mjs` |
+
+### 7g. "Şunu değiştirmek istersem" haritası
+
+| İstek | Dosya ve sıra |
+|---|---|
+| Yeni ders | `docs/icerik/dersler-N.js` → `npm test` → `docs/sw.js` önbellek adı |
+| Yeni işlev | `motor/islevler.js` → `motor/formul.js` (`TR_EN`) → `icerik/islev-bilgi.js` → `tests/vakalar.json` → LibreOffice karşılaştırması |
+| Denetim iletisi | `motor/denetci.js`; sınır ve `$` nedeni `motor/esik.js` → `tests/esik.test.mjs` |
+| Makro görevinde sınır denetimi | Göreve `esikler: [{ sutun, deger }]` ekle |
+| Yedeğe yeni bir alan | `js/durum.js`: `bos()`, **`temizle()`** ve **`birlestir()`** (üçü birden) → `tests/tarayici_on_test.py` |
+| Yeni grafik türü | `motor/grafik.js` (`TURLER` ve çizim) → `tests/modern.test.mjs` |
+| Yayına gitmeyecek belge | `cloudflare-paket.json` → `disari` |
+
+> **Neden "üçü birden"?** Seviye testi sonucu yedek dosyasına yazılıyordu ama okurken alınmıyordu; yeni cihazda 21 soruluk test baştan isteniyordu (KEX-04, 0.9.3'te düzeldi). `temizle()` yalnız tanıdığı alanları geçirir; bu güvenlik için iyidir, ama yeni alan eklenince sessizce düşer.
+
+### 7h. "Ya şöyle olsaydı?"
+
+- **1000 kişi aynı anda açarsa?** Hesap tarayıcıda yapılır; sunucu yalnız dosya verir ve bunu Cloudflare dağıtır. Yük testi yapılmadı, çünkü sınanacak bir uygulama sunucusu yok.
+- **Kullanıcı hesabı eklenseydi?** Sunucu, veritabanı, parola ve KVKK işi gelirdi. Karşılığı, cihaz değiştirince yedek dosyası taşımamak olurdu.
+- **Veri 10 kat büyüseydi?** Izgara bütün satırları çizdiği için önce ekran yavaşlardı. İlk iş yalnız görünen satırları çizmek (sanal ızgara) olurdu.
 
 ---
 
@@ -669,14 +750,14 @@ Kullanıcı Bilengo ve Momentum Plus kurslarına ve eğitmenlerin kendi siteleri
 
 ## 9. Bilinen sınırlar ve sonraki adımlar
 
-- **0.5.0 sınırları:** Harita grafiği yok (§5.17); TAHMİN.ETS çalışmaz, Tahmin Sayfası mevsim endeksiyle anlatılır; `A1:.A1000` kırpılmış başvuru işleci yok (TRIMRANGE var); REGEX işlevlerinde PCRE2'ye özgü yapılar yok; NORMİFADEAYIKLA mod 1 sonuçlarını alt alta, mod 2 gruplarını yan yana taşırır **[doğrulanacak]**; REGEXTEST, TRIMRANGE, PERCENTOF ve ISOMITTED'in Türkçe adları bulunamadı, İngilizce adla yazılır **[doğrulanacak]**; ÖZETÖLÇÜT tek değer sütunu alır; GRUPLAÖLÇÜT toplam satırını "Toplam" diye yazar **[doğrulanacak: Türkçe Excel'deki etiket]**; LAMBDA yardımcılarının (MAP, BYROW, SCAN…) Türkçe Excel'de İngilizce kaldığı ikinci el kaynaktan **[doğrulanacak]**; Birleştir (Consolidate) iletişim kutusu yok, eşdeğeri ETOPLA ile öğretiliyor; Hızlı Doldurma desen tahmini yok, ders formül karşılığını öğretiyor.
+- **0.5.0 sınırları:** Harita grafiği yok (§5.17); TAHMİN.ETS çalışmaz, Tahmin Sayfası mevsim endeksiyle anlatılır; `A1:.A1000` kırpılmış başvuru işleci yok (TRIMRANGE var); REGEX işlevlerinde PCRE2'ye özgü yapılar yok; NORMİFADEAYIKLA mod 1 ve mod 2 sonuçları yan yana taşar (gerçek Excel'de mod 1'in yan yana taştığı görüldü ve düzeltildi, §7.z); ÖZETÖLÇÜT tek değer sütunu alır; 365 işlevlerinin Türkçe adları gerçek Excel'de doğrulandı (§7.z); Hızlı Doldurma desen tahmini yok, ders formül karşılığını öğretiyor.
 - **Yok:** mühendislik işlevleri, Power Pivot/DAX (veri modeli dersi kavramsal; DAX Kesit Power BI'da), sayfa koruması (anlatılıyor, uygulanmıyor), kitaplar arası başvuru.
 - **Çözücü:** yalnız doğrusal model (Simplex LP + dal-sınır). Doğrusal olmayan modeli reddeder (Excel'de GRG); evrimsel yöntem yok. Dal-sınırda değişken sayısı küçük tutulmalı (ders modelleri ≤ 7 değişken).
 - **Veri Tablosu ve Senaryo:** sonuç panelde gösterilir; kitaba `{=TABLO()}` dizi formülü yazılmaz.
 - **VBA alt kümesi:** Chart/PivotTable nesneleri, UserForm, olay yordamları (Worksheet_Change), sınıf modülleri, dosya/Outlook/`CreateObject` yok; açık hata verir. `MsgBox(…, vbYesNo)` tarayıcıda hep "Evet" döner.
 - **Grafik:** Excel'in görünümü birebir değil; tür, veri ve kararlar aynı. Pivot grafikte sıralama alfabetik; "büyükten küçüğe" için sıralama seçeneği sonraki adım.
 - **Bilinçli fark:** `#DÖNGÜ` ve `#FORMÜL` gösterimi; dizi sabitinde her zaman `,`/`;`.
-- **Sonraki:** ders okuma sayfaları (`ders/`, arama motorları için, kardeşlerdeki gibi), Kesit merkez sayfasına (`ysfdurak.github.io`) ve kardeşlerin ekosistem menüsüne bağlantı, gerçek Türkçe Excel'de örneklem testi, sanal ızgara.
+- **Sonraki:** ders okuma sayfaları (`ders/`, arama motorları için, kardeşlerdeki gibi), sanal ızgara, ders kitaplarını gerçek Türkçe Excel'de açma denemesi.
 
 ---
 
@@ -891,6 +972,21 @@ C: Verir, ama yalnız öğeler değere göre büyükten küçüğe sıralıysa. 
 **S: İlk 10 filtresinden sonra Genel Toplam neyi gösterir, motor bunu nasıl yapıyor?**
 C: Yalnız görünen öğelerin toplamını gösterir. Motor önce filtresiz tabloyu hesaplar, N öğeyi seçer (sınırda eşitlik varsa hepsini alır), sonra bu öğelerle süzülmüş tabloyu yeniden hesaplar. Toplamı ayrıca düzeltmeye gerek kalmaz.
 
+### Zor sorular
+
+**S: Kodu yapay zekâ yazdıysa sen ne yaptın?**
+C: Hedefi ve önceliği ben belirledim, çıkan ürünü inceleyip eksiğini söyledim. İçeriği az bulduğum için ders sayısı 111'den 152'ye çıktı; veritabanı işlevleri ve Excel'e indirilen kitap da o incelemeden geldi (§5.20). Motor benim bilgisayarımdaki gerçek Excel'le karşılaştırıldı (§7.x). Kodu satır satır ben yazmadım, ama hangi parçanın neden orada olduğunu anlatabilirim.
+
+**S: 200'den çok testin vardı; ">500" yazan formül nasıl geçti?**
+C: Testler her görevin *doğru* cevabının geçtiğini sınıyordu. En sık yapılan *yanlış* cevabın kaldığını sınayan yoktu. Şimdi her çözümdeki karşılaştırma işareti sırayla bozuluyor ve denetçinin reddetmesi bekleniyor. Bu fikrin adı mutasyon testidir: testin kendisini, kasıtlı hatayla sınamak.
+
+**S: Doğru bir cevabı haksız yere reddetme riskin yok mu?**
+C: Var; bu yüzden eşik yalnız tam yazılabilen sayılarda deneniyor ve başka yazılmış sekiz doğru formül testte tutuluyor. Öğrenciyi yanlış yere "olmadı" diye göndermek, bir hatayı kaçırmaktan kötüdür.
+
+**S: Bugün baştan yapsan neyi değiştirirdin?**
+C: Yanlış cevap örneklerini görevle birlikte yazardım. Makro görevlerinde `yanlis` alanı baştan vardı ve işe yaradı; formül görevlerinde yoktu.
+
+
 ## 11. Kendini test et
 
 <details><summary>1. `kaydir('=C2*$D$1', 3, 0)` ne döner?</summary>`=C5*$D$1`: göreli C2 üç satır kayar, mutlak $D$1 kalmaz.</details>
@@ -958,6 +1054,24 @@ C: Yalnız görünen öğelerin toplamını gösterir. Motor önce filtresiz tab
 
 ---
 
+## 12a. Kavram sözlüğü
+
+| Terim | Sade anlamı |
+|---|---|
+| Ayrıştırıcı (parser) | Formül metnini parçalarına ayırıp hangi işlemin önce yapılacağını gösteren ağacı kuran kod. İş emrini adımlara bölmek gibi |
+| AST | O ağacın kendisi: `A1+B1*2` için tepede toplama, altında çarpma |
+| Taşma | Bir formülün sonucunun komşu hücrelere de yazılması (FİLTRE, BENZERSİZ) |
+| Gizli varyant | Aynı düzende, sayıları ve satırları değiştirilmiş ikinci tablo |
+| Sınır değeri | Kuralın tam döndüğü nokta: 500 ve üstü için 500 |
+| Mutasyon testi | Doğru kodu bilerek bozup testin fark edip etmediğine bakmak |
+| Kayan nokta gürültüsü | 0,1 gibi sayıların bilgisayarda tam yazılamamasından doğan çok küçük fark |
+| Service worker | Tarayıcının arkasında duran küçük program; internet yokken son kopyayı verir |
+| CSP | Sayfanın yalnız kendi dosyalarını çalıştırmasına izin veren tarayıcı kuralı |
+| `localStorage` | Tarayıcının o site için ayırdığı küçük defter; ilerleme burada durur |
+| MCP | Claude gibi bir asistanın bu motoru araç olarak çağırmasını sağlayan bağlantı biçimi |
+| stdio | MCP sunucusunun ağa çıkmadan, aynı bilgisayarda metin alıp vererek konuşması |
+
+
 ## 13. Değişiklik günlüğü
 
 - **2026-12-22 · ortak içe aktarma paketi (MCP):** `csv_dosya` okuması `mcp/ice-aktarma.mjs`'e geçti (kaynağı `ysfdurak.com/sablonlar/ice-aktarma`; kopya elle değişmez). Düzelen: Türkçe Excel'in Windows-1254 CSV'sinde Ş, ı, ğ bozuluyor, ETOPLA eşleşme bulamıyordu; hücredeki inç işareti iki satırı birleştiriyordu.
@@ -978,6 +1092,7 @@ C: Yalnız görünen öğelerin toplamını gösterir. Motor önce filtresiz tab
 - **2026-11-27 · 0.8.0** Eğitmen müfredatlarıyla dördüncü karşılaştırma (§9.y, §5.21): 9 yeni ders (1.9, 1.10, 2.9, 8.9, 8.10, 12.5, 16.8, 21.8, 21.9), Kasa ve Gelir Tablosu model sayfaları, 39 derse ek alıştırma (`ek-alistirmalar-2.js`); her derste en az 3 alıştırma; toplam 161 ders, 577 alıştırma. Motor: TRANSPOSE, LOOKUP, BÜYÜK/KÜÇÜK dizi k, metinli özel biçim (telefon), denetçide `ikiYon` (204 işlev). Testler 213, LibreOffice 291/291, güvenlik taraması temiz. Bulunan hatalar: Kasa bakiyesinin devirsiz eksiye düşmesi, 2B doldurmada yalnız ilk sütunun denetlenmesi, ÇAPRAZEŞLEŞTİR alıştırmasında elle yazılan sabitin yakalanmaması (varyantsız yapıldı).
 - **2026-11-27 · 0.9.0** Bilengo, Momentum Plus ve eğitmen siteleriyle beşinci karşılaştırma (§9.z, §5.22): 6 yeni ders (10.5–10.8, 20.9, 21.10); pivot motoruna fark, % fark, değişen toplam, % değişen toplam, sıra, değere göre sıralama ve İlk N; grafik motoruna waffle, iki uç vurgu (çizgi dahil) ve renk eşiği. Toplam 167 ders, 607 alıştırma. Bulunan hata: ders kitaplarında NUMBERVALUE, WORKDAY.INTL, NETWORKDAYS.INTL, FORMULATEXT `_xlfn.` öneksiz yazılıyordu. Testler 221, LibreOffice 291/291, güvenlik taraması temiz.
 - **2026-12-22 · 0.9.2** Gerçek veriyle sınama: internetten 617 Excel dosyası, 8.578 formül; sonucu Excel'in kendi sakladığı değerle karşılaştırıldı. **Ders:** Müfredattan seçilen işlev listesi gerçek dosyada geçen işlevleri kapsamıyordu (LN, LOG, ÜS, eski adlı STDSAPMA/VAR ailesi eksikti; eklendi). İkinci bulgu: ETOPLA'da tanımsız ad 0 veriyordu, Excel #AD? verir. Sessiz sıfır hatadan kötüdür, çünkü kullanıcı yazım yanlışını göremez. **Mülakat sorusu:** "Kendi yazdığın formül motorunun doğru olduğunu nereden biliyorsun?" Üç bağımsız kaynak: LibreOffice (300 formül), gerçek Excel'de örneklem ve başkalarının dosyalarında Excel'in sakladığı sonuçlar.
+- **2026-12-24 · 0.9.3** Sınır değeri denemesi (`motor/esik.js`), denenerek bulunan hata nedeni, seviye testi ve son dersin yedekle taşınması, EĞERSAY ailesinde metin saklanan numara. Belge `docs/PROJE_REHBERI.md`'den `docs/PROJE.md`'ye taşındı; gerçek Excel örneklemleri §7'ye alındı; değiştirme haritası, sorun giderme, ölçülmüş sayılar ve sözlük eklendi. **Ders:** her görevin çözümünün geçmesi yetmez; "en sık yapılan yanlış da kalıyor mu?" sorusunun kendi testi olmalı.
 
 ## Ortak gezinme (24 Aralık 2026)
 

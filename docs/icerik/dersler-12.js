@@ -1,4 +1,4 @@
-// Bilengo ve Momentum Plus pivot/grafik kurslarıyla karşılaştırmada eksik çıkan konular (0.9.0). Ayrıntı: PROJE_REHBERI §9.z.
+// Bilengo ve Momentum Plus pivot/grafik kurslarıyla karşılaştırmada eksik çıkan konular (0.9.0). Ayrıntı: PROJE §9.z.
 const S = `Satışlar`;
 const sec = (id, soru, secenekler, dogru, aciklama, yanlisAciklama) => ({ id, tur: `secmeli`, soru, secenekler, dogru, aciklama, yanlisAciklama });
 const AYLIK = { satir: `Tarih`, grupla: { Tarih: `ay` }, degerler: [{ alan: `Adet`, ozet: `toplam` }] };

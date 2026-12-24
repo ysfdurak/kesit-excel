@@ -189,6 +189,9 @@ export function olcut(k) {
   if (hedef != null) {
     const sayisal = typeof hedef === 'number';
     return v => {
+      // Ölçüt METİN olarak "102" ise Excel, metin saklanan "102" hücresini de eşit sayar (müşteri no, barkod). Önceden sayılmıyordu:
+      // m9-d2'de yinelenen müşteri hiç bulunmuyor, çözüm hep boş veriyordu (24 Aralık 2026). LibreOffice de böyle sayar.
+      if (sayisal && typeof v === 'string' && (op === '=' || op === '<>') && /^\s*[+-]?\d[\d.,]*\s*$/.test(v)) return (sayiMetin(v) === hedef) === (op === '=');
       if (sayisal ? typeof v !== 'number' : typeof v !== 'boolean') return op === '<>';
       const c = karsilastir(v, hedef);
       return op === '=' ? c === 0 : op === '<>' ? c !== 0 : op === '<' ? c < 0 : op === '>' ? c > 0 : op === '<=' ? c <= 0 : c >= 0;

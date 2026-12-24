@@ -13,6 +13,7 @@ import { sorguCalistir, hucreHatali } from './sorgu.js';
 import { makroCalistir } from './vba.js';
 import { grafikDenetle, aralikVerisi, pivotVerisi } from './grafik.js';
 import { kosulluUygula, gorunumOzeti } from './kosullu.js';
+import { esigeEsitle, isaretCevir, dolarDenemeleri, okunanHucreler } from './esik.js';
 
 
 // Tohumlu rastgele (mulberry32): aynı tohum aynı varyantı verir, testler tekrarlanabilir.
@@ -60,6 +61,13 @@ export function varyant(tablo, tohum = 7, { sabit = [], uzat = false } = {}) {
   // Makrolar için veri uzar: "For r = 2 To 241" gibi sabit son satır, eklenen satırları atlar ve yakalanır
   if (uzat) { const ek = Math.max(3, Math.ceil(n * 0.1)); for (let i = 0; i < ek; i++) kalan.push(kalan[Math.floor(r() * kalan.length)].slice()); }
   return { ...tablo, satirlar: kalan };
+}
+
+// Makro kodundan eşik okunamaz; görev yazarı esikler: [{ sutun, deger }] ile söyler: gizli kopyada birkaç satır tam o değere eşitlenir.
+function esikliVaryant(t, a, secenek) {
+  const v = varyant(t, a.tohum ?? 11, { sabit: a.sabitSutunlar || [], ...secenek });
+  (a.esikler || []).forEach((e, i) => { const c = t.basliklar.indexOf(e.sutun); for (let r = i; r < v.satirlar.length; r += 40) v.satirlar[r][c] = e.deger; });
+  return v;
 }
 
 function kitapKur(alistirma, tablolar) {
@@ -128,6 +136,7 @@ export function formulDenetle(alistirma, tablolar, ogrenciFormul) {
   }
   return { ...son, mesaj: `Doğru. Formül denetimin ${alistirma.durumlar.length} farklı seçiminde ve gizli denemede doğru sonuç verdi.` };
 }
+const ESIK_ILETISI = 'Fark tam sınır değerinde: soruda sınırın kendisi dahil mi? "Ve üstü", "en az" için >=; "den büyük" için > (altında da <= ve <).';
 function formulDenetleTek(alistirma, tablolar, ogrenciFormul) {
   const sayfa = alistirma.sayfa, hedef = alistirma.hedef;
   const f = String(ogrenciFormul || '').trim();
@@ -142,16 +151,36 @@ function formulDenetleTek(alistirma, tablolar, ogrenciFormul) {
   const deneme = tabs => {
     const ko = kitapKur(alistirma, tabs), kc = kitapKur(alistirma, tabs);
     yerlestir(ko, sayfa, hedef, f, alistirma.ikiYon); yerlestir(kc, sayfa, hedef, alistirma.cozum, alistirma.ikiYon);
-    return { o: oku(ko, sayfa, hedef, alistirma.okunan), c: oku(kc, sayfa, hedef, alistirma.okunan) };
+    return { ko, o: oku(ko, sayfa, hedef, alistirma.okunan), c: oku(kc, sayfa, hedef, alistirma.okunan) };
+  };
+  const farkBul = g => { for (let i = 0; i < g.o.length; i++) for (let j = 0; j < g.o[i].length; j++) if (!esit(g.o[i][j], g.c[i][j])) return { i, j }; return null; };
+  const deger = (v, c) => goster(v) === '' ? '(boş)' : goster(v, (c && tablolar[sayfa]?.bicim?.[c - 1]) || null);
+  // İlk farklı hücre, o satırdaki girdilerle (J4 = 0,15): öğrenci sınır değerini kendi gözüyle görsün
+  const farkYaz = (g, fark) => {
+    const al = alanCoz(alistirma.okunan || (hedef.includes(':') ? hedef : hedef + ':' + hedef));
+    const girdi = hedef.includes(':') && !alistirma.okunan ? okunanHucreler(f, fark.i, fark.j).slice(0, 3).map(x => `${adres(x.r, x.c)} = ${deger(g.ko.hucre(sayfa, x.r, x.c), x.c)}`).join(', ') : '';
+    return `İlk fark ${adres(al.r1 + fark.i, al.c1 + fark.j)} hücresinde${girdi ? ` (${girdi})` : ''}: sizin sonucunuz ${deger(g.o[fark.i][fark.j])}, beklenen ${deger(g.c[fark.i][fark.j])}.`;
+  };
+  // Yanlış sonucun nedeni tahmin edilmez, denenir: işareti ya da $'ı değiştirilmiş yazım beklenen sonucu veriyorsa neden odur
+  const tutar = (yeni, tabs, beklenen) => { const k = kitapKur(alistirma, tabs); yerlestir(k, sayfa, hedef, yeni, alistirma.ikiYon); return izgaraEsit(oku(k, sayfa, hedef, alistirma.okunan), beklenen); };
+  const nedenBul = (form, fark, tabs, beklenen) => {
+    const son = Date.now() + 1000, vakit = () => Date.now() < son;   // ağır formülde (iç içe dizi) sayfa donmasın: bulunamazsa neden söylenmez
+    if (isaretCevir(form).some(x => vakit() && tutar(x, tabs, beklenen))) return ESIK_ILETISI;
+    if (!hedef.includes(':') || !fark || (!fark.i && !fark.j)) return '';
+    const d = dolarDenemeleri(form, alistirma.ikiYon).find(x => vakit() && tutar(x.formul, tabs, beklenen));
+    if (d) return `İlk hücre doğru, ötekiler yanlış: formül kopyalanınca başvuru doğru kaymıyor. $ işaretlerine bakın: ${d.degisen.map(([e, y]) => `${e} yerine ${y}`).join(', ')} (F4 ile değiştirilir).`;
+    // Birden çok hata varsa: aşağı kayan bir veri aralığı, çözümde sabitken görünür bir $ eksiğidir
+    const kayan = x => { try { return belirtec(x.replace(/^=/, '')).find(t => t.t === 'ref' && t.tip === 'alan' && !t.ar1 && !t.ar2); } catch { return null; } };
+    const kay = kayan(form); return kay && !kayan(alistirma.cozum) ? `Ayrıca ${adres(kay.r1, kay.c1)}:${adres(kay.r2, kay.c2)} aralığı aşağı kopyalanınca kayıyor; $ ile sabitleyin (F4).` : '';
   };
   const g = deneme(tablolar);
   if (!izgaraEsit(g.o, g.c)) {
     const ilk = g.o.flat().find(hataMi);
-    const fark = (() => { for (let i = 0; i < g.o.length; i++) for (let j = 0; j < g.o[i].length; j++) if (!esit(g.o[i][j], g.c[i][j])) return { i, j }; return null; })();
+    const fark = farkBul(g);
     let mesaj = ilk ? `Formül ${goster(ilk)} hatası veriyor. ${HATA_ACIKLAMA[ilk.kod] || ''}` : 'Sonuç beklenenle aynı değil.';
     const tek = g.o.length === 1 && g.o[0].length === 1;
-    if (!ilk && fark) mesaj += tek ? ` Sizin sonucunuz ${goster(g.o[0][0])}, beklenen ${goster(g.c[0][0])}.` : ` İlk fark ${(() => { const al = alanCoz(alistirma.okunan || (hedef.includes(':') ? hedef : hedef + ':' + hedef)); return adres(al.r1 + fark.i, al.c1 + fark.j); })()} hücresinde: sizin sonucunuz ${goster(g.o[fark.i][fark.j])}, beklenen ${goster(g.c[fark.i][fark.j])}.`;
-    if (!ilk && hedef.includes(':') && g.o[0] && esit(g.o[0][0], g.c[0][0])) mesaj += ' İlk satır doğru, aşağıdakiler yanlış: formül aşağı kopyalanınca başvurular doğru kaymıyor. $ işaretlerine bakın (eksik ya da gereksiz $; F4 ile değiştirilir).';
+    if (!ilk && fark) mesaj += tek ? ` Sizin sonucunuz ${deger(g.o[0][0])}, beklenen ${deger(g.c[0][0])}.` : ' ' + farkYaz(g, fark);
+    const neden = nedenBul(f, fark, tablolar, g.c); if (neden) mesaj += ' ' + neden;
     return { tamam: false, mesaj, ipucu: alistirma.ipuclari?.[0], sizin: g.o, beklenen: g.c };
   }
   // Gizli varyant: aynı yapı, farklı sayılar
@@ -162,6 +191,17 @@ function formulDenetleTek(alistirma, tablolar, ogrenciFormul) {
     return { tamam: false, gizli: true, mesaj: sabitYazilmis
       ? 'Görünen veride sonuç tutuyor ama formülde hiç hücre başvurusu yok: sonucu elle yazmışsınız. Veri değişince yanlış kalır.'
       : 'Görünen veride sonuç tutuyor, ama aynı yapıda farklı sayılarla denediğimiz gizli tabloda tutmadı. Formül bu verinin bir özelliğine (satır sırası, belirli bir hücre, sabit sayı) dayanıyor olabilir.', ipucu: alistirma.ipuclari?.[1] || alistirma.ipuclari?.[0] };
+  }
+  // Eşik denemesi: gizli kopyanın bazı satırları tam eşiğe eşitlenir ("500 ve üstü" yerine "500'den büyük" yazan yakalansın)
+  if (tv[sayfa] !== tablolar[sayfa]) {
+    const es = esigeEsitle(alistirma, tv, kitapKur);
+    if (es.esikler.length) {
+      const te = { ...tv, [sayfa]: es.tablo }, e = deneme(te);
+      if (!izgaraEsit(e.o, e.c)) {
+        const bic = x => { const b = (tablolar[sayfa].bicim || [])[tablolar[sayfa].basliklar.indexOf(x.sutun)]; return `${x.sutun} = ${goster(x.deger, b || null)}`; };
+        return { tamam: false, gizli: true, esik: true, mesaj: `Görünen veride sonuç tutuyor, ama tam sınırdaki satırları da olan gizli tabloda (${es.esikler.map(bic).join(', ')}) tutmadı. ${isaretCevir(f).some(x => tutar(x, te, e.c)) ? ESIK_ILETISI : (e.o.length > 1 ? farkYaz(e, farkBul(e)) + ' ' : '') + 'Sınır değerini ve karşılaştırmayı kontrol edin.'}`, ipucu: alistirma.ipuclari?.[1] || alistirma.ipuclari?.[0] };
+      }
+    }
   }
   const notlar = [];
   if (alistirma.cozum && formulBilgisi(alistirma.cozum).islevler.length && !bilgi.islevler.length && bilgi.basvuru) notlar.push('Sonuç doğru. İşlevsiz yazdığınız bu formül uzun listelerde zorlaşır; çözümdeki işleve de bakın.');
@@ -223,7 +263,7 @@ export function makroDenetle(alistirma, tablolar, kod) {
   const g = karsilastir(tablolar);
   if (!g.tamam) return { ...g, ipucu: alistirma.ipuclari?.[0] };
   if (!alistirma.varyantsiz) {
-    const tv = Object.fromEntries(Object.entries(tablolar).map(([ad, t]) => [ad, t.basliklar && !t.ham && ad === alistirma.sayfa ? varyant(t, alistirma.tohum ?? 11, { sabit: alistirma.sabitSutunlar || [], uzat: true }) : t]));
+    const tv = Object.fromEntries(Object.entries(tablolar).map(([ad, t]) => [ad, t.basliklar && !t.ham && ad === alistirma.sayfa ? esikliVaryant(t, alistirma, { uzat: true }) : t]));
     const v = karsilastir(tv);
     if (!v.tamam) return { tamam: false, gizli: true, mesaj: 'Görünen veride doğru çalıştı ama satır sayısı ve değerleri farklı gizli bir kopyada tutmadı. Son satırı sabit yazmış olabilirsiniz (241 yerine Cells(Rows.Count, 1).End(xlUp).Row kullanın) ya da sonucu elle yazmış olabilirsiniz. ' + v.mesaj, ipucu: alistirma.ipuclari?.[1] || alistirma.ipuclari?.[0] };
   }
