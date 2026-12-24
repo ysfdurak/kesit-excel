@@ -35,8 +35,13 @@ test('kayıt yazılamayınca beş Kesit\'te aynı ileti bir kez yayınlanır', a
   D.taslakYaz('m3-d1', 'a1', 'x'.repeat(19000));
   for (let i = 0; i < 12; i++) D.taslakYaz('m3-d' + (i + 2), 'a1', 'y'.repeat(19000));
   await bekle(500);
-  assert.equal(olaylar.filter(e => e.type === 'kesit-kayit-hatasi').length, 1);
-  assert.equal(olaylar[0].detail, D.KAYIT_YAZILAMADI);
+  // Kota taslaklar yüzünden dolduysa (KGH-05): taslaklar bırakılır, ilerleme yazılır ve bu bir kez söylenir
+  const ileti = () => olaylar.filter(e => e.type === 'kesit-kayit-hatasi').map(e => e.detail);
+  assert.equal(ileti().length, 1); assert.match(ileti()[0], /ilerlemen kaydedildi/); assert.deepEqual(JSON.parse(depo.get('kesit-excel-v1')).taslak, {});
+  // Depo hiç yazmıyorsa beş Kesit'teki ortak ileti, art arda denemede yine bir kez
+  const yaz = localStorage.setItem; localStorage.setItem = () => { const e = new Error('kapalı'); e.name = 'SecurityError'; throw e; };
+  D.sonDers('m1-d1'); D.sonDers('m1-d2'); localStorage.setItem = yaz;
+  assert.equal(ileti().length, 2); assert.equal(ileti()[1], D.KAYIT_YAZILAMADI);
 });
 
 test('alt menü: Excel · Yolum · Dersler · Pratik · Menü (öbür Kesit\'lerle aynı)', () => {

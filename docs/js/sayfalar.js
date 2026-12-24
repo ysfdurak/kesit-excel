@@ -12,7 +12,7 @@ import { Kitap } from '../motor/kitap.js';
 import { ISLEVLER } from '../motor/islevler.js';
 import { pivot } from '../motor/pivot.js';
 import { alanCoz, adresCoz, EN_TR } from '../motor/formul.js';
-import { formulDenetle, pivotDenetle, sorguDenetle, makroDenetle, grafikAlistirmaDenetle, kosulluDenetle, panoDenetle, kitapKur as denetciKitap, gelismisFiltreDenetle, birlestirDenetle, dogrulamaDenetle, bicimDenetle, hucreBulDenetle, sayiDenetle, hedefAraDenetle, veriTablosuDenetle, cozucuDenetle, adDenetle } from '../motor/denetci.js';
+import { gizliKopya, formulDenetle, pivotDenetle, sorguDenetle, makroDenetle, grafikAlistirmaDenetle, kosulluDenetle, panoDenetle, kitapKur as denetciKitap, gelismisFiltreDenetle, birlestirDenetle, dogrulamaDenetle, bicimDenetle, hucreBulDenetle, sayiDenetle, hedefAraDenetle, veriTablosuDenetle, cozucuDenetle, adDenetle } from '../motor/denetci.js';
 import { DogrulamaAlani, BicimAlani, HedefAraAlani, VeriTablosuAlani, SenaryoAlani, CozucuAlani, GelismisFiltreAlani, BirlestirAlani } from './model-ui.js';
 import { aralikVerisi, grafikCiz as grafikCizMotor } from '../motor/grafik.js';
 import { sorguCalistir } from '../motor/sorgu.js';
@@ -50,8 +50,8 @@ const seviyeKod = s => h('span', { sinif: 'level-code ' + s }, { temel: 'TEMEL',
 
 /* ---------------------------------------------------------------- ortak: çalışma kitabı */
 // Denetçiyle aynı kitap: hazırlık hücreleri, Ad Yöneticisi adları ve sayfaya yerleşmiş özet tablolar (ÖZETVERİAL)
-function kitapKur(hazirlik, sayfa, a = {}) {
-  const k = denetciKitap({ sayfa, hazirlik, adlar: a.adlar, pivotlar: a.pivotlar }, SAYFALAR);
+function kitapKur(hazirlik, sayfa, a = {}, tablolar = SAYFALAR) {
+  const k = denetciKitap({ sayfa, hazirlik, adlar: a.adlar, pivotlar: a.pivotlar }, tablolar);
   k.hesapla(); return k;
 }
 // Formül alıştırması ve örneğine ek parçalar: form denetimleri (bağlı hücre), grafik önizleme, Ad Yöneticisi listesi
@@ -115,6 +115,7 @@ export function anaSayfa(main) {
       h('div.today.article', {}, h('h3', {}, 'Bugün'),
         h('div.kpis', {}, h('div', {}, h('strong', {}, biten), h('small', {}, `/ ${DERSLER.length} ders`)), h('div', {}, h('strong', {}, alSay), h('small', {}, `/ ${ALISTIRMA_SAYISI} alıştırma`)), h('div', {}, h('strong', {}, d.seviye ? modulBul(d.seviye)?.no ?? '–' : '–'), h('small', {}, 'önerilen modül'))),
         devam ? h('a.continue', { href: '#ders/' + devam.id }, h('span.check', { sinif: D.dersBitti(devam.id) ? 'done' : '' }, D.dersBitti(devam.id) ? '✓' : '▸'), h('span', {}, h('b', {}, devam.baslik), h('small', {}, `Modül ${modulBul(devam.modul).no} · ${devam.sure} dk`))) : null,
+        D.tekrarBekleyen().length ? h('a.continue.tekrar-kart', { href: '#tekrar' }, h('span.check', {}, '↻'), h('span', {}, h('b', {}, `${D.tekrarBekleyen().length} tekrar bekliyor`), h('small', {}, 'Çözdüklerin aralıklı olarak yeniden sorulur'))) : null,
         h('p', {}, rol ? `Öğrenme yolun: ${rol.ad}. ${rol.dersler.filter(id => D.dersBitti(id)).length}/${rol.dersler.length} ders tamam.` : 'Bir rol seçersen sana uygun ders sırasını gösteririz.'),
         link('yol', rol ? 'Yolumu göster' : 'Rol seç', 'text-link'))),
     h('div.section-head', {}, h('h2', {}, 'Nasıl öğrenilir'), h('p.muted', {}, 'Her ders aynı dört adımı izler.')),
@@ -242,9 +243,10 @@ function ornekCiz(d) {
   return [h('p', {}, bicimli(o.aciklama)), h('p.small-note.muted', {}, `Sayfa: ${o.sayfa}. ${hedefAd} hücresindeki formülü değiştirip deneyebilirsin; renkli hücreler formülün baktığı yerlerdir.`), ...formulEkleri(o, k, iz), iz.el];
 }
 
-function alistirmaCiz(d, a, i) {
+/* tekrar: { sonuc(r), etiket } — Tekrar bölümünde aynı alıştırma: taslak yazılmaz, ilerleme değişmez, formül sorusu gizli kopya verisiyle gelir */
+function alistirmaCiz(d, a, i, tekrar = null) {
   const kutu = h('div.question.alistirma', { id: `al-${d.id}-${a.id}` });
-  const durumEt = h('span.durum', {}, D.alistirmaBitti(d.id, a.id) ? '✓ Çözüldü' : '');
+  const durumEt = h('span.durum', {}, tekrar ? '' : D.alistirmaBitti(d.id, a.id) ? '✓ Çözüldü' : '');
   const geri = h('div.feedback', { 'aria-live': 'polite', hidden: true });
   const ipucuKutu = h('div.ipucu-kutu');
   let deneme = 0, alan;
@@ -252,6 +254,7 @@ function alistirmaCiz(d, a, i) {
     geri.hidden = false; geri.className = 'feedback ' + (r.tamam ? 'good' : 'bad'); yerlestir(temizle(geri), h('p', {}, r.mesaj));
     if (r.notlar) for (const n of r.notlar) yerlestir(geri, h('p.small-note', {}, n));
     if (r.m) yerlestir(geri, h('details', {}, h('summary', {}, 'Sorgunun M kodu'), h('pre', {}, r.m)));
+    if (tekrar) { if (!r.bos) tekrar.sonuc(r.tamam); if (!r.tamam && !r.bos) { deneme++; ipucuGuncelle(); } if (r.tamam) kutu.classList.add('cozuldu'); return; }
     if (r.tamam) { D.alistirmaTamam(d.id, a.id); durumEt.textContent = '✓ Çözüldü'; kutu.classList.add('cozuldu'); if (d.alistirmalar.every(x => D.alistirmaBitti(d.id, x.id))) { D.dersTamamla(d.id); bildir('Ders tamamlandı: ' + d.baslik, 'iyi'); } }
     else { deneme++; ipucuGuncelle(); }
   };
@@ -266,30 +269,61 @@ function alistirmaCiz(d, a, i) {
     const p = new PivotAlani({ tablo: SAYFALAR[a.sayfa], sayfaAd: a.sayfa }); alan = p.el;
     denetle = () => sonuc(pivotDenetle(a, SAYFALAR, p.yapi));
   } else if (YENI_TURLER[a.tur]) {
-    const y = YENI_TURLER[a.tur](a, false, d); alan = y.el;
+    const y = YENI_TURLER[a.tur](a, false, tekrar ? null : d); alan = y.el;
     denetle = () => sonuc(y.denetle());
   } else if (a.tur === 'sorgu') {
     const q = new SorguAlani({ kaynakAd: a.sayfa, kaynak: SAYFALAR[a.sayfa], kaynaklar: SAYFALAR }); alan = q.el;
     denetle = () => sonuc(sorguDenetle(a, SAYFALAR, q.adimlar));
   } else {
-    const k = kitapKur(a.hazirlik, a.sayfa, a);
+    // Tekrarda sayılar her gün değişir: önceki cevabı hatırlamak yetmez, formülü yeniden kurmak gerekir
+    const veri = tekrar ? gizliKopya(a, SAYFALAR, tekrarTohumu(d.id + a.id)) : SAYFALAR;
+    const k = kitapKur(a.hazirlik, a.sayfa, a, veri);
     const { R, C } = boyut(a.sayfa, a.hedef, a.okunan, a.grafik?.alan, ...Object.keys(a.hazirlik || {}));
     const hd = alanCoz(a.hedef.includes(':') ? a.hedef : a.hedef + ':' + a.hedef);
     // Taslak (karar 19 Aralık 2026): hedef hücreye yazılan formül yenilemede ve ders değişince durur
-    const fTaslak = D.taslakAl(d.id, a.id);
+    const fTaslak = tekrar ? null : D.taslakAl(d.id, a.id);
     if (fTaslak != null) { try { k.yaz(a.sayfa, { r: hd.r1, c: hd.c1 }, fTaslak); k.hesapla(); } catch { /* bozuk taslak: başlangıç hâli */ } }
     const iz = new Izgara({ kitap: k, sayfa: a.sayfa, satirSayisi: R, sutunSayisi: C, bicimler: bicimler(a.sayfa), hedef: a.hedef, okunan: a.okunan, hedefBicim: a.bicim, ilkSecim: a.hedef.split(':')[0],
       duzenlenebilir: (r, c) => r >= hd.r1 && r <= hd.r2 && c >= hd.c1 && c <= hd.c2, denetim: !!a.denetimAraci, ozelBicim: a.ozelBicim });
-    { const onceki = iz.s.onDegis; iz.s.onDegis = () => { if (onceki) onceki(); const f = k.icerik(a.sayfa, hd.r1, hd.c1); D.taslakYaz(d.id, a.id, f == null ? '' : String(f)); }; }
+    if (!tekrar) { const onceki = iz.s.onDegis; iz.s.onDegis = () => { if (onceki) onceki(); const f = k.icerik(a.sayfa, hd.r1, hd.c1); D.taslakYaz(d.id, a.id, f == null ? '' : String(f)); }; }
     alan = h('div', {}, ...formulEkleri(a, k, iz), iz.el);
-    denetle = () => { const f = k.icerik(a.sayfa, hd.r1, hd.c1); sonuc(formulDenetle(a, SAYFALAR, typeof f === 'string' ? f : f == null ? '' : String(f))); };
+    denetle = () => { const f = k.icerik(a.sayfa, hd.r1, hd.c1); sonuc(formulDenetle(a, veri, typeof f === 'string' ? f : f == null ? '' : String(f))); };
   }
-  yerlestir(kutu, h('div.al-bas', {}, h('span.eyebrow', {}, `ALIŞTIRMA ${i + 1}${TUR_ETIKET[a.tur] ? ' · ' + TUR_ETIKET[a.tur] : ''}`), durumEt), h('h3', {}, bicimli(a.soru)),
+  yerlestir(kutu, h('div.al-bas', {}, h('span.eyebrow', {}, `${tekrar ? 'TEKRAR' : 'ALIŞTIRMA ' + (i + 1)}${TUR_ETIKET[a.tur] ? ' · ' + TUR_ETIKET[a.tur] : ''}`), durumEt), h('h3', {}, bicimli(a.soru)),
     // Karar 19 Aralık 2026: not soru metninin hemen altında belirgin durur (soluk küçük yazı değil); işlev adları ayrı vurgulu
     a.gerekli ? h('p.islev-notu', {}, h('strong', {}, 'Kullanılacak işlev:'), ' ', a.gerekli.map((g, j) => [j ? ', ' : null, h('code', {}, EN_TR[g] || g)])) : null,
     alan, h('div.btn-row', {}, h('button.btn.primary', { type: 'button', on: { click: () => denetle() } }, 'Kontrol et')), geri, ipucuKutu);
-  if (D.alistirmaBitti(d.id, a.id)) kutu.classList.add('cozuldu');
+  if (!tekrar && D.alistirmaBitti(d.id, a.id)) kutu.classList.add('cozuldu');
   return kutu;
+}
+
+/* ---------------------------------------------------------------- tekrar (KEX-05): 1, 3, 7, 16, 35 gün; kural kesit-tekrar.js'te, beş Kesit'te aynı */
+function tekrarTohumu(k) { let t = 0; for (const c of k + globalThis.KESIT_TEKRAR.gun()) t = Math.imul(t ^ c.codePointAt(0), 16777619) >>> 0; return t % 100000 + 100; }
+const tarihTR = g => g.split('-').reverse().join('.');
+const tekrarBul = k => { const [ders, al] = k.split('/'), d = dersBul(ders), i = d ? d.alistirmalar.findIndex(a => a.id === al) : -1; return i < 0 ? null : { d, a: d.alistirmalar[i], i }; };
+const soruMetni = a => { const t = String(a.soru).replace(/\*\*/g, ''); return t.length > 130 ? t.slice(0, 130).replace(/\s+\S*$/, '') + '…' : t; };
+export function tekrarSayfasi(main, ders, al) {
+  if (ders && al && tekrarBul(ders + '/' + al)) { tekrarSorusu(main, ders + '/' + al); return; }
+  const bekleyen = D.tekrarBekleyen(), takip = D.tekrarSayi(), yakin = D.tekrarYaklasan(5);
+  const satir = (k, sag) => { const x = tekrarBul(k); return h('a.tekrar-satir', { href: '#tekrar/' + k }, h('span', {}, h('small.muted', {}, x.d.baslik), h('b', {}, soruMetni(x.a))), sag ? h('span.durum', {}, sag) : null); };
+  yerlestir(main, baslikBlok('ÖĞRENME ALANIN', 'Tekrar', 'Çözdüğün her alıştırma 1, 3, 7, 16 ve 35 gün sonra yeniden gelir. Doğru çözersen aralık uzar, yanlış yaparsan ertesi gün yeniden sorulur. Formül sorularında tablodaki sayılar her gün değişir.'),
+    h('div.stats', {}, [[bekleyen.length, 'bugün bekleyen'], [takip, 'takipteki alıştırma'], [D.tekrarKalici(), 'kalıcı hâle gelen (16+ gün)']].map(([n, t]) => h('div.stat', {}, h('strong', {}, n), h('small', {}, t)))),
+    !takip ? h('div.article', {}, h('h2', {}, 'Henüz tekrar yok'), h('p', {}, 'Bir alıştırma çözdüğünde ertesi gün burada karşına çıkar.'), link('dersler', 'Derslere git', 'btn primary'))
+      : !bekleyen.length ? h('div.article', {}, h('h2', {}, 'Bugünlük tekrar yok'), h('p', {}, `Sıradaki tekrar: ${tarihTR(yakin[0].gun)}.`), link('dersler', 'Yeni bir derse geç', 'btn primary'))
+        : [h('div.btn-row', {}, link('tekrar/' + bekleyen[0], `Tekrara başla (${bekleyen.length})`, 'btn primary')), h('div.article.tekrar-liste', {}, bekleyen.slice(0, 30).map(k => satir(k))), bekleyen.length > 30 ? h('p.muted', {}, `${bekleyen.length - 30} alıştırma daha bekliyor.`) : null],
+    yakin.length ? [h('h2', {}, 'Yaklaşanlar'), h('div.article.tekrar-liste', {}, yakin.map(x => satir(x.k, tarihTR(x.gun))))] : null);
+}
+function tekrarSorusu(main, k) {
+  const { d, a, i } = tekrarBul(k); let ilk = true;
+  const alt = h('div.tekrar-sonuc', { 'aria-live': 'polite' });
+  const sonuc = tamam => {
+    if (ilk) { ilk = false; const g = D.tekrarIsaretle(k, tamam); alt.dataset.metin = tamam ? `Sonraki tekrar ${g} gün sonra.` : 'Bu alıştırma yarın yeniden sorulacak.'; }
+    if (!tamam) { yerlestir(temizle(alt), h('p', {}, alt.dataset.metin + ' Şimdi doğrusunu bulmayı dene.')); return; }
+    const kalan = D.tekrarBekleyen().filter(x => x !== k);
+    yerlestir(temizle(alt), h('p', {}, h('b', {}, alt.dataset.metin)), kalan.length ? link('tekrar/' + kalan[0], `Sonraki tekrar (${kalan.length} kaldı)`, 'btn primary') : link('tekrar', 'Bugünlük bitti: Tekrar sayfası', 'btn primary'));
+  };
+  yerlestir(main, h('p', {}, h('a.text-link', { href: '#tekrar' }, '← Tekrar'), ' · ', h('a.text-link', { href: '#ders/' + d.id }, 'Derse git')), h('h1', {}, d.baslik),
+    a.tur ? null : h('p.small-note.muted', {}, 'Tablodaki sayılar dersteki tablodan farklı; formül mantığı aynı.'), alistirmaCiz(d, a, i, { sonuc }), alt);
 }
 
 /* ---------------------------------------------------------------- atölyeler */
@@ -382,8 +416,8 @@ export function mulakatSayfasi(main) {
 export function ilerlemeSayfasi(main) {
   const d = D.durum(), biten = DERSLER.filter(x => D.dersBitti(x.id)).length;
   const dosya = h('input', { type: 'file', id: 'yedek-dosya', accept: 'application/json,.json', hidden: true });
-  dosya.addEventListener('change', async () => { const f = dosya.files[0]; if (!f) return; if (f.size > 200000) { bildir('Dosya çok büyük.'); return; } try { D.iceAl(await f.text()); bildir('İlerleme geri yüklendi.', 'iyi'); location.hash = '#ilerleme?' + Date.now(); } catch (e) { bildir(e.message); } });
-  const indir = () => { const b = new Blob([D.disaAktar()], { type: 'application/json' }); const u = URL.createObjectURL(b); const a = h('a', { href: u, download: 'kesit-excel-ilerleme.json' }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); };
+  dosya.addEventListener('change', async () => { const f = dosya.files[0]; if (!f) return; if (f.size > 5e6) { bildir('Dosya çok büyük: 5 MB\'ı geçen dosya Kesit Excel yedeği olamaz.'); return; } try { D.iceAl(await f.text()); bildir('İlerleme geri yüklendi.', 'iyi'); location.hash = '#ilerleme?' + Date.now(); } catch (e) { bildir(e.message); } });
+  const indir = () => D.yedekIndir();
   yerlestir(main, baslikBlok('İLERLEMEM', `${biten}/${DERSLER.length} ders tamam`, 'İlerleme bu tarayıcıda saklanır. Başka cihaza taşımak için yedeği indirip orada geri yükle.'),
     h('div.stats', {}, MODULLER.map(m => { const ds = modulDersleri(m.id); const b = ds.filter(x => D.dersBitti(x.id)).length; return h('a.stat', { href: '#dersler/' + m.id }, h('strong', {}, `${b}/${ds.length}`), h('small', {}, `${m.no}. ${m.baslik}`)); })),
     h('div.btn-row', {}, h('button.btn', { type: 'button', on: { click: indir } }, 'Yedeği indir'), h('button.btn', { type: 'button', on: { click: () => dosya.click() } }, 'Yedekten geri yükle'), dosya,
@@ -479,7 +513,7 @@ const YENI_TURLER = {
   secmeli(a) {
     let secim = null; const ad = 'sc' + Math.random().toString(36).slice(2, 7);
     const el = h('fieldset.secmeli', {}, h('legend.sr-only', {}, a.soru), sikSirasi(a).map(i => h('label.secenek', {}, h('input', { type: 'radio', name: ad, value: String(i), on: { change: () => { secim = i; } } }), ' ', bicimli(a.secenekler[i]))));
-    return { el, denetle: () => secim == null ? { tamam: false, mesaj: 'Bir seçenek işaretle.' } : secim === a.dogru ? { tamam: true, mesaj: 'Doğru. ' + (a.aciklama || '') } : { tamam: false, mesaj: (a.yanlisAciklama?.[secim] || 'Bu seçenek değil.') } };
+    return { el, denetle: () => secim == null ? { tamam: false, bos: true, mesaj: 'Bir seçenek işaretle.' } : secim === a.dogru ? { tamam: true, mesaj: 'Doğru. ' + (a.aciklama || '') } : { tamam: false, mesaj: (a.yanlisAciklama?.[secim] || 'Bu seçenek değil.') } };
   },
 };
 // Model sayfasının ızgarası (salt okunur; araçlar hücreleri kendisi değiştirir)

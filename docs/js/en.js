@@ -1,5 +1,5 @@
 // ?lang=en ile açılınca: İngilizce kısa tanıtım ve menü etiketleri. Ders içeriği Türkçedir (Türkçe Excel öğretir).
-const EN = { home: 'Home', yol: 'Learning path', dersler: 'Lessons', atolye: 'Formula lab', pivot: 'PivotTable lab', sorgu: 'Power Query lab', gorsel: 'Charts and dashboards', makro: 'Macros (VBA)', islevler: 'Function guide', seviye: 'Placement test', hatalar: 'Common mistakes', mulakat: 'Interview prep', ilerleme: 'My progress', veri: 'Kesit datasets', hakkinda: 'About' };
+const EN = { home: 'Home', yol: 'Learning path', dersler: 'Lessons', atolye: 'Formula lab', pivot: 'PivotTable lab', sorgu: 'Power Query lab', gorsel: 'Charts and dashboards', makro: 'Macros (VBA)', islevler: 'Function guide', tekrar: 'Review', seviye: 'Placement test', hatalar: 'Common mistakes', mulakat: 'Interview prep', ilerleme: 'My progress', veri: 'Kesit datasets', hakkinda: 'About' };
 // Kesit ailesiyle ortak anahtar (kesit_lang, sessionStorage): merkez sayfada ya da başka bir Kesit uygulamasında açılan tur
 // aynı sekmede burada da sürer; ?lang=en açar, ?lang=tr kapatır.
 const aktif = (() => {

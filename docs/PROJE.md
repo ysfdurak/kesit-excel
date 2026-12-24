@@ -14,7 +14,7 @@
 | **Kimin için** | Excel'i işte kullanacak herkes; özellikle veri analisti, BI, operasyon/planlama, finans, BT iş analisti ve ofis rolleri. Kesit ailesinin (SQL, Power BI, Python, İstatistik) beşinci üyesi |
 | **Canlı** | https://kesit.ysfdurak.com/excel/ (15.12.2026'dan beri, öncesinde GitHub Pages; kök adres `docs/`'a yönlendirir) |
 | **Depo** | `ysfdurak/kesit-excel` |
-| **Durum** | 0.9.4 (24 Aralık 2026) · testler 246, LibreOffice karşılaştırması 300/300; gerçek Excel'de (LTSC İngilizce/Türkçe menü ve Türkçe web Excel 365) örneklem yapıldı (§7.x–7.z); 0.7.0–0.9.0 içeriği gerçek Excel'de henüz denenmedi (§5.20–5.22) |
+| **Durum** | 0.10.0 (24 Aralık 2026) · testler 252, LibreOffice karşılaştırması 300/300; gerçek Excel'de (LTSC İngilizce/Türkçe menü ve Türkçe web Excel 365) örneklem yapıldı (§7.x–7.z); 0.7.0–0.9.0 içeriği gerçek Excel'de henüz denenmedi (§5.20–5.22) |
 | **Sunucu** | Yok (Cloudflare Workers üzerinde statik yayın). VPS gerekmiyor; gerekçe §6 |
 
 **Tek cümle:** "Excel formülünü ezberletmek yerine Kesit verisinde yazdırıyor; cevabı gördüğünüz tabloda ve sayıları değiştirilmiş gizli bir kopyada denetleyip hatanın nedenini söylüyor."
@@ -637,7 +637,7 @@ Kullanıcı Microsoft hesabıyla web Excel'e girdi; boş bir kitapta (OneDrive'd
 
 | Ne | Sonuç | Nasıl ölçüldü |
 |---|---|---|
-| Otomatik test | 246 / 246 | `npm test`, 24 Aralık 2026 |
+| Otomatik test | 252 / 252 | `npm test`, 24 Aralık 2026 |
 | LibreOffice karşılaştırması | 300 / 300 (236 LibreOffice, 64 elle) | `python3 tools/lo_karsilastir.py`, 24 Aralık 2026 |
 | Gerçek dosyalarda formül | 617 Excel dosyası, 8.578 formül | 0.9.2 sürüm notu |
 | Bir cevabın denetlenmesi | ortanca 42 ms; görevlerin %95'inde 218 ms altında; en yavaşı 1,6 sn (m9-d7/a4) | Node'da 385 çözüm, 24 Aralık 2026, meşgul bir makinede; telefonda **[doğrulanacak]** |
@@ -1095,6 +1095,26 @@ C: Yanlış cevap örneklerini görevle birlikte yazardım. Makro görevlerinde 
 - **2026-12-22 · 0.9.2** Gerçek veriyle sınama: internetten 617 Excel dosyası, 8.578 formül; sonucu Excel'in kendi sakladığı değerle karşılaştırıldı. **Ders:** Müfredattan seçilen işlev listesi gerçek dosyada geçen işlevleri kapsamıyordu (LN, LOG, ÜS, eski adlı STDSAPMA/VAR ailesi eksikti; eklendi). İkinci bulgu: ETOPLA'da tanımsız ad 0 veriyordu, Excel #AD? verir. Sessiz sıfır hatadan kötüdür, çünkü kullanıcı yazım yanlışını göremez. **Mülakat sorusu:** "Kendi yazdığın formül motorunun doğru olduğunu nereden biliyorsun?" Üç bağımsız kaynak: LibreOffice (300 formül), gerçek Excel'de örneklem ve başkalarının dosyalarında Excel'in sakladığı sonuçlar.
 - **2026-12-24 · 0.9.3** Sınır değeri denemesi (`motor/esik.js`), denenerek bulunan hata nedeni, seviye testi ve son dersin yedekle taşınması, EĞERSAY ailesinde metin saklanan numara. Belge `docs/PROJE_REHBERI.md`'den `docs/PROJE.md`'ye taşındı; gerçek Excel örneklemleri §7'ye alındı; değiştirme haritası, sorun giderme, ölçülmüş sayılar ve sözlük eklendi. **Ders:** her görevin çözümünün geçmesi yetmez; "en sık yapılan yanlış da kalıyor mu?" sorusunun kendi testi olmalı.
 - **2026-12-24 · 0.9.4** Metin dili "sen" kipine geçti (KEX-06), 46 ipucu çözümü söylemek yerine yolu tarif ediyor (KEX-07), boş hücre okuma sayfayı baştan taramıyor (denetim yaklaşık 5 kat hızlı), telefonda üst çubukta uygulama adı (KGH-03). **Ders:** dil ve ipucu kuralı yazılı durunca yetmez; `tests/metin-dili.test.mjs` 38 dosyayı ve her görevin ipucunu her değişiklikte okur. **Yeni metin yazarken:** test "siz kipinde" derse dosya, satır ve sözcüğü söyler; yeni bir fiilin emir kipi listede yoksa `EMIR` kümesine eklenir.
+- **2026-12-24 · 0.10.0** Tekrar bölümü (KEX-05) ve ortak kayıt parçası (KGH-01, KGH-05). **Ders:** kaydetme kodunu değiştirirken en değerli test, eski sürümün kendi koduyla üretilmiş dolu bir kayıttır (`tests/veri/eski-kayit.json`).
+
+## Kayıt ve tekrar: beş Kesit'te ortak iki dosya (24 Aralık 2026)
+
+`docs/kesit-kayit.js` ve `docs/kesit-tekrar.js` beş uygulamada birebir aynıdır. Kaynakları ysfdurak.com deposunda `sablonlar/kesit-cekirdek/`; kopya elle değişmez, `tests/kesit-cekirdek.cjs` değişeni yakalar.
+
+**Neden?** "Kaydedildi deyip kaybetme" hatası üç uygulamada üç ayrı yerde çıkmıştı. Her depoda ayrı terazi olunca biri hep ayarsız kalır; ortak olan tek terazidir.
+
+| Ortak parça yapar | Uygulama (`js/durum.js`) verir |
+|---|---|
+| yazmayı dener, sonucu söyler, yer yoksa önce taslakları bırakır | kaydedilecek metin ve taslaksız hâli |
+| öbür sekmenin yazdığını dinler | iki kaydın nasıl birleşeceği |
+| kalıcı saklama ister, 30 günde bir yedek hatırlatır | ilerleme var mı, yedek nasıl iner |
+| 1-3-7-16-35 kuralı ve gün hesabı | hangi alıştırma var, nasıl gösterilir |
+
+**Tekrar nasıl çalışır?** Kayıtta `tekrar: { "m2-d6/a1": { b: 1, d: "2026-12-27", s: … } }` durur: kaçıncı aralık, hangi gün, son tekrarın zamanı. İlk deneme sayılır: yanlıştan sonra doğrusunu bulmak aralığı uzatmaz. Boş ya da yazımı bozuk formül yanlış sayılmaz. Soru, denetçinin gizli kopyasıyla gelir (`gizliKopya`); tohum güne bağlıdır, o yüzden sayılar her gün değişir.
+
+**Yanlış / doğru.** Yanlış: tekrar gününü UTC ile hesaplamak; Türkiye'de gece 01.00'de çözülen görev bir gün erken gelirdi. Doğru: gün kullanıcının saatinden okunur ve yaz saati geçişinde de atlamaz.
+
+**Mülakat sorusu:** "Beş uygulamanın kayıt kodunu birleştirirken kimsenin ilerlemesini kaybetmediğini nereden biliyorsun?" Eski sürümle 499 çözülmüş alıştırmalı kayıt ürettim; yeni sürümle açıp her dersi, zamanı ve taslağı tek tek karşılaştırdım. Kayıt biçimini değiştirmedim, yalnız yeni bir alan ekledim.
 
 ## Ortak gezinme (24 Aralık 2026)
 

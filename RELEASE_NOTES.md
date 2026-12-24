@@ -1,5 +1,11 @@
 # Sürüm notları
 
+## 0.10.0 · 24 Aralık 2026 (Tekrar)
+
+- **Tekrar bölümü:** çözdüğün her alıştırma 1, 3, 7, 16 ve 35 gün sonra yeniden gelir; yanlış yaptığın ertesi gün. Formül sorularında tablodaki sayılar her gün değişir. Önceden çözdüklerin günde on tane sıraya girer.
+- **İlerleme daha güvende:** tarayıcıdan kalıcı saklama istenir; kayıt alanı dolarsa önce taslaklar bırakılır, ilerleme yazılır; 30 gündür yedek alınmadıysa hatırlatılır.
+- **Büyük yedek yüklenebiliyor:** 200 KB'ı geçen yedek "Dosya çok büyük" deyip reddediliyordu.
+
 ## 0.9.4 · 24 Aralık 2026 (tek dil, düşündüren ipucu, donmayan denetim)
 
 - **Uygulama "sen" diye konuşuyor:** ders, görev, ipucu, denetim ve yapay zekâ aracı metinlerindeki 1.600'den fazla "yazın, seçersiniz" öteki dört Kesit gibi "yaz, seçersin" oldu.
