@@ -171,5 +171,6 @@
  "artik_izin": [
   "null"
  ],
- "_artik_izin_neden": "Power Query atölyesinde boş hücre M dilindeki gibi null gösterilir."
+ "_artik_izin_neden": "Power Query atölyesinde boş hücre M dilindeki gibi null gösterilir.",
+ "zaman": {"_aciklama": "Zaman matrisi: #b-hata dersin \"Sık hata\" bölümüdür (içerik), hata kutusu değil.", "hata_haric": "#b-hata"}
 }
