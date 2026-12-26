@@ -89,7 +89,9 @@
    "Q1": "Urun",
    "Q2": "Saat",
    "R1": "Urun",
-   "R2": "K"
+   "R2": "K",
+   "S1": "=\"7\"",
+   "S2": "=TRUE()"
   }
  },
  "lo": [
@@ -328,9 +330,37 @@
   "=LOOKUP(500,{100,300,600},{\"a\",\"b\",\"c\"})",
   "=LOOKUP(1500,C2:C9)",
   "=ROWS(TRANSPOSE(A1:F1))",
-  "=INDEX(TRANSPOSE(A1:C2),3,1)"
+  "=INDEX(TRANSPOSE(A1:C2),3,1)",
+  "=SUM(S1,1)",
+  "=SUM(S1)",
+  "=SUM(S1:S1,1)",
+  "=SUM(C2,S1,D2)",
+  "=AVERAGE(S1,1)",
+  "=MAX(S1,1)",
+  "=MIN(S1,10)",
+  "=PRODUCT(S1,2)",
+  "=COUNT(S1)",
+  "=COUNT(S1,C2)",
+  "=MEDIAN(S1,1,3)",
+  "=COUNT(\"7\")",
+  "=S1+1",
+  "=SUM(S1*1,1)",
+  "=C2*(1+0.2)",
+  "=(1+0.2)*C2"
  ],
  "elle": [
+  [
+   "=SUM(\"7\",1)",
+   8
+  ],
+  [
+   "=SUM(S2,1)",
+   1
+  ],
+  [
+   "=COUNT(S2)",
+   0
+  ],
   [
    "=XLOOKUP(\"Kalem\",A2:A9,C2:C9)",
    25.5
@@ -588,5 +618,5 @@
    8
   ]
  ],
- "not": "elle: LibreOffice 24.2'de olmayan işlevler ve Kesit'in bilinçli olarak Türkçe Excel'e göre davrandığı yerler (BÜYÜKHARF'te İ, METNEÇEVİR'de Türkçe sayı biçimi, dinamik dizide örtük kesişim yok). RATE(10;-1000;5000;10000) çözümsüzdür: Excel 20 denemede yakınsamazsa #SAYI! verir (Microsoft belgesi), LibreOffice 24.2 #YOK verdiği için elle listesinde. 0.4.0: LAMBDA yardımcıları, GROUPBY/PIVOTBY ve dizi biçimlendirme işlevleri LibreOffice 24.2'de yok; değerler Microsoft örnekleriyle elle doğrulandı. AGGREGATE dizi biçimi (14–19) ve farklı uzunluklu EĞİM Excel belgesine göre (LO #DEĞER! verir). Veritabanı işlevleri: Excel düz metin ölçütünü \"ile başlar\" sayar ve VAL birden çok kayıtta #SAYI! verir; LibreOffice varsayılan ayarda tam eşleşme arar ve #DEĞER! verir, bu iki vaka elle listesinde."
+ "not": "elle: LibreOffice 24.2'de olmayan işlevler ve Kesit'in bilinçli olarak Türkçe Excel'e göre davrandığı yerler (BÜYÜKHARF'te İ, METNEÇEVİR'de Türkçe sayı biçimi, dinamik dizide örtük kesişim yok). RATE(10;-1000;5000;10000) çözümsüzdür: Excel 20 denemede yakınsamazsa #SAYI! verir (Microsoft belgesi), LibreOffice 24.2 #YOK verdiği için elle listesinde. 0.4.0: LAMBDA yardımcıları, GROUPBY/PIVOTBY ve dizi biçimlendirme işlevleri LibreOffice 24.2'de yok; değerler Microsoft örnekleriyle elle doğrulandı. AGGREGATE dizi biçimi (14–19) ve farklı uzunluklu EĞİM Excel belgesine göre (LO #DEĞER! verir). Veritabanı işlevleri: Excel düz metin ölçütünü \"ile başlar\" sayar ve VAL birden çok kayıtta #SAYI! verir; LibreOffice varsayılan ayarda tam eşleşme arar ve #DEĞER! verir, bu iki vaka elle listesinde. 27 Aralık 2026 (kesit-05): başvurudaki metin sayı (S1) toplama işlevlerinde yok sayılır; LibreOffice ile aynı, \"lo\" listesinde. Üç vaka elle: Excel doğrudan yazılan metni çevirir (=SUM(\"7\",1) 8; LibreOffice 24.2 #DEĞER!) ve başvurudaki mantıksal değeri yok sayar (=SUM(S2,1) 1, =COUNT(S2) 0; LibreOffice 2 ve 1 verir). Kaynak: Microsoft SUM ve COUNT işlev belgeleri."
 }

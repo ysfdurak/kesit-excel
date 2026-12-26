@@ -111,7 +111,18 @@ export function yazimBul(f) {
   // ; yoksa işlev adına bak: =NSAT(-7,9) Türkçedir (-7,9 tek sayı), =TRUNC(-7,9) İngilizcedir (iki bağımsız değişken)
   if (/DOĞRU|YANLIŞ/i.test(dis)) return 'tr';
   // Parantez dışında virgül İngilizce yazımda anlamsızdır; =$D2<$C2*0,9 Türkçe ondalıktır
-  { let d = 0; for (const ch of dis) { if (ch === '(') d++; else if (ch === ')') d--; else if (ch === ',' && d === 0) return 'tr'; } }
+  // Gruplama parantezinin (önünde işlev adı olmayan) içindeki virgül de ayırıcı olamaz: =B1*(1+0,2) Türkçe ondalıktır.
+  // Virgül bir işlevin paranteziyle sarılıysa karar verilmez: =TRUNC(-7,9) iki bağımsız değişken olabilir.
+  {
+    const yigin = []; let onceki = '';
+    for (const ch of dis) {
+      // önünde ad ya da ")" varsa çağrıdır: TOPLA(…), LAMBDA(x,y,x*y)(6,7)
+      if (ch === '(') yigin.push(/[A-Za-zÇĞİÖŞÜçğıöşü0-9_.)]/.test(onceki));
+      else if (ch === ')') yigin.pop();
+      else if (ch === ',' && (yigin.length === 0 || !yigin[yigin.length - 1])) return 'tr';
+      if (ch !== ' ') onceki = ch;
+    }
+  }
   for (const m of dis.matchAll(/([A-Za-zÇĞİÖŞÜçğıöşü_][A-Za-zÇĞİÖŞÜçğıöşü0-9_.]*)\s*\(/g)) {
     const ad = m[1].toLocaleUpperCase('tr');
     if (TR_EN[ad] && TR_EN[ad] !== ad) return 'tr';

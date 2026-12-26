@@ -1,5 +1,10 @@
 # Sürüm notları
 
+## Sıradaki sürüm (yayımlanmadı)
+
+- **Hücredeki metin sayı toplama girmiyor:** `=TOPLA(A1;3)` yazıp A1'de metin olarak saklanmış "5" varsa sonuç 8 çıkıyordu; Excel gibi 3 çıkıyor. ORTALAMA, MAK, MİN, ÇARPIM, BAĞ_DEĞ_SAY, ORTANCA ve NBD de aynı. Aralıkta (`A1:A9`) zaten doğruydu; ders 3.1'in anlattığı da bu. Doğrudan yazılan metin (`=TOPLA("5";3)`) ve işleç (`=A1+3`) eskisi gibi 8 verir.
+- **`=B1*(1+0,2)` çalışıyor:** işlev ve noktalı virgül içermeyen formülde parantez içindeki ondalık virgül #FORMÜL veriyordu. KDV ve zam hesabının en yaygın yazımı artık 1,2 ile çarpıyor.
+
 ## 0.10.0 · 24 Aralık 2026 (Tekrar)
 
 - **Tekrar bölümü:** çözdüğün her alıştırma 1, 3, 7, 16 ve 35 gün sonra yeniden gelir; yanlış yaptığın ertesi gün. Formül sorularında tablodaki sayılar her gün değişir. Önceden çözdüklerin günde on tane sıraya girer.

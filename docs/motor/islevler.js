@@ -12,7 +12,9 @@ const trK = s => String(s).toLocaleLowerCase('tr');
 const deger = (x, bag) => coz(x, bag);
 const diziyeCevir = (x, bag) => { const v = deger(x, bag); return v instanceof Dizi ? v : new Dizi([[v]]); };
 const tumHucreler = d => d.v.flat();
-// SUM/AVERAGE gibi: doğrudan yazılan değerde metin sayı ve mantıksal sayılır; aralıktakinde yalnız sayılar.
+// SUM/AVERAGE gibi: doğrudan yazılan değerde metin sayı ve mantıksal sayılır; başvurudakinde yalnız sayılar.
+// Tek hücre başvurusu (A1, A1:A1) da başvurudur: içindeki metin "7" ve DOĞRU yok sayılır (Excel; ders 3.1 bunu anlatır).
+// =TOPLA("7";1) 8, =TOPLA(A1;1) A1 metin "7" iken 1 eder (zor veri turu 27 Aralık 2026, kesit-05).
 function sayilar(args, bag, { mantik = false } = {}) {
   const out = [];
   for (const a of args) {
@@ -20,6 +22,9 @@ function sayilar(args, bag, { mantik = false } = {}) {
     const v = deger(a, bag);
     if (v instanceof Dizi) {
       for (const x of tumHucreler(v)) { if (hataMi(x)) return x; if (typeof x === 'number') out.push(x); else if (mantik && typeof x === 'boolean') out.push(x ? 1 : 0); }
+    } else if (a instanceof Bas) {
+      if (hataMi(v)) return v;
+      if (typeof v === 'number') out.push(v); else if (mantik && typeof v === 'boolean') out.push(v ? 1 : 0);
     } else {
       if (hataMi(v)) return v;
       if (v == null) continue;
@@ -64,7 +69,7 @@ tanim('MAX', (a, b) => { const x = sayilar(a, b); return hataMi(x) ? x : x.lengt
 tanim('PRODUCT', (a, b) => { const x = sayilar(a, b); return hataMi(x) ? x : x.length ? x.reduce((t, v) => t * v, 1) : 0; });
 tanim('COUNT', (a, b) => {
   let n = 0;
-  for (const x of a) { const v = deger(x, b); if (v instanceof Dizi) n += tumHucreler(v).filter(y => typeof y === 'number').length; else if (typeof v === 'number' || (typeof v === 'string' && sayiMetin(v) != null) || typeof v === 'boolean') n++; }
+  for (const x of a) { const v = deger(x, b); if (v instanceof Dizi) n += tumHucreler(v).filter(y => typeof y === 'number').length; else if (x instanceof Bas) { if (typeof v === 'number') n++; } else if (typeof v === 'number' || (typeof v === 'string' && sayiMetin(v) != null) || typeof v === 'boolean') n++; }
   return n;
 });
 tanim('COUNTA', (a, b) => { let n = 0; for (const x of a) { const v = deger(x, b); if (v instanceof Dizi) n += tumHucreler(v).filter(y => y != null).length; else if (v != null) n++; } return n; });
@@ -700,7 +705,7 @@ function kokBul(f, tahmin) {
 tanim('RATE', (a, b) => { const n = finAl(a, b, 0), p = finAl(a, b, 1), pv = finAl(a, b, 2), fv = finAl(a, b, 3, 0), t = finAl(a, b, 4, 0) ? 1 : 0, g = finAl(a, b, 5, 0.1); const e = finHata(n, p, pv, fv, g); if (e) return e;
   const f = r => Math.abs(r) < 1e-12 ? pv + p * n + fv : pv * (1 + r) ** n + p * (1 + r * t) * ((1 + r) ** n - 1) / r + fv;
   const r = kokBul(f, g); return r == null ? H.SAYI : r; });
-const nakitler = (x, bag) => { const v = deger(x, bag); if (v instanceof Dizi) { const o = []; for (const y of tumHucreler(v)) { if (hataMi(y)) return y; if (typeof y === 'number') o.push(y); } return o; } if (hataMi(v)) return v; const n = sayiya(v); return hataMi(n) ? n : [n]; };
+const nakitler = (x, bag) => { const v = deger(x, bag); if (v instanceof Dizi) { const o = []; for (const y of tumHucreler(v)) { if (hataMi(y)) return y; if (typeof y === 'number') o.push(y); } return o; } if (hataMi(v)) return v; if (x instanceof Bas) return typeof v === 'number' ? [v] : []; const n = sayiya(v); return hataMi(n) ? n : [n]; };
 tanim('NPV', (a, b) => { const r = N(deger(a[0], b)); if (hataMi(r)) return r; const v = []; for (const x of a.slice(1)) { const n = nakitler(x, b); if (hataMi(n)) return n; v.push(...n); }
   return sonlu(v.reduce((t, x, i) => t + x / (1 + r) ** (i + 1), 0)); });
 tanim('IRR', (a, b) => { const v = nakitler(a[0], b); if (hataMi(v)) return v; if (!v.some(x => x > 0) || !v.some(x => x < 0)) return H.SAYI;
