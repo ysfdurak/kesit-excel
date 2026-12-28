@@ -1,5 +1,18 @@
 # Sürüm notları
 
+## Sıradaki sürüm (yayımlanmadı)
+
+- **Hücredeki metin sayı toplama girmiyor:** `=TOPLA(A1;3)` yazıp A1'de metin olarak saklanmış "5" varsa sonuç 8 çıkıyordu; Excel gibi 3 çıkıyor. ORTALAMA, MAK, MİN, ÇARPIM, BAĞ_DEĞ_SAY, ORTANCA ve NBD de aynı. Aralıkta (`A1:A9`) zaten doğruydu; ders 3.1'in anlattığı da bu. Doğrudan yazılan metin (`=TOPLA("5";3)`) ve işleç (`=A1+3`) eskisi gibi 8 verir.
+- **`=B1*(1+0,2)` çalışıyor:** işlev ve noktalı virgül içermeyen formülde parantez içindeki ondalık virgül #FORMÜL veriyordu. KDV ve zam hesabının en yaygın yazımı artık 1,2 ile çarpıyor.
+- **Metin olarak yazılmış sayı haber veriliyor:** formül böyle bir hücreye bakıyorsa altında tek satır çıkar: "D3'te metin olarak yazılmış sayı var; Excel bunu toplamaz." **Sayıya çevir** düğmesi hücreyi sayıya döndürür, sonuç yenilenir, **Geri al** eski hâline getirir. Hesap kendiliğinden değişmez. Excel'in yeşil üçgeni ve "Sayıya Dönüştür" seçeneğinin karşılığıdır; Formül atölyesinde ve derslerin canlı örneklerinde çıkar, alıştırmalarda çıkmaz. Tarih ve başı sıfırlı kod ("0034") sayılmaz.
+  - Metin bir formülden geliyorsa (`=SOLDAN("120 TL";3)`) hangi hücrenin formülü olduğu yazar ve onu SAYIYAÇEVİR içine almanı söyler; formüle dokunmaz.
+  - `=TOPLA(FİLTRE(…))`, SIRALA, BENZERSİZ, LET ve `=TOPLA(EĞER(aralık=…;…))` metni atladığında da çıkar.
+  - Sicil, telefon, posta kodu gibi duran sütunda çevirme önerilmez.
+  - **Geri al** başka formüle geçince de durur; birden çok çevirme sırayla geri alınır.
+- **`=LN(2,5)`, `=ABS(-7,9)`, `=SQRT(6,25)` doğru sonuç veriyor:** adı iki dilde aynı ya da İngilizce olan tek bağımsız değişkenli işlevde ",5" sessizce atılıyordu (LN(2) = 0,693). Virgül artık ondalık okunuyor. İki bağımsız değişken alabilen işlevde (`=TRUNC(-7,9)`, `=ROUND(2,5)`, `=LOG(8,2)`, `=SUM(1,5)`) virgül eskisi gibi ayırıcıdır.
+- **Eksik ya da fazla bağımsız değişken sessiz geçmiyor:** `=KUVVET(2,5)` 1, `=ROUND(2,567,1)` #SAYI! veriyordu; artık kaç tane beklendiğini söylüyor. Ayırıcı öğüdü yalnız formülde virgül varsa eklenir.
+- **`İNDİS` başvuru döndürüyor:** `=TOPLA(İNDİS(D2:D9;4);1)` metni saymaz, `=TOPLA(İNDİS(D2:D9;1):İNDİS(D2:D9;3))` çalışır.
+
 ## 0.10.0 · 24 Aralık 2026 (Tekrar)
 
 - **Tekrar bölümü:** çözdüğün her alıştırma 1, 3, 7, 16 ve 35 gün sonra yeniden gelir; yanlış yaptığın ertesi gün. Formül sorularında tablodaki sayılar her gün değişir. Önceden çözdüklerin günde on tane sıraya girer.

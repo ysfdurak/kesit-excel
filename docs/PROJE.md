@@ -479,7 +479,7 @@ Kullanıcı Bilengo ve Momentum Plus kurslarına ve eğitmenlerin kendi siteleri
 |---|---|---|
 | Eşik ve neden (0.9.3) | 385 formül görevinin çözümü geçer; eşitliği yanlış yazılmış 84 denemenin 82'si reddedilir (2'sinin gerekçesi testte); doğru ama başka yazılmış 8 formül geçer; `$` iletisi yalnız neden `$` ise çıkar; koşullu biçim ve makroda sınır; metin saklanan numara | 7 test |
 | Motor birim | TR/EN eşdeğerliği (tüm vakalar + geri çeviri), kaydırma, çeviri biçimi, taşma ve engel, döngü, bozuk formüller, sınırlar, Türkçe harf, Türkçe giriş | 15 test |
-| LibreOffice | 236 formül LibreOffice 24.2'de hesaplanır ve karşılaştırılır (0.3.0'da 41 finans/DOLAYLI/KAYDIR/ADRES, 0.4.0'da 16 regresyon/SIKLIK/TOPLAMA eklendi); 64 vaka elle (LAMBDA yardımcıları, GRUPLAÖLÇÜT ve dizi biçimlendirme LO 24.2'de yok; TOPLAMA'nın dizi biçimi ve farklı uzunluklu EĞİM'de Excel belgesine uyduk) (FAİZ_ORANI'nın çözümsüz vakasında Excel #SAYI!, LO #YOK verir: Excel'e uyduk) (LO'da olmayan Excel 365 işlevleri, Türkçe BÜYÜKHARF, Türkçe METNEÇEVİR, örtük kesişimsiz dizi) | 262/262 |
+| LibreOffice | 257 formül LibreOffice 24.2'de hesaplanır ve karşılaştırılır (0.3.0'da 41 finans/DOLAYLI/KAYDIR/ADRES, 0.4.0'da 16 regresyon/SIKLIK/TOPLAMA, 27 Aralık 2026'da 16 başvurudaki metin sayı ve parantez içi ondalık eklendi); 67 vaka elle (doğrudan yazılan metin sayıyı Excel çevirir, LO #DEĞER! verir; başvurudaki mantıksal değeri Excel yok sayar, LO sayar: Excel'e uyduk) (LAMBDA yardımcıları, GRUPLAÖLÇÜT ve dizi biçimlendirme LO 24.2'de yok; TOPLAMA'nın dizi biçimi ve farklı uzunluklu EĞİM'de Excel belgesine uyduk) (FAİZ_ORANI'nın çözümsüz vakasında Excel #SAYI!, LO #YOK verir: Excel'e uyduk) (LO'da olmayan Excel 365 işlevleri, Türkçe BÜYÜKHARF, Türkçe METNEÇEVİR, örtük kesişimsiz dizi) | 262/262 |
 | Dersler | Her örnek hatasız; her çözüm denetçiden geçer; tek hücreli sayısal alıştırmada sabit cevap **gizli denemede** yakalanır; hedefin ilk satırı boş bir kaynağa bakmaz. Grafikte başlangıç ayarı geçmez; koşullu biçimde boş kural, panoda boş pano, makroda boş Sub geçmez; sabit son satırlı makro (`yanlis`) gizli kopyada yakalanır | 168 test, 607 alıştırma |
 | Görselleştirme ve makro | 15 grafik türü geçerli XML, tarih sütunu kategori, histogram ve çeyrekler, `$` kaydırmalı koşullu kural, pano KPI süzmesi, ders örneği makrolar, R1C1, `.bas` 1254 | 10 test |
 | Model (0.3.0) | Tablo/ad başvurusu, DOLAYLI/KAYDIR/ADRES, özel biçim (30 vaka), doğrulama ve bağımlı liste, formül adımları, Hedef Ara, Veri Tablosu, Çözücü (LP ve tamsayı ayrı sonuç vermeli), hesaplanmış alan, ayrıntı, ÖZETVERİAL, işlev rehberi örnekleri | 10 test |
@@ -637,8 +637,8 @@ Kullanıcı Microsoft hesabıyla web Excel'e girdi; boş bir kitapta (OneDrive'd
 
 | Ne | Sonuç | Nasıl ölçüldü |
 |---|---|---|
-| Otomatik test | 252 / 252 | `npm test`, 24 Aralık 2026 |
-| LibreOffice karşılaştırması | 300 / 300 (236 LibreOffice, 64 elle) | `python3 tools/lo_karsilastir.py`, 24 Aralık 2026 |
+| Otomatik test | 274 / 274 | `npm test`, 28 Aralık 2026 |
+| LibreOffice karşılaştırması | 324 / 324 (257 LibreOffice, 67 elle) | `python3 tools/lo_karsilastir.py`, 28 Aralık 2026 |
 | Gerçek dosyalarda formül | 617 Excel dosyası, 8.578 formül | 0.9.2 sürüm notu |
 | Bir cevabın denetlenmesi | ortanca 42 ms; görevlerin %95'inde 218 ms altında; en yavaşı 1,6 sn (m9-d7/a4) | Node'da 385 çözüm, 24 Aralık 2026, meşgul bir makinede; telefonda **[doğrulanacak]** |
 | Seçmeli sorular | 125 soru; konuyu bilmeyen çözücü %22 (şans %25) | `node tests/soru-denetimi.cjs` |

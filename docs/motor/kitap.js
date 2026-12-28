@@ -1,5 +1,5 @@
 // Kesit Excel · çalışma kitabı: sayfalar, hücreler, hesaplama, dinamik dizi taşması, döngü koruması.
-import { ayristir, degerlendir, coz, Dizi, Hata, H, hataMi, sayiMetin, adresCoz, alanCoz, kaydir, HATA_TR, SINIR, adres, Bas, Lambda } from './formul.js';
+import { ayristir, degerlendir, coz, Dizi, Hata, H, belirtec, islevAdi, hataMi, sayiMetin, metinSayi, TR_EN, adresCoz, alanCoz, kaydir, HATA_TR, SINIR, adres, Bas, Lambda } from './formul.js';
 import { ISLEVLER, basvuruAyristiriciKur } from './islevler.js';
 // DOLAYLI'nın metni başvuruya çevirmesi için ayrıştırıcı (döngüsel içe aktarmayı önlemek için buradan bağlanır)
 basvuruAyristiriciKur(m => ayristir('=' + m, ISLEVLER));
@@ -7,6 +7,16 @@ import { bicimle, trSayi } from './tarih.js';
 
 const anahtar = (r, c) => r + ',' + c;
 const trB = s => String(s).toLocaleUpperCase('tr');
+
+// metinSayilari() iletisindeki fiil: formülde yalnız toplayanlar varsa "toplamaz", yalnız sayan varsa "saymaz"
+const TOPLAYAN = new Set(['SUM', 'SUMIF', 'SUMIFS', 'SUMPRODUCT']), SAYAN = new Set(['COUNT']);
+const KATMAYAN = new Set(['AVERAGE', 'AVERAGEIF', 'AVERAGEIFS', 'MIN', 'MAX', 'MINIFS', 'MAXIFS', 'PRODUCT', 'MEDIAN', 'MODE.SNGL', 'LARGE', 'SMALL', 'RANK', 'RANK.EQ', 'STDEV', 'STDEV.S', 'STDEV.P', 'STDEVP', 'VAR', 'VAR.S', 'VARP',
+  'PERCENTILE.INC', 'QUARTILE.INC', 'SUBTOTAL', 'AGGREGATE', 'NPV', 'IRR', 'XNPV', 'XIRR', 'PERCENTOF', 'SKEW', 'KURT', 'TRIMMEAN']);
+
+// Hesaba girmeyen numara sütunlarının başlıkları (küçük harfle): "Sicil", "Müşteri no", "Telefon", "Posta kodu", "Stok kodu"
+const KOD_BASLIK = /^(sicil|posta kodu|barkod|kod|no|numara|pk|id|iban|sku|ean|zip|postcode)$|\s(kodu|no|no\.|numarasi|sicili|kimlik|id|code|number)$|^(sicil|posta|barkod|t\.?c\.?|vergi|zip|postal)\s+(no|numara|kod|kimlik|code|number)/;
+// "Telefon" bir ürün grubunun adı da olabilir: yalnız değer telefon uzunluğundaysa (en az 7 rakam) numara sayılır
+const TEL_BASLIK = /^(telefon|tel|gsm|cep|cep telefonu|faks|phone|mobile)\b|\s(telefonu|telefon|phone)$/;
 
 export class Sayfa {
   constructor(kitap, ad) { this.kitap = kitap; this.ad = ad; this.h = new Map(); }
@@ -131,12 +141,13 @@ export class Kitap {
     if (this.sonuc.has(k)) return this.sonuc.get(k);
     if (this.hesapta.has(k)) return H.DONGU;
     this.hesapta.add(k);
+    const iz = this.metinKaydi; this.metinKaydi = null; // başka hücrenin baktıkları bu formülün notuna karışmasın
     let v;
     try {
       if (h.hata) v = new Hata('#FORMÜL');
       else { v = coz(degerlendir(h.agac, { kitap: this, sayfa: s, satir: r, sutun: c, adim: this.adim, bugun: this.bugun, degisken: null }), { kitap: this }); if (v instanceof Lambda) v = H.HESAP; }
     } catch (e) { v = new Hata(e && e.kod ? e.kod : '#CALC!'); }
-    this.hesapta.delete(k);
+    this.hesapta.delete(k); this.metinKaydi = iz;
     if (v instanceof Dizi) {
       if (v.satir === 1 && v.sutun === 1) v = v.v[0][0];
       else { const d = v; v = this.tasir(s, r, c, d); if (v !== H.TASMA && v !== H.SAYI) this.tasmaBoyut.set(s.ad + '!' + anahtar(r, c), { R: d.satir, C: d.sutun }); }
@@ -164,6 +175,66 @@ export class Kitap {
     this.sifirla();
     for (const s of this.sayfalar.values()) for (const [k, h] of s.h) if (h.f != null) { const [r, c] = k.split(',').map(Number); this.formulHesapla(s, r, c, h); }
     return this;
+  }
+  // Hücredeki formülün baktığı ama sayı saymadığı "metin olarak yazılmış sayı" değerleri. Hesabı değiştirmez.
+  // hucreler: elle yazılmış metin ({ sayi, kod }; kod: sütunu sicil, telefon, posta kodu gibi duruyor, çevrilmesi önerilmez).
+  // formuller: metin veren formülün hücresi (=SOLDAN("120 TL";3)). belirsiz: metin var ama hangi hücreden geldiği söylenemiyor (ara sonuç).
+  // ingilizce: formül İngilizce adla yazılmış (öğüt VALUE der, SAYIYAÇEVİR değil)
+  // eylem: Excel bunları "toplamaz", "saymaz" ya da "hesaba katmaz"
+  metinSayilari(sayfaAd, r, c) {
+    const s = this.sayfaBul(sayfaAd), h = s && s.h.get(anahtar(r, c)), yok = { hucreler: [], formuller: [], belirsiz: false, eylem: '' }; if (!h || !h.agac) return yok;
+    const kos = vekil => {
+      const iz = this.metinKaydi = { hucre: new Map(), dizi: [], vekil };
+      try { coz(degerlendir(h.agac, { kitap: this, sayfa: s, satir: r, sutun: c, adim: { n: 0 }, bugun: this.bugun, degisken: null }), { kitap: this }); } catch { /* hatalı formülün kendi iletisi var */ } finally { this.metinKaydi = null; }
+      return iz;
+    };
+    const iz = kos(null); let belirsiz = false;
+    if (iz.dizi.length) {
+      // Süzülen, sıralanan değerin geldiği hücre: her metin sayının sonuna görünmeyen, hücreye özel bir boşluk dizisi eklenip formül bir kez daha hesaplanır
+      const gelen = [], damga = new Map();
+      const ikinci = kos((ad, x, y) => {
+        const v = this.hucre(ad, x, y); if (metinSayi(v) == null) return v;
+        const k = ad + '!' + x + ',' + y; if (!damga.has(k)) { damga.set(k, gelen.length); gelen.push({ ad, x, y, v }); }
+        return v + '\u2004' + damga.get(k).toString(2).replace(/0/g, '\u2002').replace(/1/g, '\u2003');
+      });
+      const bulunan = new Set();
+      for (const v of ikinci.dizi) {
+        const m = /\u2004([\u2002\u2003]+)$/.exec(v), g = m && gelen[parseInt(m[1].replace(/\u2002/g, '0').replace(/\u2003/g, '1'), 2)];
+        if (g) { bulunan.add(g.v); this.metinHucre(g.ad, g.x, g.y, iz.hucre); }
+      }
+      belirsiz = iz.dizi.some(v => !bulunan.has(v));
+    }
+    if (!iz.hucre.size && !belirsiz) return yok;
+    const islevler = belirtec(h.f.slice(1)).filter(t => t.t === 'fn'), adlar = islevler.map(t => islevAdi(t.v, ISLEVLER)).filter(a => TOPLAYAN.has(a) || SAYAN.has(a) || KATMAYAN.has(a));
+    const hepsi = [...iz.hucre.values()].sort((x, y) => x.sayfa === y.sayfa ? x.c - y.c || x.r - y.r : 0), kodlar = new Map();
+    for (const x of hepsi) x.kod = this.kodGibi(x, kodlar);
+    return { hucreler: hepsi.filter(x => !x.formul), formuller: hepsi.filter(x => x.formul), belirsiz, ingilizce: islevler.length > 0 && islevler.every(t => !TR_EN[trB(t.v)] || TR_EN[trB(t.v)] === trB(t.v)),
+      eylem: !adlar.length ? 'hesaba katmaz' : adlar.every(a => TOPLAYAN.has(a)) ? 'toplamaz' : adlar.every(a => SAYAN.has(a)) ? 'saymaz' : 'hesaba katmaz' };
+  }
+  // Hücrede (ya da taşan formülün sonucunda) metin olarak yazılmış sayı varsa kayda ekler; formülse formülün durduğu hücre yazılır
+  metinHucre(sayfaAd, r, c, kayit) {
+    const s = this.sayfaBul(sayfaAd); if (!s) return;
+    let h = s.h.get(anahtar(r, c)), k = anahtar(r, c);
+    if (h ? h.f == null && metinSayi(h.v) == null : !this.tasma.has(s.ad + '!' + k)) return;
+    const n = metinSayi(this.hucre(s.ad, r, c)); if (n == null) return;
+    if (!h) { k = this.tasmaSahibi.get(s.ad + '!' + k); [r, c] = k.split(',').map(Number); h = s.h.get(k); }
+    kayit.set(s.ad + '!' + k, { sayfa: s.ad, r, c, ...(h.f != null ? { formul: true } : { sayi: n }) });
+  }
+  // Sütun kod ya da numara gibi mi: aynı sütunda başı sıfırlı değer var ya da başlığı öyle diyor. Çevirmek baştaki sıfırı ve eşleşmeyi bozar.
+  kodGibi(x, bellek = new Map()) {
+    const a = x.sayfa + '!' + x.c;
+    if (!bellek.has(a)) {
+      let sifirli = false; const basliklar = [], telefon = [];
+      for (const [k, h] of this.sayfaBul(x.sayfa).h) {
+        const i = k.indexOf(','); if (+k.slice(i + 1) !== x.c) continue;
+        const v = h.f != null ? this.hucre(x.sayfa, +k.slice(0, i), x.c) : h.v; if (typeof v !== 'string') continue;
+        if (/^\s*0\d[\d ]*$/.test(v)) { sifirli = true; continue; }
+        const m = v.replace(/([a-zçğıöşü])([A-ZÇĞİÖŞÜ])|_/g, '$1 $2').toLocaleLowerCase('tr') /* MusteriNo, stok_kodu */.replace(/ı/g, 'i').trim(); if (KOD_BASLIK.test(m)) basliklar.push(+k.slice(0, i)); else if (TEL_BASLIK.test(m)) telefon.push(+k.slice(0, i));
+      }
+      bellek.set(a, { sifirli, basliklar, telefon });
+    }
+    const b = bellek.get(a), rakam = String(this.hucre(x.sayfa, x.r, x.c)).replace(/\D/g, '').length;
+    return b.sifirli || b.basliklar.some(r => r < x.r) || (rakam >= 7 && b.telefon.some(r => r < x.r));
   }
   // Bir alanın değerleri (2B)
   degerler(sayfaAd, alan) {

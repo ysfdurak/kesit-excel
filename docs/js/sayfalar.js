@@ -239,7 +239,7 @@ function ornekCiz(d) {
   const k = kitapKur(o.hazirlik, o.sayfa, o); if (o.hucre && o.formul) k.yaz(o.sayfa, o.hucre, o.formul); for (const [a2, f2] of Object.entries(o.formuller || {})) k.yaz(o.sayfa, a2, f2); k.hesapla();
   const { R, C } = boyut(o.sayfa, o.hucre, o.alan, ...Object.keys(o.hazirlik || {}), ...Object.keys(o.formuller || {}));
   const hedefAd = o.hucre, p0 = adresCoz(hedefAd);
-  const iz = new Izgara({ kitap: k, sayfa: o.sayfa, satirSayisi: R, sutunSayisi: C, bicimler: bicimler(o.sayfa), hedef: hedefAd, hedefBicim: o.bicim, ilkSecim: hedefAd, denetim: !!o.denetimAraci, ozelBicim: o.ozelBicim, duzenlenebilir: (r, c) => r === p0.r && c === p0.c });
+  const iz = new Izgara({ kitap: k, sayfa: o.sayfa, satirSayisi: R, sutunSayisi: C, bicimler: bicimler(o.sayfa), hedef: hedefAd, hedefBicim: o.bicim, ilkSecim: hedefAd, denetim: !!o.denetimAraci, ozelBicim: o.ozelBicim, metinSayi: !d.alistirmalar.some(a => a.tur === 'hucreBul' && a.sayfa === o.sayfa) /* aynı sayfada "hatalı hücreyi bul" sorusu varsa cevabı söyler */, duzenlenebilir: (r, c) => r === p0.r && c === p0.c });
   return [h('p', {}, bicimli(o.aciklama)), h('p.small-note.muted', {}, `Sayfa: ${o.sayfa}. ${hedefAd} hücresindeki formülü değiştirip deneyebilirsin; renkli hücreler formülün baktığı yerlerdir.`), ...formulEkleri(o, k, iz), iz.el];
 }
 
@@ -332,7 +332,7 @@ export function atolyeSayfasi(main, ilkFormul) {
   const alan = h('div');
   const kur = () => {
     const s = ad.value, { R, C } = boyut(s); const k = kitapKur({}, s);
-    const iz = new Izgara({ kitap: k, sayfa: s, satirSayisi: R, sutunSayisi: C + 3, bicimler: bicimler(s), ilkSecim: 'A1', duzenlenebilir: () => true });
+    const iz = new Izgara({ kitap: k, sayfa: s, satirSayisi: R, sutunSayisi: C + 3, bicimler: bicimler(s), ilkSecim: 'A1', metinSayi: true, duzenlenebilir: () => true });
     yerlestir(temizle(alan), iz.el);
     if (ilkFormul) { const hedef = { r: 2, c: C + 1 }; iz.sec(hedef.r, hedef.c, true); iz.giris.value = ilkFormul; iz.uygula(); ilkFormul = null; }
   };

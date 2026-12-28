@@ -22,6 +22,9 @@ export const vbaRenk = n => { const x = Number(n) | 0; return `rgb(${x & 255}, $
 // VBA NumberFormat İngilizce koddur (#,##0.00; dd.mm.yyyy) → Kesit'in Türkçe biçimleyicisi
 export const vbaBicim = b => String(b).replace(/,(?=[#0])/g, '§').replace(/\.(?=[0#])/g, ',').replace(/§/g, '.').replace(/d/g, 'g').replace(/m(?![^"]*")/g, 'a').replace(/h/g, 's');
 
+// Adresin okunuşuna göre bulunma eki: A3'te, D5'te, D6'da, B10'da, B20'de
+export const adresEki = r => { const s = String(r), b = +s[s.length - 1], o = +(s[s.length - 2] || 0); return "'" + (b ? ['', 'de', 'de', 'te', 'te', 'te', 'da', 'de', 'de', 'da'][b] : o ? ['', 'da', 'de', 'da', 'ta', 'de', 'ta', 'te', 'de', 'da'][o] : s.endsWith('000') ? 'de' : 'de'); };
+
 export class Izgara {
   // secenek: { kitap, sayfa, satirSayisi, sutunSayisi, bicimler: [kolonBiçimi], hucreBicim: {adr: biçim}, hedef, okunan, duzenlenebilir: (r,c)=>bool, onYaz(r,c,icerik), onDoldur(formul) }
   constructor(s) {
@@ -41,6 +44,7 @@ export class Izgara {
     this.oneriler = h('ul.oneri', { role: 'listbox', id: this.id + '-oneri', hidden: true });
     this.giris.setAttribute('aria-controls', this.oneriler.id);
     this.ipucu = h('div.sozdizimi', { 'aria-live': 'polite' });
+    this.metinNot = h('div.metinsayi', { 'aria-live': 'polite', hidden: true });
     this.turEtiket = h('span.tur');
     const dilBtn = h('button.btn.tiny', { type: 'button', title: 'Formülü Türkçe ↔ İngilizce çevir', on: { click: () => this.dilDegistir() } }, 'TR ⇄ EN');
     const f4Btn = h('button.btn.tiny', { type: 'button', title: 'İmleçteki başvuruda $ işaretlerini değiştir (F4)', on: { mousedown: e => e.preventDefault(), click: () => { this.f4(); this.giris.focus(); } } }, '$ (F4)');
@@ -96,7 +100,7 @@ export class Izgara {
       h('button.btn.tiny', { type: 'button', on: { click: () => this.izTemizle() } }, 'Okları kaldır'),
       h('button.btn.tiny', { type: 'button', on: { click: () => this.gozcuEkle() } }, '👁 Gözcüye ekle'),
       s.dogrulama ? h('button.btn.tiny', { type: 'button', on: { click: () => this.gecersizGoster() } }, '◯ Geçersiz verileri işaretle') : null) : null;
-    const kap = h('div.izgara-kap', {}, cubuk, this.oneriler, this.ipucu, denetimCubuk, this.denetimKutu, this.gozcuKutu, kaydirma, h('div.izgara-alt', {}, this.turEtiket, this.aciklama));
+    const kap = h('div.izgara-kap', {}, cubuk, this.oneriler, this.ipucu, this.metinNot, denetimCubuk, this.denetimKutu, this.gozcuKutu, kaydirma, h('div.izgara-alt', {}, this.turEtiket, this.aciklama));
     this.guncelle();
     // Sayfaya eklenince seçili (hedef) hücreyi görünür alana kaydır
     let deneme = 0; const bekle = () => { if (kap.isConnected) this.gorunurYap(true); else if (deneme++ < 30) requestAnimationFrame(bekle); };
@@ -161,9 +165,48 @@ export class Izgara {
     const ic = this.k.icerik(this.sayfa, r, c), formul = typeof ic === 'string' && ic.startsWith('=');
     this.turEtiket.textContent = `${adres(r, c)} · ${formul ? 'formül → ' : ''}${tur}${this.k.tasmaMi(this.sayfa, r, c) ? ' (taşan sonuç)' : ''}`;
     temizle(this.aciklama);
+    this.metinNotuGoster();
     const fh = this.k.formulHatasi(this.sayfa, r, c);
     if (fh) yerlestir(this.aciklama, h('span.uyari', {}, 'Formül okunamadı: ' + fh));
     else if (hataMi(v)) yerlestir(this.aciklama, h('span.uyari', {}, goster(v) + ': ' + (HATA_ACIKLAMA[v.kod] || '')));
+  }
+  // Excel'in yeşil üçgeni ("Metin Olarak Saklanan Sayı"): hesap değişmez, yalnız haber verilir; çevirmeye kullanıcı karar verir.
+  // s.metinSayi verilen ızgaralarda çıkar (Formül atölyesi, canlı örnek). Alıştırmada kapalıdır: cevabı söylemesin.
+  metinNotuGoster() {
+    if (!this.s.metinSayi) return;
+    const { r, c } = this.secili, { hucreler, formuller, belirsiz, eylem, ingilizce } = this.k.metinSayilari(this.sayfa, r, c), kutu = temizle(this.metinNot);
+    const ad = x => (x.sayfa !== this.sayfa ? x.sayfa + '!' : '') + adres(x.r, x.c);
+    // "D3'te", "D3 ve D5'te", "D3, D4, D7 ve 5 hücrede daha"
+    const yer = l => { const son = l[l.length - 1]; return l.length > 4 ? `${l.slice(0, 3).map(ad).join(', ')} ve ${l.length - 3} hücrede daha` : l.length > 1 ? `${l.slice(0, -1).map(ad).join(', ')} ve ${ad(son)}${adresEki(son.r)}` : ad(son) + adresEki(son.r); };
+    const bunu = l => (l.length > 1 ? 'bunları' : 'bunu');
+    const satir = (metin, ...dugme) => yerlestir(kutu, h('div.metinsatir', {}, h('span', {}, metin), ...dugme));
+    const cevrilir = hucreler.filter(x => !x.kod), kodlar = hucreler.filter(x => x.kod), fm = formuller.filter(x => !x.kod), fk = formuller.filter(x => x.kod);
+    const sayiya = ingilizce ? 'VALUE' : 'SAYIYAÇEVİR';
+    if (cevrilir.length) satir(`${yer(cevrilir)} metin olarak yazılmış sayı var; Excel ${bunu(cevrilir)} ${eylem}.`,
+      h('button.btn.tiny', { type: 'button', on: { click: () => this.metinleriCevir(cevrilir) } }, cevrilir.length > 1 ? `${cevrilir.length} hücreyi sayıya çevir` : 'Sayıya çevir'));
+    if (kodlar.length) satir(`${yer(kodlar)} metin olarak yazılmış numara var; Excel ${bunu(kodlar)} ${eylem}. Bu sütun kod ya da numara gibi duruyor: metin kalsın.`);
+    if (fm.length) satir(`${yer(fm)}${fm.length > 4 ? ' formül' : 'ki ' + (fm.length > 1 ? 'formüller' : 'formül')} metin veriyor; Excel ${bunu(fm)} ${eylem}. Sayı olması için ${fm.length > 1 ? 'o formülleri' : 'o formülü'} ${sayiya} içine al.`);
+    if (fk.length) satir(`${yer(fk)}${fk.length > 4 ? ' formül' : 'ki ' + (fk.length > 1 ? 'formüller' : 'formül')} metin veriyor; Excel ${bunu(fk)} ${eylem}. Bu sütun kod ya da numara gibi duruyor: metin kalsın.`);
+    if (belirsiz) satir(`Formülün ara sonucunda metin olarak yazılmış sayı var; Excel bunu ${eylem}. Sayı olması için metni veren bölümü ${sayiya} içine al.`);
+    // Son çevirme, başka formüle geçince de geri alınabilir. Hücresi sonradan elle değiştirilen çevirme listeden düşer.
+    this.cevirmeler = (this.cevirmeler || []).filter(l => l.some(x => this.k.icerik(x.sayfa, x.r, x.c) === x.sayi));
+    const son = this.cevirmeler[this.cevirmeler.length - 1];
+    if (son) satir(`${son.length > 1 ? son.length + ' hücre' : ad(son[0])} sayıya çevrildi.`, h('button.btn.tiny', { type: 'button', veri: { geri: 1 }, on: { click: () => this.metinleriGeriAl() } }, 'Geri al'));
+    kutu.hidden = !kutu.firstChild;
+  }
+  metinleriCevir(hucreler) {
+    const eski = hucreler.map(x => ({ ...x, metin: this.k.icerik(x.sayfa, x.r, x.c) }));
+    for (const x of hucreler) this.k.yaz(x.sayfa, { r: x.r, c: x.c }, x.sayi);
+    this.cevirmeler.push(eski); this.metinYenile('[data-geri]');
+  }
+  metinleriGeriAl() {
+    // Çevrildikten sonra elle değiştirilen hücreye dokunulmaz
+    for (const x of this.cevirmeler.pop() || []) if (this.k.icerik(x.sayfa, x.r, x.c) === x.sayi) this.k.yaz(x.sayfa, { r: x.r, c: x.c }, x.metin);
+    this.metinYenile('button');
+  }
+  metinYenile(odak) {
+    this.k.hesapla(); this.guncelle(); this.hucreBilgisi(); (this.metinNot.querySelector(odak) || this.metinNot.querySelector('button'))?.focus();
+    if (this.s.onDegis) this.s.onDegis();
   }
   uygula() {
     if (!this.yazilabilir()) return;

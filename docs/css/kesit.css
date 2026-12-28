@@ -92,6 +92,7 @@ table.izgara{border-collapse:separate;border-spacing:0;font-size:13px;font-varia
 .izgara td[data-ref="0"]{background:color-mix(in srgb,var(--r0) 12%,transparent)}.izgara td[data-ref="1"]{background:color-mix(in srgb,var(--r1) 12%,transparent)}
 .izgara td[data-ref="2"]{background:color-mix(in srgb,var(--r2) 12%,transparent)}.izgara td[data-ref="3"]{background:color-mix(in srgb,var(--r3) 12%,transparent)}
 .izgara td[data-ref="4"]{background:color-mix(in srgb,var(--r4) 12%,transparent)}.izgara td[data-ref="5"]{background:color-mix(in srgb,var(--r5) 12%,transparent)}
+.metinsatir{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.metinsayi{display:flex;flex-direction:column;gap:6px;padding:6px 10px;font-size:13px;border-bottom:1px solid var(--line);border-left:3px solid var(--accent)}.metinsayi[hidden]{display:none}
 .izgara-alt{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:6px 10px;font-size:12.5px;color:var(--muted);border-top:1px solid var(--line)}
 /* tablolar */
 .tablo-kaydir{overflow:auto;max-width:100%}table.veri{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums;min-width:100%}
