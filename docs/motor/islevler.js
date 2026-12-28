@@ -16,8 +16,8 @@ const tumHucreler = d => d.v.flat();
 // Tek hücre başvurusu (A1, A1:A1) da başvurudur: içindeki metin "7" ve DOĞRU yok sayılır (Excel; ders 3.1 bunu anlatır).
 // =TOPLA("7";1) 8, =TOPLA(A1;1) A1 metin "7" iken 1 eder (zor veri turu 27 Aralık 2026, kesit-05).
 // Formülün baktığı ama hesaba katmadığı "metin olarak yazılmış sayı" hücreleri (Kitap.metinSayilari açar; başka zaman maliyeti yok)
-function metinIzle(x, bag, test = null) {
-  const iz = bag.kitap && bag.kitap.metinIzi;
+function metinYakala(x, bag, test = null) {
+  const iz = bag.kitap && bag.kitap.metinKaydi;
   if (!iz || !(x instanceof Bas) || x.satir * x.sutun > SINIR.hucreDizi) return;
   for (let r = x.r1; r <= x.r2; r++) for (let c = x.c1; c <= x.c2; c++) {
     if (test && !test(r - x.r1, c - x.c1)) continue;
@@ -27,7 +27,7 @@ function metinIzle(x, bag, test = null) {
 function sayilar(args, bag, { mantik = false } = {}) {
   const out = [];
   for (const a of args) {
-    metinIzle(a, bag);
+    metinYakala(a, bag);
     if (a == null && args.length) continue;
     const v = deger(a, bag);
     if (v instanceof Dizi) {
@@ -79,7 +79,7 @@ tanim('MAX', (a, b) => { const x = sayilar(a, b); return hataMi(x) ? x : x.lengt
 tanim('PRODUCT', (a, b) => { const x = sayilar(a, b); return hataMi(x) ? x : x.length ? x.reduce((t, v) => t * v, 1) : 0; });
 tanim('COUNT', (a, b) => {
   let n = 0;
-  for (const x of a) { metinIzle(x, b); const v = deger(x, b); if (v instanceof Dizi) n += tumHucreler(v).filter(y => typeof y === 'number').length; else if (x instanceof Bas) { if (typeof v === 'number') n++; } else if (typeof v === 'number' || (typeof v === 'string' && sayiMetin(v) != null) || typeof v === 'boolean') n++; }
+  for (const x of a) { metinYakala(x, b); const v = deger(x, b); if (v instanceof Dizi) n += tumHucreler(v).filter(y => typeof y === 'number').length; else if (x instanceof Bas) { if (typeof v === 'number') n++; } else if (typeof v === 'number' || (typeof v === 'string' && sayiMetin(v) != null) || typeof v === 'boolean') n++; }
   return n;
 });
 tanim('COUNTA', (a, b) => { let n = 0; for (const x of a) { const v = deger(x, b); if (v instanceof Dizi) n += tumHucreler(v).filter(y => y != null).length; else if (v != null) n++; } return n; });
@@ -128,7 +128,7 @@ function yuzdelik(x, p) { const s = sirali(x), h = (s.length - 1) * p, i = Math.
 tanim('PERCENTILE.INC', (a, b) => { const x = sayilar([a[0]], b), p = N(deger(a[1], b)); if (hataMi(x)) return x; if (hataMi(p)) return p; if (!x.length || p < 0 || p > 1) return H.SAYI; return yuzdelik(x, p); });
 tanim('QUARTILE.INC', (a, b) => { const x = sayilar([a[0]], b), q = Math.trunc(N(deger(a[1], b))); if (hataMi(x)) return x; if (hataMi(q)) return q; if (!x.length || q < 0 || q > 4) return H.SAYI; return yuzdelik(x, q / 4); });
 tanim('SUMPRODUCT', (a, b) => {
-  a.forEach(x => metinIzle(x, b));
+  a.forEach(x => metinYakala(x, b));
   const d = a.map(x => diziyeCevir(x, b));
   const R = d[0].satir, C = d[0].sutun;
   if (d.some(x => x.satir !== R || x.sutun !== C)) return H.DEGER;
@@ -253,15 +253,15 @@ function kosulTopla(degerler, m, tur) {
   return x.length ? Math.min(...x) : 0;
 }
 // ETOPLA ailesinde toplanan aralık: ölçüte uyan satırlardaki metin sayılar. Toplam aralığı yoksa ölçüt aralığının kendisi.
-function kosulIzle(a, bag, m) { if (a[2] != null) { if (a[2] instanceof Bas) metinIzle(new Bas(a[2].sayfa, a[2].r1, a[2].c1, a[2].r1 + m.R - 1, a[2].c1 + m.C - 1), bag, m.test); } else metinIzle(a[0], bag); }
+function kosulYakala(a, bag, m) { if (a[2] != null) { if (a[2] instanceof Bas) metinYakala(new Bas(a[2].sayfa, a[2].r1, a[2].c1, a[2].r1 + m.R - 1, a[2].c1 + m.C - 1), bag, m.test); } else metinYakala(a[0], bag); }
 function boyutUydur(d, R, C, bag, x) {
   // ETOPLA'da toplam aralığı ölçüt aralığıyla aynı boyda değilse Excel sol üst köşeden aynı boyda alır
   if (x instanceof Bas && (x.satir !== R || x.sutun !== C)) return coz(new Bas(x.sayfa, x.r1, x.c1, x.r1 + R - 1, x.c1 + C - 1), bag);
   return d;
 }
-tanim('SUMIF', olcutYay((a, b) => { const m = kosulDizileri([a[0], a[1]], b, 0); if (hataMi(m)) return m; kosulIzle(a, b, m); const t = a[2] != null && a[2] !== undefined ? boyutUydur(diziyeCevir(a[2], b), m.R, m.C, b, a[2]) : diziyeCevir(a[0], b); return kosulTopla(t instanceof Dizi ? t : new Dizi([[t]]), m, 'sum'); }, () => [1]));
-tanim('AVERAGEIF', olcutYay((a, b) => { const m = kosulDizileri([a[0], a[1]], b, 0); if (hataMi(m)) return m; kosulIzle(a, b, m); const t = a[2] != null ? boyutUydur(diziyeCevir(a[2], b), m.R, m.C, b, a[2]) : diziyeCevir(a[0], b); return kosulTopla(t instanceof Dizi ? t : new Dizi([[t]]), m, 'avg'); }, () => [1]));
-const cokKosul = tur => olcutYay((a, b) => { const m = kosulDizileri(a, b, 1); if (hataMi(m)) return m; const t = diziyeCevir(a[0], b); if (t.satir !== m.R || t.sutun !== m.C) return H.DEGER; metinIzle(a[0], b, m.test); return kosulTopla(t, m, tur); }, ciftIdx(1));
+tanim('SUMIF', olcutYay((a, b) => { const m = kosulDizileri([a[0], a[1]], b, 0); if (hataMi(m)) return m; kosulYakala(a, b, m); const t = a[2] != null && a[2] !== undefined ? boyutUydur(diziyeCevir(a[2], b), m.R, m.C, b, a[2]) : diziyeCevir(a[0], b); return kosulTopla(t instanceof Dizi ? t : new Dizi([[t]]), m, 'sum'); }, () => [1]));
+tanim('AVERAGEIF', olcutYay((a, b) => { const m = kosulDizileri([a[0], a[1]], b, 0); if (hataMi(m)) return m; kosulYakala(a, b, m); const t = a[2] != null ? boyutUydur(diziyeCevir(a[2], b), m.R, m.C, b, a[2]) : diziyeCevir(a[0], b); return kosulTopla(t instanceof Dizi ? t : new Dizi([[t]]), m, 'avg'); }, () => [1]));
+const cokKosul = tur => olcutYay((a, b) => { const m = kosulDizileri(a, b, 1); if (hataMi(m)) return m; const t = diziyeCevir(a[0], b); if (t.satir !== m.R || t.sutun !== m.C) return H.DEGER; metinYakala(a[0], b, m.test); return kosulTopla(t, m, tur); }, ciftIdx(1));
 tanim('SUMIFS', cokKosul('sum')); tanim('AVERAGEIFS', cokKosul('avg')); tanim('MAXIFS', cokKosul('max')); tanim('MINIFS', cokKosul('min'));
 
 /* ---------------------------------------------------------------- veritabanı işlevleri (VSEÇTOPLA ailesi)
@@ -720,7 +720,7 @@ function kokBul(f, tahmin) {
 tanim('RATE', (a, b) => { const n = finAl(a, b, 0), p = finAl(a, b, 1), pv = finAl(a, b, 2), fv = finAl(a, b, 3, 0), t = finAl(a, b, 4, 0) ? 1 : 0, g = finAl(a, b, 5, 0.1); const e = finHata(n, p, pv, fv, g); if (e) return e;
   const f = r => Math.abs(r) < 1e-12 ? pv + p * n + fv : pv * (1 + r) ** n + p * (1 + r * t) * ((1 + r) ** n - 1) / r + fv;
   const r = kokBul(f, g); return r == null ? H.SAYI : r; });
-const nakitler = (x, bag) => { metinIzle(x, bag); const v = deger(x, bag); if (v instanceof Dizi) { const o = []; for (const y of tumHucreler(v)) { if (hataMi(y)) return y; if (typeof y === 'number') o.push(y); } return o; } if (hataMi(v)) return v; if (x instanceof Bas) return typeof v === 'number' ? [v] : []; const n = sayiya(v); return hataMi(n) ? n : [n]; };
+const nakitler = (x, bag) => { metinYakala(x, bag); const v = deger(x, bag); if (v instanceof Dizi) { const o = []; for (const y of tumHucreler(v)) { if (hataMi(y)) return y; if (typeof y === 'number') o.push(y); } return o; } if (hataMi(v)) return v; if (x instanceof Bas) return typeof v === 'number' ? [v] : []; const n = sayiya(v); return hataMi(n) ? n : [n]; };
 tanim('NPV', (a, b) => { const r = N(deger(a[0], b)); if (hataMi(r)) return r; const v = []; for (const x of a.slice(1)) { const n = nakitler(x, b); if (hataMi(n)) return n; v.push(...n); }
   return sonlu(v.reduce((t, x, i) => t + x / (1 + r) ** (i + 1), 0)); });
 tanim('IRR', (a, b) => { const v = nakitler(a[0], b); if (hataMi(v)) return v; if (!v.some(x => x > 0) || !v.some(x => x < 0)) return H.SAYI;
@@ -939,7 +939,7 @@ tanim('AGGREGATE', (a, b) => {
   const fno = Math.trunc(N(deger(a[0], b))), sec = a[1] == null ? 0 : Math.trunc(N(deger(a[1], b)));
   const ad = TOPLAMA_ISLEV[fno]; if (!ad || !F[ad]) return H.DEGER; if (sec < 0 || sec > 7) return H.DEGER;
   const hataAtla = [2, 3, 6, 7].includes(sec);
-  const temizle = x => { metinIzle(x, b); const v = diziyeCevir(x, b); return hataAtla ? new Dizi(v.v.map(s => s.map(y => hataMi(y) ? null : y))) : v; };
+  const temizle = x => { metinYakala(x, b); const v = diziyeCevir(x, b); return hataAtla ? new Dizi(v.v.map(s => s.map(y => hataMi(y) ? null : y))) : v; };
   if (fno >= 14) return F[ad].fn([temizle(a[2]), a[3] == null ? null : deger(a[3], b)], b);
   return F[ad].fn(a.slice(2).filter(x => x != null).map(temizle), b);
 });

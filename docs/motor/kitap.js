@@ -136,13 +136,13 @@ export class Kitap {
     if (this.sonuc.has(k)) return this.sonuc.get(k);
     if (this.hesapta.has(k)) return H.DONGU;
     this.hesapta.add(k);
-    const iz = this.metinIzi; this.metinIzi = null; // başka hücrenin baktıkları bu formülün notuna karışmasın
+    const iz = this.metinKaydi; this.metinKaydi = null; // başka hücrenin baktıkları bu formülün notuna karışmasın
     let v;
     try {
       if (h.hata) v = new Hata('#FORMÜL');
       else { v = coz(degerlendir(h.agac, { kitap: this, sayfa: s, satir: r, sutun: c, adim: this.adim, bugun: this.bugun, degisken: null }), { kitap: this }); if (v instanceof Lambda) v = H.HESAP; }
     } catch (e) { v = new Hata(e && e.kod ? e.kod : '#CALC!'); }
-    this.hesapta.delete(k); this.metinIzi = iz;
+    this.hesapta.delete(k); this.metinKaydi = iz;
     if (v instanceof Dizi) {
       if (v.satir === 1 && v.sutun === 1) v = v.v[0][0];
       else { const d = v; v = this.tasir(s, r, c, d); if (v !== H.TASMA && v !== H.SAYI) this.tasmaBoyut.set(s.ad + '!' + anahtar(r, c), { R: d.satir, C: d.sutun }); }
@@ -175,8 +175,8 @@ export class Kitap {
   // eylem: Excel bu hücreleri "toplamaz", "saymaz" ya da "hesaba katmaz"
   metinSayilari(sayfaAd, r, c) {
     const s = this.sayfaBul(sayfaAd), h = s && s.h.get(anahtar(r, c)); if (!h || !h.agac) return { hucreler: [], eylem: '' };
-    const iz = this.metinIzi = new Map();
-    try { coz(degerlendir(h.agac, { kitap: this, sayfa: s, satir: r, sutun: c, adim: { n: 0 }, bugun: this.bugun, degisken: null }), { kitap: this }); } catch { /* hatalı formülün kendi iletisi var */ } finally { this.metinIzi = null; }
+    const iz = this.metinKaydi = new Map();
+    try { coz(degerlendir(h.agac, { kitap: this, sayfa: s, satir: r, sutun: c, adim: { n: 0 }, bugun: this.bugun, degisken: null }), { kitap: this }); } catch { /* hatalı formülün kendi iletisi var */ } finally { this.metinKaydi = null; }
     if (!iz.size) return { hucreler: [], eylem: '' };
     const adlar = belirtec(h.f.slice(1)).filter(t => t.t === 'fn').map(t => islevAdi(t.v, ISLEVLER)).filter(a => TOPLAYAN.has(a) || SAYAN.has(a) || KATMAYAN.has(a));
     return { hucreler: [...iz.values()], eylem: adlar.every(a => TOPLAYAN.has(a)) ? 'toplamaz' : adlar.every(a => SAYAN.has(a)) ? 'saymaz' : 'hesaba katmaz' };
