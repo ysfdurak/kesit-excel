@@ -637,7 +637,7 @@ Kullanıcı Microsoft hesabıyla web Excel'e girdi; boş bir kitapta (OneDrive'd
 
 | Ne | Sonuç | Nasıl ölçüldü |
 |---|---|---|
-| Otomatik test | 266 / 266 | `npm test`, 28 Aralık 2026 |
+| Otomatik test | 274 / 274 | `npm test`, 28 Aralık 2026 |
 | LibreOffice karşılaştırması | 324 / 324 (257 LibreOffice, 67 elle) | `python3 tools/lo_karsilastir.py`, 28 Aralık 2026 |
 | Gerçek dosyalarda formül | 617 Excel dosyası, 8.578 formül | 0.9.2 sürüm notu |
 | Bir cevabın denetlenmesi | ortanca 42 ms; görevlerin %95'inde 218 ms altında; en yavaşı 1,6 sn (m9-d7/a4) | Node'da 385 çözüm, 24 Aralık 2026, meşgul bir makinede; telefonda **[doğrulanacak]** |

@@ -378,8 +378,12 @@ export function ayristir(formul, islevler) {
       derinlik--;
       // Excel eksik ya da fazla bağımsız değişkeni kabul etmez; sessizce geçmek yanlış sayı verir (=LN(2,5;3), =KUVVET(2,5) → 1)
       const sinir = ARGUMAN_SAYISI[ad];
-      if (sinir && args.length < sinir.az) throw new Error(`${EN_TR[ad] || ad} en az ${sinir.az} bağımsız değişken ister, ${args.length} yazıldı. Ayırıcı ; olmalı, virgül ondalık sayılır`);
-      if (sinir && args.length > sinir.cok) throw new Error(`${EN_TR[ad] || ad} en çok ${sinir.cok} bağımsız değişken alır, ${args.length} yazıldı. Ondalık virgül kullanıyorsan ayırıcı ; olmalı`);
+      // Ayırıcı öğüdü yalnız formülde (tırnak ve dizi sabiti dışında) virgül varsa: =EĞERHATA(1/0) yazana yanlış yeri göstermesin
+      if (sinir && (args.length < sinir.az || args.length > sinir.cok)) {
+        const isim = EN_TR[ad] || ad, virgul = /,/.test(f.replace(/"(?:[^"]|"")*"/g, '').replace(/\{[^}]*\}/g, ''));
+        if (args.length < sinir.az) throw new Error(`${isim} en az ${sinir.az} bağımsız değişken ister, ${args.length} yazıldı${virgul ? '. Ayırıcı ; olmalı, virgül ondalık sayılır' : ''}`);
+        throw new Error((sinir.cok ? `${isim} en çok ${sinir.cok} bağımsız değişken alır, ${args.length} yazıldı` : `${isim} bağımsız değişken almaz, parantezinin içi boş kalır: ${isim}()`) + (virgul ? '. Ondalık virgül kullanıyorsan ayırıcı ; olmalı' : ''));
+      }
       let dugum = { t: 'fn', ad, yazilan: t.v, args };
       while (bak() && bak().t === '(') { al(); dugum = { t: 'cagir', f: dugum, args: argumanlar() }; }
       return dugum;
@@ -549,10 +553,11 @@ function ucBoyutlu(agac, bag) {
 // Başvuruyu değere çevir: tek hücre → değer, alan → Dizi
 export function coz(v, bag) {
   if (v instanceof Bas) {
-    if (v.tek) return bag.kitap.hucre(v.sayfa, v.r1, v.c1);
+    const iz = bag.kitap.metinKaydi, oku = iz && iz.vekil ? (r, c) => iz.vekil(v.sayfa, r, c) : (r, c) => bag.kitap.hucre(v.sayfa, r, c); // vekil: Kitap.metinSayilari
+    if (v.tek) return oku(v.r1, v.c1);
     if (v.satir * v.sutun > SINIR.hucreDizi) return H.HESAP;
     const out = [];
-    for (let r = v.r1; r <= v.r2; r++) { const s = []; for (let c = v.c1; c <= v.c2; c++) s.push(bag.kitap.hucre(v.sayfa, r, c)); out.push(s); }
+    for (let r = v.r1; r <= v.r2; r++) { const s = []; for (let c = v.c1; c <= v.c2; c++) s.push(oku(r, c)); out.push(s); }
     return new Dizi(out);
   }
   return v;

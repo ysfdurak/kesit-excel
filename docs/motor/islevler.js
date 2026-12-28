@@ -17,12 +17,11 @@ const tumHucreler = d => d.v.flat();
 // =TOPLA("7";1) 8, =TOPLA(A1;1) A1 metin "7" iken 1 eder (zor veri turu 27 Aralık 2026, kesit-05).
 // Formülün baktığı ama hesaba katmadığı "metin olarak yazılmış sayı" hücreleri (Kitap.metinSayilari açar; başka zaman maliyeti yok)
 function metinYakala(x, bag, test = null) {
-  const iz = bag.kitap && bag.kitap.metinKaydi;
-  if (!iz || !(x instanceof Bas) || x.satir * x.sutun > SINIR.hucreDizi) return;
-  for (let r = x.r1; r <= x.r2; r++) for (let c = x.c1; c <= x.c2; c++) {
-    if (test && !test(r - x.r1, c - x.c1)) continue;
-    const n = metinSayi(bag.kitap.icerik(x.sayfa, r, c)); if (n != null) iz.set(x.sayfa + '!' + r + ',' + c, { sayfa: x.sayfa, r, c, sayi: n });
-  }
+  const iz = bag.kitap && bag.kitap.metinKaydi; if (!iz) return;
+  // FİLTRE, SIRALA, LET, EĞER(aralık…) sonucu: değerin hangi hücreden geldiğini Kitap.metinSayilari bulur
+  if (x instanceof Dizi) { for (const s of x.v) for (const v of s) if (metinSayi(v) != null) iz.dizi.push(v); return; }
+  if (!(x instanceof Bas) || x.satir * x.sutun > SINIR.hucreDizi) return;
+  for (let r = x.r1; r <= x.r2; r++) for (let c = x.c1; c <= x.c2; c++) if (!test || test(r - x.r1, c - x.c1)) bag.kitap.metinHucre(x.sayfa, r, c, iz.hucre);
 }
 function sayilar(args, bag, { mantik = false } = {}) {
   const out = [];
@@ -939,7 +938,7 @@ tanim('AGGREGATE', (a, b) => {
   const fno = Math.trunc(N(deger(a[0], b))), sec = a[1] == null ? 0 : Math.trunc(N(deger(a[1], b)));
   const ad = TOPLAMA_ISLEV[fno]; if (!ad || !F[ad]) return H.DEGER; if (sec < 0 || sec > 7) return H.DEGER;
   const hataAtla = [2, 3, 6, 7].includes(sec);
-  const temizle = x => { metinYakala(x, b); const v = diziyeCevir(x, b); return hataAtla ? new Dizi(v.v.map(s => s.map(y => hataMi(y) ? null : y))) : v; };
+  const temizle = x => { /* metin sayıyı seçilen işlev kendisi haber verir: 3 (BAĞ_DEĞ_DOLU_SAY) metni sayar, haber vermez */ const v = diziyeCevir(x, b); return hataAtla ? new Dizi(v.v.map(s => s.map(y => hataMi(y) ? null : y))) : v; };
   if (fno >= 14) return F[ad].fn([temizle(a[2]), a[3] == null ? null : deger(a[3], b)], b);
   return F[ad].fn(a.slice(2).filter(x => x != null).map(temizle), b);
 });

@@ -43,8 +43,25 @@ def main():
             not_().locator('button').click(); s.wait_for_timeout(120)
             bekle(cihaz + ' geri alınca', d(2, 6), '1'); bekle(cihaz + ' metin döndü', d(3, 4), '1.250,50')
             yaz(K, 'F2', '=TOPLA(D3:D13)'); bekle(cihaz + ' aralık notu', not_().locator('span').inner_text(), 'D3, D4, D7 ve 5 hücrede daha metin olarak yazılmış sayı var; Excel bunları toplamaz.')
+            # Başka formüle geçince "Geri al" durur; notla birlikte iki satır görünür ve iki çevirme sırayla geri alınır
+            yaz(K, 'F2', '=TOPLA(D3;1)'); not_().locator('button').click(); s.wait_for_timeout(120); yaz(K, 'F3', '=TOPLA(D4;1)')
+            bekle(cihaz + ' iki satır', not_().locator('span').all_inner_texts(), ["D4'te metin olarak yazılmış sayı var; Excel bunu toplamaz.", 'D3 sayıya çevrildi.'])
+            if len(sys.argv) > 1: s.screenshot(path=f'{sys.argv[1]}/{cihaz}-iki.png')
+            not_().locator('button:has-text("çevir")').click(); s.wait_for_timeout(120); not_().locator('button').click(); s.wait_for_timeout(120)
+            bekle(cihaz + ' önceki çevirme durur', not_().locator('span').all_inner_texts()[-1], 'D3 sayıya çevrildi.')
+            not_().locator('button:has-text("Geri al")').click(); s.wait_for_timeout(120); bekle(cihaz + ' ikisi de döndü', (d(3, 4), d(2, 6), d(3, 6)), ('1.250,50', '1', '1'))
+            # Metin formülden geliyorsa düğme yok, formül ezilmez
+            yaz(K, 'G2', '=SOLDAN("120 TL";3)'); yaz(K, 'F2', '=TOPLA(G2;1)')
+            bekle(cihaz + ' formül notu', not_().inner_text(), "G2'deki formül metin veriyor; Excel bunu toplamaz. Sayı olması için o formülü SAYIYAÇEVİR içine al."); bekle(cihaz + ' formül notunda düğme yok', not_().locator('button').count(), 0)
+            if len(sys.argv) > 1: s.screenshot(path=f'{sys.argv[1]}/{cihaz}-formul.png')
+            # Kod sütunu: söylenir, çevirme önerilmez
+            yaz(K, 'F2', '=TOPLA(FİLTRE(D3:D4;D3:D4<>""))'); bekle(cihaz + ' süzgeç notu', not_().locator('span').inner_text(), "D3 ve D4'te metin olarak yazılmış sayı var; Excel bunları toplamaz.")
             yaz(K, 'F2', '=D3+1'); bekle(cihaz + ' işleçte not yok', not_().is_visible(), False)
             bekle(cihaz + ' yatay taşma', s.evaluate('document.documentElement.scrollWidth <= innerWidth'), True)
+            # Müşteri no sütunu: söylenir, çevirme önerilmez
+            s.select_option('#at-sayfa', 'Müşteri ham'); s.wait_for_timeout(150); yaz(K, 'H2', '=MAK(A2:A20)')
+            bekle(cihaz + ' kod sütunu', (not_().inner_text().split('; ')[-1], not_().locator('button').count()), ('Excel bunları hesaba katmaz. Bu sütun kod ya da numara gibi duruyor: metin kalsın.', 0))
+            if len(sys.argv) > 1: s.screenshot(path=f'{sys.argv[1]}/{cihaz}-kod.png')
             # Ders 9.1: canlı örnekte çıkar, aynı sayfadaki alıştırmada çıkmaz
             s.goto(adres + '#ders/m9-d1'); s.wait_for_selector('#b-ornek .fx'); yaz('#b-ornek', 'G3', '=TOPLA(D3:D13)')
             bekle(cihaz + ' örnekte not', s.locator('#b-ornek .metinsayi button').inner_text(), '8 hücreyi sayıya çevir')

@@ -174,30 +174,38 @@ export class Izgara {
   // s.metinSayi verilen ızgaralarda çıkar (Formül atölyesi, canlı örnek). Alıştırmada kapalıdır: cevabı söylemesin.
   metinNotuGoster() {
     if (!this.s.metinSayi) return;
-    const { r, c } = this.secili, { hucreler, eylem } = this.k.metinSayilari(this.sayfa, r, c), kutu = temizle(this.metinNot);
-    if (hucreler.length) {
-      this.cevrilen = null;
-      const ad = x => (x.sayfa !== this.sayfa ? x.sayfa + '!' : '') + adres(x.r, x.c), son = hucreler[hucreler.length - 1], cok = hucreler.length > 1;
-      const yer = hucreler.length > 4 ? `${hucreler.slice(0, 3).map(ad).join(', ')} ve ${hucreler.length - 3} hücrede daha` : hucreler.length > 1 ? `${hucreler.slice(0, -1).map(ad).join(', ')} ve ${ad(son)}${adresEki(son.r)}` : ad(son) + adresEki(son.r);
-      yerlestir(kutu, h('span', {}, `${yer} metin olarak yazılmış sayı var; Excel ${cok ? 'bunları' : 'bunu'} ${eylem}.`),
-        h('button.btn.tiny', { type: 'button', on: { click: () => this.metinleriCevir(hucreler) } }, cok ? `${hucreler.length} hücreyi sayıya çevir` : 'Sayıya çevir'));
-    } else if (this.cevrilen) {
-      yerlestir(kutu, h('span', {}, `${this.cevrilen.length > 1 ? this.cevrilen.length + ' hücre' : adres(this.cevrilen[0].r, this.cevrilen[0].c)} sayıya çevrildi.`), h('button.btn.tiny', { type: 'button', on: { click: () => this.metinleriGeriAl() } }, 'Geri al'));
-    }
+    const { r, c } = this.secili, { hucreler, formuller, belirsiz, eylem, ingilizce } = this.k.metinSayilari(this.sayfa, r, c), kutu = temizle(this.metinNot);
+    const ad = x => (x.sayfa !== this.sayfa ? x.sayfa + '!' : '') + adres(x.r, x.c);
+    // "D3'te", "D3 ve D5'te", "D3, D4, D7 ve 5 hücrede daha"
+    const yer = l => { const son = l[l.length - 1]; return l.length > 4 ? `${l.slice(0, 3).map(ad).join(', ')} ve ${l.length - 3} hücrede daha` : l.length > 1 ? `${l.slice(0, -1).map(ad).join(', ')} ve ${ad(son)}${adresEki(son.r)}` : ad(son) + adresEki(son.r); };
+    const bunu = l => (l.length > 1 ? 'bunları' : 'bunu');
+    const satir = (metin, ...dugme) => yerlestir(kutu, h('div.metinsatir', {}, h('span', {}, metin), ...dugme));
+    const cevrilir = hucreler.filter(x => !x.kod), kodlar = hucreler.filter(x => x.kod), fm = formuller.filter(x => !x.kod), fk = formuller.filter(x => x.kod);
+    const sayiya = ingilizce ? 'VALUE' : 'SAYIYAÇEVİR';
+    if (cevrilir.length) satir(`${yer(cevrilir)} metin olarak yazılmış sayı var; Excel ${bunu(cevrilir)} ${eylem}.`,
+      h('button.btn.tiny', { type: 'button', on: { click: () => this.metinleriCevir(cevrilir) } }, cevrilir.length > 1 ? `${cevrilir.length} hücreyi sayıya çevir` : 'Sayıya çevir'));
+    if (kodlar.length) satir(`${yer(kodlar)} metin olarak yazılmış numara var; Excel ${bunu(kodlar)} ${eylem}. Bu sütun kod ya da numara gibi duruyor: metin kalsın.`);
+    if (fm.length) satir(`${yer(fm)}${fm.length > 4 ? ' formül' : 'ki ' + (fm.length > 1 ? 'formüller' : 'formül')} metin veriyor; Excel ${bunu(fm)} ${eylem}. Sayı olması için ${fm.length > 1 ? 'o formülleri' : 'o formülü'} ${sayiya} içine al.`);
+    if (fk.length) satir(`${yer(fk)}${fk.length > 4 ? ' formül' : 'ki ' + (fk.length > 1 ? 'formüller' : 'formül')} metin veriyor; Excel ${bunu(fk)} ${eylem}. Bu sütun kod ya da numara gibi duruyor: metin kalsın.`);
+    if (belirsiz) satir(`Formülün ara sonucunda metin olarak yazılmış sayı var; Excel bunu ${eylem}. Sayı olması için metni veren bölümü ${sayiya} içine al.`);
+    // Son çevirme, başka formüle geçince de geri alınabilir. Hücresi sonradan elle değiştirilen çevirme listeden düşer.
+    this.cevirmeler = (this.cevirmeler || []).filter(l => l.some(x => this.k.icerik(x.sayfa, x.r, x.c) === x.sayi));
+    const son = this.cevirmeler[this.cevirmeler.length - 1];
+    if (son) satir(`${son.length > 1 ? son.length + ' hücre' : ad(son[0])} sayıya çevrildi.`, h('button.btn.tiny', { type: 'button', veri: { geri: 1 }, on: { click: () => this.metinleriGeriAl() } }, 'Geri al'));
     kutu.hidden = !kutu.firstChild;
   }
   metinleriCevir(hucreler) {
     const eski = hucreler.map(x => ({ ...x, metin: this.k.icerik(x.sayfa, x.r, x.c) }));
     for (const x of hucreler) this.k.yaz(x.sayfa, { r: x.r, c: x.c }, x.sayi);
-    this.cevrilen = eski; this.metinYenile();
+    this.cevirmeler.push(eski); this.metinYenile('[data-geri]');
   }
   metinleriGeriAl() {
     // Çevrildikten sonra elle değiştirilen hücreye dokunulmaz
-    for (const x of this.cevrilen || []) if (this.k.icerik(x.sayfa, x.r, x.c) === x.sayi) this.k.yaz(x.sayfa, { r: x.r, c: x.c }, x.metin);
-    this.cevrilen = null; this.metinYenile();
+    for (const x of this.cevirmeler.pop() || []) if (this.k.icerik(x.sayfa, x.r, x.c) === x.sayi) this.k.yaz(x.sayfa, { r: x.r, c: x.c }, x.metin);
+    this.metinYenile('button');
   }
-  metinYenile() {
-    this.k.hesapla(); this.guncelle(); this.hucreBilgisi(); this.metinNot.querySelector('button')?.focus();
+  metinYenile(odak) {
+    this.k.hesapla(); this.guncelle(); this.hucreBilgisi(); (this.metinNot.querySelector(odak) || this.metinNot.querySelector('button'))?.focus();
     if (this.s.onDegis) this.s.onDegis();
   }
   uygula() {
