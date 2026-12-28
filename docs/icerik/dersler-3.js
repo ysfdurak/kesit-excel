@@ -15,6 +15,7 @@ export const DERSLER_3 = [
     hedefler: ['Metin olarak saklanan sayıyı ve tarihi fark etmek', 'SAYIDEĞERİ ile ayırıcıları belirterek çevirmek', 'Çevrilemeyen değeri EĞERHATA ile işaretlemek'],
     anlatim: [
       'Bayilerden gelen rapor bir metin dosyasından alınmış; Tutar sütunundaki her değer metin. =TOPLA(D3:D13) sıfır verir ve hata da vermez. En tehlikeli veri sorunu budur: sessizce yanlış sonuç.',
+      'Excel böyle hücrenin köşesine **yeşil üçgen** koyar; hücreyi seçip çıkan uyarıdan "Sayıya Dönüştür" dersen metin sayıya döner. Kesit\'te karşılığı formülün altındaki "Sayıya çevir" düğmesidir: aşağıdaki canlı örnekte G3\'e =TOPLA(D3:D13) yazıp dene. Müşteri no ya da posta kodu gibi hesaba girmeyen numarayı çevirme; baştaki sıfır kaybolur.',
       '**SAYIDEĞERİ(metin; ondalık_ayırıcı; grup_ayırıcı)** ayırıcıları senin söylediğin biçimde okur: =SAYIDEĞERİ("1.250,50";",";".") → 1250,5. SAYIYAÇEVİR bilgisayarın bölge ayarına güvenir; veri başka ülkeden geliyorsa yanılabilir.',
       'Bazı satırlarda "-" ya da boş var. SAYIDEĞERİ("-") hata verir. Bunu sıfıra çevirmek mi, boş bırakmak mı? "Kasa kapalı" satırının tutarı 0 değil, **bilinmiyor**dur; boş bırakmak ortalamayı korur. =EĞERHATA(SAYIDEĞERİ(D3;",";".");"").',
       'Tarih metinleri için **TARİHSAYISI**: =TARİHSAYISI("05.01.2024") → 45296. "bilinmiyor" çevrilemez ve hata verir; hücre biçimini tarih yapmayı unutma.',

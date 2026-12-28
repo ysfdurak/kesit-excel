@@ -346,7 +346,12 @@
   "=S1+1",
   "=SUM(S1*1,1)",
   "=C2*(1+0.2)",
-  "=(1+0.2)*C2"
+  "=(1+0.2)*C2",
+  "=SUM(INDEX(S1:S2,1),1)",
+  "=COUNT(INDEX(S1:S2,1))",
+  "=SUM(INDEX(C2:C9,1):INDEX(C2:C9,3))",
+  "=SUM(C2:INDEX(C2:C9,4))",
+  "=MAX(INDEX(C2:C9,4),30)"
  ],
  "elle": [
   [

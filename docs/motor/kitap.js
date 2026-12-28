@@ -1,5 +1,5 @@
 // Kesit Excel · çalışma kitabı: sayfalar, hücreler, hesaplama, dinamik dizi taşması, döngü koruması.
-import { ayristir, degerlendir, coz, Dizi, Hata, H, hataMi, sayiMetin, adresCoz, alanCoz, kaydir, HATA_TR, SINIR, adres, Bas, Lambda } from './formul.js';
+import { ayristir, degerlendir, coz, Dizi, Hata, H, belirtec, islevAdi, hataMi, sayiMetin, adresCoz, alanCoz, kaydir, HATA_TR, SINIR, adres, Bas, Lambda } from './formul.js';
 import { ISLEVLER, basvuruAyristiriciKur } from './islevler.js';
 // DOLAYLI'nın metni başvuruya çevirmesi için ayrıştırıcı (döngüsel içe aktarmayı önlemek için buradan bağlanır)
 basvuruAyristiriciKur(m => ayristir('=' + m, ISLEVLER));
@@ -7,6 +7,11 @@ import { bicimle, trSayi } from './tarih.js';
 
 const anahtar = (r, c) => r + ',' + c;
 const trB = s => String(s).toLocaleUpperCase('tr');
+
+// metinSayilari() iletisindeki fiil: formülde yalnız toplayanlar varsa "toplamaz", yalnız sayan varsa "saymaz"
+const TOPLAYAN = new Set(['SUM', 'SUMIF', 'SUMIFS', 'SUMPRODUCT']), SAYAN = new Set(['COUNT']);
+const KATMAYAN = new Set(['AVERAGE', 'AVERAGEIF', 'AVERAGEIFS', 'MIN', 'MAX', 'MINIFS', 'MAXIFS', 'PRODUCT', 'MEDIAN', 'MODE.SNGL', 'LARGE', 'SMALL', 'RANK', 'RANK.EQ', 'STDEV', 'STDEV.S', 'STDEV.P', 'STDEVP', 'VAR', 'VAR.S', 'VARP',
+  'PERCENTILE.INC', 'QUARTILE.INC', 'SUBTOTAL', 'AGGREGATE', 'NPV', 'IRR', 'XNPV', 'XIRR', 'PERCENTOF', 'SKEW', 'KURT', 'TRIMMEAN']);
 
 export class Sayfa {
   constructor(kitap, ad) { this.kitap = kitap; this.ad = ad; this.h = new Map(); }
@@ -131,12 +136,13 @@ export class Kitap {
     if (this.sonuc.has(k)) return this.sonuc.get(k);
     if (this.hesapta.has(k)) return H.DONGU;
     this.hesapta.add(k);
+    const iz = this.metinIzi; this.metinIzi = null; // başka hücrenin baktıkları bu formülün notuna karışmasın
     let v;
     try {
       if (h.hata) v = new Hata('#FORMÜL');
       else { v = coz(degerlendir(h.agac, { kitap: this, sayfa: s, satir: r, sutun: c, adim: this.adim, bugun: this.bugun, degisken: null }), { kitap: this }); if (v instanceof Lambda) v = H.HESAP; }
     } catch (e) { v = new Hata(e && e.kod ? e.kod : '#CALC!'); }
-    this.hesapta.delete(k);
+    this.hesapta.delete(k); this.metinIzi = iz;
     if (v instanceof Dizi) {
       if (v.satir === 1 && v.sutun === 1) v = v.v[0][0];
       else { const d = v; v = this.tasir(s, r, c, d); if (v !== H.TASMA && v !== H.SAYI) this.tasmaBoyut.set(s.ad + '!' + anahtar(r, c), { R: d.satir, C: d.sutun }); }
@@ -164,6 +170,16 @@ export class Kitap {
     this.sifirla();
     for (const s of this.sayfalar.values()) for (const [k, h] of s.h) if (h.f != null) { const [r, c] = k.split(',').map(Number); this.formulHesapla(s, r, c, h); }
     return this;
+  }
+  // Hücredeki formülün baktığı ama sayı saymadığı "metin olarak yazılmış sayı" hücreleri. Hesabı değiştirmez.
+  // eylem: Excel bu hücreleri "toplamaz", "saymaz" ya da "hesaba katmaz"
+  metinSayilari(sayfaAd, r, c) {
+    const s = this.sayfaBul(sayfaAd), h = s && s.h.get(anahtar(r, c)); if (!h || !h.agac) return { hucreler: [], eylem: '' };
+    const iz = this.metinIzi = new Map();
+    try { coz(degerlendir(h.agac, { kitap: this, sayfa: s, satir: r, sutun: c, adim: { n: 0 }, bugun: this.bugun, degisken: null }), { kitap: this }); } catch { /* hatalı formülün kendi iletisi var */ } finally { this.metinIzi = null; }
+    if (!iz.size) return { hucreler: [], eylem: '' };
+    const adlar = belirtec(h.f.slice(1)).filter(t => t.t === 'fn').map(t => islevAdi(t.v, ISLEVLER)).filter(a => TOPLAYAN.has(a) || SAYAN.has(a) || KATMAYAN.has(a));
+    return { hucreler: [...iz.values()], eylem: adlar.every(a => TOPLAYAN.has(a)) ? 'toplamaz' : adlar.every(a => SAYAN.has(a)) ? 'saymaz' : 'hesaba katmaz' };
   }
   // Bir alanın değerleri (2B)
   degerler(sayfaAd, alan) {

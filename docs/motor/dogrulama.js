@@ -140,14 +140,14 @@ export function formulAdimlari(kitap, sayfa, r, c, enCok = 60) {
   let agac; try { agac = ayristir(f, ISLEVLER); } catch (e) { return [{ metin: f, not: 'Formül okunamadı: ' + e.message }]; }
   const g = f.slice(1);
   // başvuruların özgün yazımı için metin ekle
-  (function etiket(n) { if (n.t === 'ref' || n.t === 'tref') n.metin = n.bas != null ? g.slice(n.bas, n.son) : refYaz(n); for (const k of ['a', 'b']) if (n[k]) etiket(n[k]); if (n.args) n.args.forEach(etiket); })(agac);
+  (function etiket(n) { if (n.t === 'aralik') { etiket(n.a); etiket(n.b); n.metin = (n.a.metin || yazdir(n.a)) + ':' + (n.b.metin || yazdir(n.b)); return; } if (n.t === 'ref' || n.t === 'tref') n.metin = n.bas != null ? g.slice(n.bas, n.son) : refYaz(n); for (const k of ['a', 'b']) if (n[k]) etiket(n[k]); if (n.args) n.args.forEach(etiket); })(agac);
   const sh = kitap.sayfaBul(sayfa);
   const hesap = n => { try { return coz(degerlendir(n, { kitap, sayfa: sh, satir: r, sutun: c, adim: kitap.adim, bugun: kitap.bugun, degisken: null }), { kitap }); } catch { return { kod: '#CALC!' }; } };
   const deg = v => ({ t: 'deg', v });
   // tek adım: soldan sağa ilk indirgenebilir düğüm
   function adim(n) {
     if (sabitMi(n)) return null;
-    if (n.t === 'ref' || n.t === 'tref' || n.t === 'ad') return { yeni: deg(hesap(n)), ne: n.metin || n.v };
+    if (n.t === 'ref' || n.t === 'tref' || n.t === 'ad' || n.t === 'aralik') return { yeni: { ...deg(hesap(n)), bas: true }, ne: n.metin || n.v };
     if (n.t === 'fn' && ['IF', 'IFERROR', 'IFNA'].includes(n.ad) && n.args[0]) {
       const a0 = adim(n.args[0]); if (a0) { const args = n.args.slice(); args[0] = a0.yeni; return { yeni: { ...n, args }, ne: a0.ne }; }
       // koşul belli: EĞER yalnız seçilen dalı hesaplar
@@ -156,7 +156,9 @@ export function formulAdimlari(kitap, sayfa, r, c, enCok = 60) {
     for (const k of ['a', 'b']) if (n[k]) { const x = adim(n[k]); if (x) return { yeni: { ...n, [k]: x.yeni }, ne: x.ne }; }
     if (n.args) for (let i = 0; i < n.args.length; i++) { const x = adim(n.args[i]); if (x) { const args = n.args.slice(); args[i] = x.yeni; return { yeni: { ...n, args }, ne: x.ne }; } }
     // bütün çocuklar sabit: düğümü hesapla
-    return { yeni: deg(hesap(sabitleriAc(n))), ne: n.t === 'fn' ? (TR_AD[n.ad] || n.ad) : n.op || n.t };
+    // başvuru döndüren işlevin sonucu da başvurudur: içindeki metin TOPLA'da sayılmaz
+    const v = hesap(sabitleriAc(n)), tek = v instanceof Dizi && v.satir === 1 && v.sutun === 1 ? v.v[0][0] : v;
+    return { yeni: { ...deg(tek), bas: n.t === 'fn' && ['INDEX', 'OFFSET', 'CHOOSE', 'IF'].includes(n.ad) && n.args.some(x => x.bas) }, ne: n.t === 'fn' ? (TR_AD[n.ad] || n.ad) : n.op || n.t };
   }
   const adimlar = [{ metin: '=' + yazdir(agac), ne: 'başlangıç' }];
   let cur = agac;
@@ -168,7 +170,8 @@ function sabitleriAc(n) {
   if (n.t === 'deg') { const v = n.v; if (v instanceof Dizi) return { t: 'dizi', v: v.v }; if (hataMi(v)) return { t: 'err', v: v.kod }; if (v == null) return { t: 'num', v: 0 }; return { t: typeof v === 'number' ? 'num' : typeof v === 'boolean' ? 'bool' : 'str', v }; }
   const o = { ...n };
   for (const k of ['a', 'b']) if (o[k]) o[k] = sabitleriAc(o[k]);
-  if (o.args) o.args = o.args.map(sabitleriAc);
+  // başvurudan gelen metin ve mantıksal değer tek hücrelik alan olarak verilir: TOPLA onu hücredeki gibi yok sayar
+  if (o.args) o.args = o.args.map(x => x.t === 'deg' && x.bas && (typeof x.v === 'string' || typeof x.v === 'boolean') ? { t: 'dizi', v: [[x.v]] } : sabitleriAc(x));
   return o;
 }
 function refYaz(n) { return adres(n.r1, n.c1) + (n.tip === 'alan' ? ':' + adres(n.r2, n.c2) : ''); }

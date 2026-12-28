@@ -30,7 +30,7 @@ Canlı: **https://kesit.ysfdurak.com/excel/** · Kesit ailesi: [SQL](https://kes
 | `tests/model.test.mjs` | Tablo ve ad başvuruları, DOLAYLI/KAYDIR/ADRES, özel biçim, doğrulama (bağımlı liste dahil), formül adımları, Hedef Ara, Veri Tablosu, Çözücü (LP 22,33 → tamsayı 23), hesaplanmış alan, ayrıntı, ÖZETVERİAL, işlev rehberi örnekleri |
 | `tests/modern.test.mjs` | LAMBDA ve yardımcıları, GRUPLAÖLÇÜT/ÖZETÖLÇÜT, dizi biçimlendirme, regresyon ve SIKLIK, 3B başvuru, Gelişmiş Filtre tuzakları, yeni grafik türleri (geçerli SVG, %100+ halka), vurgu ve hedef çizgisi |
 | `tests/mcp.test.mjs` | MCP sunucusunun sekiz aracı, web ile aynı sonuçlar, izinli klasör koruması |
-| `tools/lo_karsilastir.py` | 319 formülü (finans, DOLAYLI, KAYDIR, ADRES, regresyon, SIKLIK, TOPLAMA dahil) LibreOffice Calc'ta hesaplayıp motorla karşılaştırır; LibreOffice 24.2'de olmayan Excel 365 işlevleri ve Türkçe Excel davranışları için 61 elle doğrulanmış vaka (LAMBDA yardımcıları, GRUPLAÖLÇÜT, düzenli ifadeler dahil) (`tests/vakalar.json`) |
+| `tools/lo_karsilastir.py` | 324 formülü (finans, DOLAYLI, KAYDIR, ADRES, regresyon, SIKLIK, TOPLAMA dahil) LibreOffice Calc'ta hesaplayıp motorla karşılaştırır; LibreOffice 24.2'de olmayan Excel 365 işlevleri ve Türkçe Excel davranışları için 61 elle doğrulanmış vaka (LAMBDA yardımcıları, GRUPLAÖLÇÜT, düzenli ifadeler dahil) (`tests/vakalar.json`) |
 
 ```bash
 npm ci --prefix mcp      # yalnız MCP testi için

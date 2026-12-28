@@ -102,6 +102,33 @@ export function islevAdi(ad, islevler) {
   return null;
 }
 
+/* ---------------------------------------------------------------- bağımsız değişken sayısı */
+// İşlevin en az ve en çok kaç bağımsız değişken aldığı (iç ad → "en az-en çok"). Listede olmayan işlevde üst sınır yoktur (TOPLA, VE…).
+// islev-bilgi.js'deki söz diziminden çıkar (METİNBÖL, GRUPLAÖLÇÜT ve İNDİS'te Excel'in tam sınırı); tests/ondalik-virgul.test.mjs denetler.
+const ARGUMAN = {
+  '0-0': 'PI TRUE FALSE TODAY NOW RAND NA',
+  '0-1': 'ROW COLUMN',
+  '0-5': 'RANDARRAY',
+  '1-1': 'COUNTBLANK INT ABS SIGN SQRT LN LOG10 EXP NOT ISBLANK ISNUMBER ISTEXT ISERROR ISNA ISEVEN ISODD TRANSPOSE ROWS COLUMNS LEN TRIM CLEAN UPPER LOWER PROPER VALUE CHAR CODE YEAR MONTH DAY HOUR MINUTE SECOND ISOWEEKNUM DATEVALUE ISOMITTED FORMULATEXT',
+  '1-2': 'TRUNC LOG LEFT RIGHT WEEKDAY WEEKNUM INDIRECT IRR HYPERLINK',
+  '1-3': 'CEILING.MATH FLOOR.MATH IF NUMBERVALUE UNIQUE TOCOL TOROW TRIMRANGE',
+  '1-4': 'SORT SEQUENCE TREND',
+  '2-2': 'ROUND ROUNDUP ROUNDDOWN MOD POWER MROUND LARGE SMALL PERCENTILE.INC QUARTILE.INC IFERROR IFNA COUNTIF REPT TEXT EXACT EDATE EOMONTH DAYS EFFECT NOMINAL BYROW BYCOL RANDBETWEEN SLOPE INTERCEPT CORREL RSQ FREQUENCY PERCENTOF TRIMMEAN',
+  '2-3': 'RANK.EQ RANK SUMIF AVERAGEIF DCOUNT DCOUNTA LOOKUP MATCH FIND SEARCH WORKDAY NETWORKDAYS FILTER TAKE DROP XIRR SCAN REDUCE WRAPROWS WRAPCOLS REGEXTEST',
+  '2-4': 'INDEX XMATCH WORKDAY.INTL NETWORKDAYS.INTL EXPAND REGEXEXTRACT',
+  '2-5': 'ADDRESS',
+  '2-6': 'TEXTSPLIT',
+  '3-3': 'DSUM DAVERAGE DMAX DMIN DPRODUCT DGET DSTDEV DSTDEVP DVAR DVARP MID DATE TIME DATEDIF XNPV SLN MAKEARRAY FORECAST.LINEAR FORECAST',
+  '3-4': 'VLOOKUP HLOOKUP SUBSTITUTE',
+  '3-5': 'OFFSET PMT PV FV NPER REGEXREPLACE',
+  '3-6': 'XLOOKUP RATE',
+  '3-8': 'GROUPBY',
+  '4-4': 'REPLACE',
+  '4-5': 'DDB DB',
+  '4-6': 'IPMT PPMT',
+};
+export const ARGUMAN_SAYISI = Object.fromEntries(Object.entries(ARGUMAN).flatMap(([k, l]) => { const [az, cok] = k.split('-').map(Number); return l.split(' ').map(ad => [ad, { az, cok }]); }));
+
 /* ---------------------------------------------------------------- belirteç */
 export function yazimBul(f) {
   // Türkçe yazım: dizgi dışında ; varsa. Yoksa virgül ayırıcı, nokta ondalık sayılır.
@@ -127,7 +154,24 @@ export function yazimBul(f) {
     const ad = m[1].toLocaleUpperCase('tr');
     if (TR_EN[ad] && TR_EN[ad] !== ad) return 'tr';
   }
+  // Adı iki dilde aynı ya da İngilizce olan işlev: virgül ayırıcı sayılınca işlev alabileceğinden çok bağımsız değişken
+  // alıyorsa o virgül ayırıcı olamaz. =LN(2,5), =SQRT(6,25), =LN(A2*0,2) ondalıktır; =TRUNC(-7,9), =LOG(8,2) iki bağımsız değişkendir.
+  if (/\d,\d/.test(dis) && fazlaArguman(f, 'en') && !fazlaArguman(f, 'tr')) return 'tr';
   return 'en';
+}
+// Bu yazımla okununca biçim bozuk mu ya da bir işleve fazla bağımsız değişken düşüyor mu?
+function fazlaArguman(f, yazim) {
+  let tk; try { tk = belirtec(String(f).replace(/^=/, ''), yazim); } catch { return true; }
+  const yigin = []; let onceki = null;
+  const DEGER = new Set(['num', 'str', 'bool', 'ref', 'tref', 'ad', 'dizi', 'err', ')']);
+  for (const t of tk) {
+    if (onceki && DEGER.has(onceki.t) && DEGER.has(t.t) && t.t !== ')') return true; // iki değer yan yana: 2,5,3 → 2,5 ve ,3
+    if (t.t === '(') yigin.push({ ad: onceki && onceki.t === 'fn' ? trBuyuk(onceki.v).replace(/İ/g, 'I') : null, n: 1 });
+    else if (t.t === 'sep') { const u = yigin[yigin.length - 1]; if (!u) return true; const s = ARGUMAN_SAYISI[u.ad]; if (++u.n > (s ? s.cok : Infinity)) return true; }
+    else if (t.t === ')') yigin.pop();
+    onceki = t;
+  }
+  return false;
 }
 const AD_HARF = /[A-Za-zÇĞİÖŞÜçğıöşü_\\]/;
 // Dizi sabiti: ; satır ayırır. Sütun ayırıcı iki yazımla tanınır:
@@ -217,6 +261,7 @@ export function belirtec(f, yazim = yazimBul(f)) {
     const iki = s.slice(i, i + 2);
     if (['<>', '<=', '>='].includes(iki)) { out.push({ t: 'op', v: iki, bas: i, son: i + 2 }); i += 2; continue; }
     if ('+-*/^&=<>%'.includes(ch)) { out.push({ t: 'op', v: ch, bas: i, son: i + 1 }); i++; continue; }
+    if (ch === ':') { out.push({ t: 'iki', v: ':', bas: i, son: i + 1 }); i++; continue; }
     if (ch === '(' || ch === ')') { out.push({ t: ch, bas: i, son: i + 1 }); i++; continue; }
     if (ch === ayirici) { out.push({ t: 'sep', bas: i, son: i + 1 }); i++; continue; }
     if (ch === ',' || ch === ';') throw new Error(yazim === 'tr' ? 'Türkçe yazımda bağımsız değişkenler ; ile ayrılır' : 'Ayırıcı karışık: ; ve , birlikte');
@@ -292,6 +337,8 @@ export function ayristir(formul, islevler) {
     const t = bak();
     if (t && t.t === 'op' && (t.v === '-' || t.v === '+')) { al(); const a = tekli(); return t.v === '-' ? { t: 'neg', a } : a; }
     let n = birincil();
+    // Aralık işleci: =TOPLA(İNDİS(D2:D9;1):İNDİS(D2:D9;3)), =TOPLA(D2:İNDİS(D2:D9;3))
+    while (bak() && bak().t === 'iki') { al(); n = { t: 'aralik', a: n, b: birincil() }; }
     while (bak() && bak().t === 'op' && bak().v === '%') { al(); n = { t: 'pct', a: n }; }
     return n;
   }
@@ -329,6 +376,10 @@ export function ayristir(formul, islevler) {
         if (n.t !== 'sep') throw new Error('Bağımsız değişkenler arasında ayırıcı bekleniyor');
       }
       derinlik--;
+      // Excel eksik ya da fazla bağımsız değişkeni kabul etmez; sessizce geçmek yanlış sayı verir (=LN(2,5;3), =KUVVET(2,5) → 1)
+      const sinir = ARGUMAN_SAYISI[ad];
+      if (sinir && args.length < sinir.az) throw new Error(`${EN_TR[ad] || ad} en az ${sinir.az} bağımsız değişken ister, ${args.length} yazıldı. Ayırıcı ; olmalı, virgül ondalık sayılır`);
+      if (sinir && args.length > sinir.cok) throw new Error(`${EN_TR[ad] || ad} en çok ${sinir.cok} bağımsız değişken alır, ${args.length} yazıldı. Ondalık virgül kullanıyorsan ayırıcı ; olmalı`);
       let dugum = { t: 'fn', ad, yazilan: t.v, args };
       while (bak() && bak().t === '(') { al(); dugum = { t: 'cagir', f: dugum, args: argumanlar() }; }
       return dugum;
@@ -353,6 +404,13 @@ export function sayiMetin(s) {
   if (m) { const v = Number(m[1]); return m[2] ? v / 100 : v; }
   const d = metindenTarih(t);
   return d == null ? null : d;
+}
+// Metin olarak yazılmış sayı: Excel'in yeşil üçgenle işaretlediği değer ("7", "1.250,50"). Değilse null.
+// Tarih, başında sıfır olan kod ("0034") ve 15 basamağı aşan numara sayılmaz: çevrilince bilgi kaybolur.
+export function metinSayi(v) {
+  if (typeof v !== 'string') return null;
+  const t = v.trim(); if (!/^[+-]?[\d.,]+%?$/.test(t) || /^[+-]?0\d/.test(t) || t.replace(/\D/g, '').length > 15 || metindenTarih(t) != null) return null;
+  return sayiMetin(t);
 }
 export function sayiya(v) {
   if (hataMi(v)) return v;
@@ -428,6 +486,12 @@ export function degerlendir(agac, bag) {
       const f = coz(degerlendir(agac.f, bag), bag);
       if (!(f instanceof Lambda)) return hataMi(f) ? f : H.DEGER;
       return lambdaCagir(f, agac.args.map(a => coz(degerlendir(a, bag), bag)), bag);
+    }
+    case 'aralik': {
+      const x = degerlendir(agac.a, bag), y = degerlendir(agac.b, bag);
+      if (hataMi(x)) return x; if (hataMi(y)) return y;
+      if (!(x instanceof Bas) || !(y instanceof Bas) || trBuyuk(x.sayfa) !== trBuyuk(y.sayfa)) return H.DEGER;
+      return new Bas(x.sayfa, Math.min(x.r1, y.r1), Math.min(x.c1, y.c1), Math.max(x.r2, y.r2), Math.max(x.c2, y.c2));
     }
     case 'tref': return bag.kitap.tabloBasvuru ? bag.kitap.tabloBasvuru(agac, bag) : H.BASV;
     case 'neg': return islemTekli(degerlendir(agac.a, bag), bag, x => -x);
