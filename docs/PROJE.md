@@ -14,7 +14,7 @@
 | **Kimin için** | Excel'i işte kullanacak herkes; özellikle veri analisti, BI, operasyon/planlama, finans, BT iş analisti ve ofis rolleri. Kesit ailesinin (SQL, Power BI, Python, İstatistik) beşinci üyesi |
 | **Canlı** | https://kesit.ysfdurak.com/excel/ (15.12.2026'dan beri, öncesinde GitHub Pages; kök adres `docs/`'a yönlendirir) |
 | **Depo** | `ysfdurak/kesit-excel` |
-| **Durum** | 0.10.0 (24 Aralık 2026) · testler 252, LibreOffice karşılaştırması 300/300; gerçek Excel'de (LTSC İngilizce/Türkçe menü ve Türkçe web Excel 365) örneklem yapıldı (§7.x–7.z); 0.7.0–0.9.0 içeriği gerçek Excel'de henüz denenmedi (§5.20–5.22) |
+| **Durum** | 0.11.0 (28 Aralık 2026) · testler 252, LibreOffice karşılaştırması 300/300; gerçek Excel'de (LTSC İngilizce/Türkçe menü ve Türkçe web Excel 365) örneklem yapıldı (§7.x–7.z); 0.7.0–0.9.0 içeriği gerçek Excel'de henüz denenmedi (§5.20–5.22) |
 | **Sunucu** | Yok (Cloudflare Workers üzerinde statik yayın). VPS gerekmiyor; gerekçe §6 |
 
 **Tek cümle:** "Excel formülünü ezberletmek yerine Kesit verisinde yazdırıyor; cevabı gördüğünüz tabloda ve sayıları değiştirilmiş gizli bir kopyada denetleyip hatanın nedenini söylüyor."
