@@ -1,5 +1,10 @@
 # Sürüm notları
 
+## 0.11.1 · 29 Aralık 2026 (Bozuk CSV)
+
+- **MCP'de bozuk CSV söylenir:** alan sayısı başlıkla tutmayan satır varsa sonuçla birlikte satır numarası yazılır; kapanmayan tırnakta dosya okunmaz.
+- **Geri bildirim:** sayfanın altındaki düğme kurum kurulumunda da çalışır, ağ isteği göndermez.
+
 ## 0.11.0 · 28 Aralık 2026 (Metin olarak yazılmış sayı)
 
 - **Hücredeki metin sayı toplama girmiyor:** `=TOPLA(A1;3)` yazıp A1'de metin olarak saklanmış "5" varsa sonuç 8 çıkıyordu; Excel gibi 3 çıkıyor. ORTALAMA, MAK, MİN, ÇARPIM, BAĞ_DEĞ_SAY, ORTANCA ve NBD de aynı. Aralıkta (`A1:A9`) zaten doğruydu; ders 3.1'in anlattığı da bu. Doğrudan yazılan metin (`=TOPLA("5";3)`) ve işleç (`=A1+3`) eskisi gibi 8 verir.

@@ -242,3 +242,4 @@ details.module-row>summary:focus-visible{outline:2px solid var(--accent);outline
 .tekrar-liste{display:grid;gap:0;padding:4px 14px}.tekrar-satir{display:flex;gap:12px;justify-content:space-between;align-items:center;min-height:48px;padding:10px 0;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}.tekrar-satir:last-child{border-bottom:0}
 .tekrar-satir span:first-child{min-width:0}.tekrar-satir small,.tekrar-satir b{display:block}.tekrar-satir b{font-weight:500;font-size:14.5px}.tekrar-satir:hover b{color:var(--accent)}.tekrar-satir .durum{flex:none}
 .tekrar-sonuc{margin:14px 0}
+[data-geri-bildirim-yer]{display:inline-flex;width:40px;height:40px;flex:none}
