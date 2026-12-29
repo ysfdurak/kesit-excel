@@ -34,7 +34,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - run: pip install playwright==1.* && python3 -m playwright install --with-deps chromium
+      - run: pip install playwright==1.* && python3 -m playwright install chromium
       - run: python3 tests/tarayici_on_test.py # iki sekme ve yedekten geri yükleme ilerlemeyi silmesin (ön test 18 Aralık 2026)
       - run: python3 tests/metin_sayi_test.py # metin olarak yazılmış sayı notu: çevir, geri al, alıştırmada çıkmaz (28 Aralık 2026)
       - run: python3 tests/islev_notu_test.py # "Kullanılacak işlev" notu soru metninin hemen altında belirgin (karar 19 Aralık 2026)
@@ -57,7 +57,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - run: pip install playwright==1.* && python3 -m playwright install --with-deps chromium
+      - run: pip install playwright==1.* && python3 -m playwright install chromium
       - run: |
           python3 -m http.server 8765 --bind 127.0.0.1 -d docs > /dev/null 2>&1 &
           sleep 1
