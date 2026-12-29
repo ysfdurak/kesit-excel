@@ -20,7 +20,7 @@ import { ISLEV_BILGI, KATEGORILER, islevBul } from '../docs/icerik/islev-bilgi.j
 import { DERSLER, MODULLER } from '../docs/icerik/dersler.js';
 import { SAYFALAR } from '../docs/icerik/sayfalar.js';
 import { ROLLER } from '../docs/icerik/ekler.js';
-import { metinCoz, satirlaraAyir } from './ice-aktarma.mjs';
+import { IceAktarmaHatasi, alanSayisiDenetle, kodMetni, metinCoz, satirlariOku } from './ice-aktarma.mjs';
 
 // Katı girdi: tanınmayan alan sessizce atılmaz, geçerli alanlarla birlikte söylenir. Yanlış yazılan ayar yok sayılınca
 // araç başka bir işi yapıp başarılı görünüyordu (MCP turu, 24 Aralık 2026; ilk kez Teşvik'te görüldü, TSV-01).
@@ -47,7 +47,17 @@ async function okunacak(p) {
 }
 // CSV: kodlama (Türkçe Excel'in Windows-1254 kaydı dahil), ayraç ve tırnak ortak paketten (ysfdurak.com/sablonlar/ice-aktarma).
 // Hücre metni Türkçe girişe göre sayı/tarih olur.
-const csvOku = baytlar => satirlaraAyir(metinCoz(baytlar).metin).satirlar.filter(x => x.some(v => v !== ''));
+// Kapanmayan tırnakta dosya okunmaz. Alan sayısı tutmayan satır Excel'deki gibi yerinde kalır (hücre adresleri kaymasın) ama
+// söylenir: sessiz kalırsa toplam yanlış sütundan alınır.
+const csvOku = baytlar => {
+  try {
+    const { satirlar, ayrac } = satirlariOku(metinCoz(baytlar).metin), dolu = satirlar.filter(x => x.some(v => v !== ''));
+    let sorunlu = [];
+    try { sorunlu = alanSayisiDenetle(dolu, 0, ayrac).atlananlar.map(a => a.satir); }
+    catch (e) { if (e.kod !== 'baslik-uyusmuyor') throw e; sorunlu = dolu.flatMap((r, i) => r.length > dolu[0].length ? [i + 1] : []); }
+    return { satirlar: dolu, uyari: sorunlu.length ? `CSV'de ${sorunlu.length} satırın alan sayısı başlıkla tutmuyor (satır ${sorunlu.slice(0, 5).join(', ')}${sorunlu.length > 5 ? ' …' : ''}); bu satırlarda sütunlar kaymış olabilir, sonuç yanlış çıkabilir.` : null };
+  } catch (e) { throw e instanceof IceAktarmaHatasi ? new Error(kodMetni(e.kod)) : e; }
+};
 function kitapKur(ek) {
   const k = new Kitap({ bugun: 45900 });
   for (const [ad, t] of Object.entries(SAYFALAR)) {
@@ -94,7 +104,7 @@ server.registerTool('formul_hesapla', {
   try {
     if (!formul.startsWith('=')) return hata('Formül = ile başlamalı.');
     let ek = null;
-    if (csv_dosya) ek = { ad: 'Veri', satirlar: csvOku(await fs.readFile(await okunacak(csv_dosya))) };
+    if (csv_dosya) ek = { ad: 'Veri', ...csvOku(await fs.readFile(await okunacak(csv_dosya))) };
     else if (veri) ek = { ad: 'Veri', satirlar: veri };
     try { ayristir(formul, ISLEVLER); } catch (e) { return hata('Formül okunamadı: ' + e.message); }
     const k = kitapKur(ek);
@@ -112,7 +122,7 @@ server.registerTool('formul_hesapla', {
     const tk = belirtec(formul.slice(1));
     const islevler = [...new Set(tk.filter(t => t.t === 'fn').map(t => islevAdi(t.v, ISLEVLER)).filter(Boolean))];
     return text(JSON.stringify({ hucre: `${sf}!${adres(hp.r, hp.c)}`, sonuc: deger(v), gosterim: goster(v), tasma, yazim: yazimBul(formul.slice(1)) === 'tr' ? 'Türkçe' : 'İngilizce',
-      islevler: islevler.map(e => ({ tr: EN_TR[e] || e, en: e })), formulHatasi: k.formulHatasi(sf, hp.r, hp.c) }, null, 1));
+      islevler: islevler.map(e => ({ tr: EN_TR[e] || e, en: e })), formulHatasi: k.formulHatasi(sf, hp.r, hp.c), ...(ek?.uyari ? { veriUyarisi: ek.uyari } : {}) }, null, 1));
   } catch (e) { return hata(e.message); }
 });
 
