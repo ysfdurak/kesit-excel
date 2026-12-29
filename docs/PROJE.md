@@ -360,6 +360,7 @@ Denetçi (`gelismisFiltreDenetle`) öğrencinin ölçüt hücrelerini kitaba yaz
 
 - **Model sayfaları:** `tools/modeller_dok.mjs` `modeller.js`'i okuyup formülleri motorun kendi çevirmeniyle (`cevir(…, 'en')`) İngilizce yazıma çevirir: `.xlsx` formülü her zaman İngilizce saklar, Türkçe Excel açarken Türkçe gösterir.
 - **Tablolar:** başlıklı her sayfa, Kesit'teki adla (`motor/kitap.js → tablo()`: sayfa adı, boşluk yerine `_`) bir Excel Tablosu olur.
+- **Yayımlanmış örneklerle (29 Aralık 2026):** Microsoft'un işlev sayfalarındaki 96 örnek (ödeme, faiz, amortisman, İÇ_VERİM_ORANI, istatistik, iş günü) motorda sayfadaki basamağa kadar aynı: `tests/microsoft-ornekleri.test.mjs`. Hata çıkmadı.
 - **Doğrulama:** kitap LibreOffice'te yeniden hesaplatıldı; 14 deneme formülü (Tablo başvurusu, 3B başvuru, model sayfaları, NBD) ve model sayfalarındaki 35 formül hücresinin hepsi Kesit'le aynı.
 
 > 💡 **Ders:** "İndir" düğmesi teknik olarak çalışıyordu; eksik, dosyanın derslerle uyuşmamasıydı. Bunu bir test değil, "bu dosyayla dersi gerçek Excel'de yapabilir miyim?" sorusu buldu. Sayfa eklendiğinde kitabı yeniden üretmek NASIL.md'de iş adımı olarak yazılı.
