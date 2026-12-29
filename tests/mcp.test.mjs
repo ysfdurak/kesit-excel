@@ -39,6 +39,12 @@ test('MCP: hesapla, çevir, işlev bilgisi, alıştırma getir/denetle; korumala
     await writeFile(path.join(dir, 'urun.csv'), Buffer.from('\u00DCr\u00FCn;Adet\r\n\u00DEi\u00FEe;5\r\n12" boru;7\r\n3" vana;9\r\n', 'latin1'));
     const w = JSON.parse((await call('formul_hesapla', { csv_dosya: path.join(dir, 'urun.csv'), formul: '=ETOPLA(A2:A4;"Şişe";B2:B4)+B4*100' })).text);
     assert.equal(w.sonuc, 905);
+    // Bozuk CSV sessiz okunmaz (29 Aralık 2026): kayan satır söylenir, kapanmayan tırnakta dosya okunmaz
+    assert.equal(w.veriUyarisi, undefined);
+    await writeFile(path.join(dir, 'kayan.csv'), 'Bayi;Tutar\nA;5\nB;x;7\nC;9\n');
+    assert.match(JSON.parse((await call('formul_hesapla', { csv_dosya: path.join(dir, 'kayan.csv'), formul: '=TOPLA(B2:B4)' })).text).veriUyarisi, /satır 3/);
+    await writeFile(path.join(dir, 'tirnak.csv'), 'Bayi;Tutar\n"A;5\nB;7\n');
+    const tk2 = await call('formul_hesapla', { csv_dosya: path.join(dir, 'tirnak.csv'), formul: '=TOPLA(B2:B3)' }); assert.ok(tk2.err); assert.match(tk2.text, /tırnak/);
     const dis = await call('formul_hesapla', { csv_dosya: '/etc/passwd', formul: '=1' }); assert.ok(dis.err); assert.match(dis.text, /İzinli klasörlerin dışı|Yalnız \.csv/);
     const bozuk = await call('formul_hesapla', { formul: '=TOPLA(1;2' }); assert.ok(bozuk.err); assert.match(bozuk.text, /parantez/);
     // çeviri
