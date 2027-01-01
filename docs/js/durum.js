@@ -41,11 +41,13 @@ export const tekrarKalici = () => Object.keys(D.tekrar).filter(k => D.tekrar[k].
 /** Tekrarın ilk denemesi: doğruysa sonraki aralık, yanlışsa yarın. Kaç gün sonra geleceğini döndürür. */
 export function tekrarIsaretle(k, dogru) { const g = T.isaretle(D.tekrar, k, dogru); yaz(); return g; }
 export const durum = () => D;
+// Anonim ölçüm bağlayıcısı (olcum-ders.js) dinler: yalnız "çözdü" ve "şu dersi bitirdi"; formül ve cevap gitmez. Kurum paketinde dinleyen yoktur.
+function ilerlemeBildir(tur, ders) { try { window.dispatchEvent(new CustomEvent('kesit-ilerleme', { detail: { tur, ders } })); } catch { /* ölçüm uygulamayı durdurmaz; Node testinde window yok */ } }
 export function alistirmaTamam(dersId, alId) {
   const d = D.dersler[dersId] || (D.dersler[dersId] = { a: {}, t: null });
-  d.a[alId] = Date.now(); D.son = dersId; T.ilk(D.tekrar, dersId + '/' + alId); yaz();
+  const ilkKez = !d.a[alId]; d.a[alId] = Date.now(); D.son = dersId; T.ilk(D.tekrar, dersId + '/' + alId); yaz(); if (ilkKez) ilerlemeBildir('alistirma');
 }
-export function dersTamamla(dersId) { const d = D.dersler[dersId] || (D.dersler[dersId] = { a: {}, t: null }); if (!d.t) d.t = Date.now(); D.son = dersId; yaz(); }
+export function dersTamamla(dersId) { const d = D.dersler[dersId] || (D.dersler[dersId] = { a: {}, t: null }); const ilkKez = !d.t; if (ilkKez) d.t = Date.now(); D.son = dersId; yaz(); if (ilkKez) ilerlemeBildir('ders', dersId); }
 export const dersBitti = id => !!(D.dersler[id] && D.dersler[id].t);
 export const alistirmaBitti = (id, a) => !!(D.dersler[id] && D.dersler[id].a[a]);
 export function rolSec(r) { D.rol = r; yaz(); }
