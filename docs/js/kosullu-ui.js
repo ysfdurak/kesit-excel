@@ -1,11 +1,11 @@
 // Koşullu biçim alanı: kural listesi + Excel'deki "Yeni Biçimlendirme Kuralı" penceresine benzeyen form.
 // Kurallar ızgaraya kurallariAyarla ile verilir; ızgara görünümü CSS sınıfı ve CSSOM ile çizer.
-import { h, temizle, yerlestir } from './yardim.js';
+import { h, temizle, yerlestir, kutuSayi } from './yardim.js';
 import { KURAL_TURLERI, STILLER } from '../motor/kosullu.js';
 
 const OPLAR = [['>', 'büyüktür'], ['>=', 'büyük ya da eşit'], ['<', 'küçüktür'], ['<=', 'küçük ya da eşit'], ['=', 'eşittir'], ['<>', 'eşit değil'], ['arasinda', 'arasında'], ['icerir', 'metin içerir']];
-const sayiMi = v => /^-?\d+([.,]\d+)?$/.test(String(v).trim());
-const sayi = v => Number(String(v).trim().replace(',', '.'));
+const sayiMi = v => typeof v === 'number' || (/^[+-]?[\d.]+(,\d+)?$/.test(String(v).trim()) && kutuSayi(v) != null);
+const sayi = v => kutuSayi(v) ?? NaN;
 export function kuralOzeti(k) {
   const st = k.stil ? ' → ' + (STILLER[k.stil] || k.stil).split(',')[0] : '';
   switch (k.tur) {

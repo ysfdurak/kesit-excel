@@ -1,4 +1,12 @@
 // DOM yardımcıları: innerHTML kullanılmaz; tüm metin textContent ile yazılır (CSP ve XSS için).
+import { sayiMetin } from '../motor/formul.js';
+/** Sayı kutusu: "0,5", "0.5" ve "1.250" hücreye yazılmış gibi okunur (nokta hep silinince 0.5 eşiği 5, hep ondalık sayılınca 1.250 eşiği 1,25 oluyordu). Sayı değilse null. */
+export function kutuSayi(v) {
+  if (typeof v === 'number') return v;
+  const t = String(v ?? '').trim();
+  if (/^[+-]?0\.\d+$/.test(t)) return Number(t);
+  return /^[+-]?(\d+|\d{1,3}(\.\d{3})+)(,\d+)?$|^[+-]?\d+\.\d+$/.test(t) ? sayiMetin(t) : null;   // tarih, saat ve yüzde sayı değildir
+}
 export function h(etiket, ozellik = {}, ...cocuklar) {
   const [ad, ...siniflar] = etiket.split('.');
   const el = document.createElement(ad || 'div');

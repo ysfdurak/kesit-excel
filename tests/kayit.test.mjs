@@ -38,6 +38,14 @@ test('öbür sekmenin kaydı birleşir; tekrarda son yapılan kalır; sıfırlam
   assert.equal(D.durum().dersler['m22-d5'].a.a2, 99); assert.equal(D.durum().tekrar['m1-d1/a1'].b, 2); eksiksiz({ ...kop(D.durum()), dersler: ESKI.kayit.dersler }, ESKI.kayit, 'iki sekme');
   dinleyici.storage({ key: ANAHTAR, newValue: JSON.stringify({ surum: 1, dersler: {}, sifirlandi: Date.now() + 1 }) }); assert.equal(D.tekrarSayi(), 0);
 });
+test('öbür sekmede değişen tema ve rol geri dönmez; silinen taslak geri gelmez; yedek yüklemede cihazdaki tema kalır (1 Ocak 2027)', async () => {
+  const D = await ac({ surum: 1, dersler: {}, rol: 'analist', tema: 'light', taslak: { 'm1-d1/a1': { v: '=ESKI', t: 5 } } });
+  const o = { surum: 1, dersler: {}, rol: 'finans', tema: 'dark', taslak: { 'm1-d1/a1': { v: '=ESKI', t: 5 } } }; dinleyici.storage({ key: ANAHTAR, newValue: JSON.stringify(o) });
+  D.sonDers('m1-d2'); let y = JSON.parse(m.get(ANAHTAR)); assert.equal(y.tema, 'dark'); assert.equal(y.rol, 'finans');
+  D.taslakYaz('m1-d1', 'a1', ''); assert.equal(D.taslakAl('m1-d1', 'a1'), null); dinleyici.storage({ key: ANAHTAR, newValue: JSON.stringify(o) }); assert.equal(D.taslakAl('m1-d1', 'a1'), null, 'eski taslak öbür sekmeden geri geldi');
+  D.iceAl(JSON.stringify({ uygulama: 'Kesit Excel', surum: 1, dersler: {}, tema: 'light', rol: 'analist' })); assert.equal(D.durum().tema, 'dark'); assert.equal(D.durum().rol, 'finans');
+  dinleyici.storage({ key: ANAHTAR, newValue: JSON.stringify({ surum: 1, dersler: {}, rol: null, tema: null }) }); assert.equal(D.durum().tema, 'dark', 'boş gelen alan silmez');
+});
 test('kota dolunca önce taslaklar gider, ilerleme kalır ve kullanıcıya söylenir', async () => {
   const D = await ac(ESKI.kayit); D.sonDers('m1-d1'); D.taslakYaz('m2-d6', 'a1', 'x'.repeat(19000)); sinir = m.get(ANAHTAR).length + 200;
   D.alistirmaTamam('m22-d5', 'a2'); const y = JSON.parse(m.get(ANAHTAR));

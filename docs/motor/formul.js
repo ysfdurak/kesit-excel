@@ -114,7 +114,7 @@ const ARGUMAN = {
   '1-3': 'CEILING.MATH FLOOR.MATH IF NUMBERVALUE UNIQUE TOCOL TOROW TRIMRANGE',
   '1-4': 'SORT SEQUENCE TREND',
   '2-2': 'ROUND ROUNDUP ROUNDDOWN MOD POWER MROUND LARGE SMALL PERCENTILE.INC QUARTILE.INC IFERROR IFNA COUNTIF REPT TEXT EXACT EDATE EOMONTH DAYS EFFECT NOMINAL BYROW BYCOL RANDBETWEEN SLOPE INTERCEPT CORREL RSQ FREQUENCY PERCENTOF TRIMMEAN',
-  '2-3': 'RANK.EQ RANK SUMIF AVERAGEIF DCOUNT DCOUNTA LOOKUP MATCH FIND SEARCH WORKDAY NETWORKDAYS FILTER TAKE DROP XIRR SCAN REDUCE WRAPROWS WRAPCOLS REGEXTEST',
+  '2-3': 'RANK.EQ RANK SUMIF AVERAGEIF DCOUNT DCOUNTA LOOKUP MATCH FIND SEARCH WORKDAY NETWORKDAYS FILTER TAKE DROP XIRR YEARFRAC SCAN REDUCE WRAPROWS WRAPCOLS REGEXTEST',
   '2-4': 'INDEX XMATCH WORKDAY.INTL NETWORKDAYS.INTL EXPAND REGEXEXTRACT',
   '2-5': 'ADDRESS',
   '2-6': 'TEXTSPLIT',
@@ -583,11 +583,13 @@ export function islemIkili(op, a, b, bag) {
   }
   return tekIslem(op, a, b);
 }
+// Karşılaştırma işleçlerinde Excel sayıları 15 anlamlı basamakla karşılaştırır: 0,1+0,2=0,3 DOĞRU. Arama ve ölçüt işlevleri bu kurala girmez.
+const basamak15 = (a, b) => a === b || (Math.abs(a - b) <= 2e-14 * Math.abs(a) && a.toPrecision(15) === b.toPrecision(15));
 function tekIslem(op, a, b) {
   if (hataMi(a)) return a; if (hataMi(b)) return b;
   if (op === '&') return metne(a) + metne(b);
   if (['=', '<>', '<', '>', '<=', '>='].includes(op)) {
-    const k = karsilastir(a, b);
+    const k = typeof a === 'number' && typeof b === 'number' && basamak15(a, b) ? 0 : karsilastir(a, b);
     return op === '=' ? k === 0 : op === '<>' ? k !== 0 : op === '<' ? k < 0 : op === '>' ? k > 0 : op === '<=' ? k <= 0 : k >= 0;
   }
   const x = sayiya(a), y = sayiya(b);

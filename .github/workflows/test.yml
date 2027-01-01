@@ -38,6 +38,7 @@ jobs:
       - run: pip install playwright==1.* && python3 -m playwright install chromium
       - run: python3 tests/tarayici_on_test.py # iki sekme ve yedekten geri yükleme ilerlemeyi silmesin (ön test 18 Aralık 2026)
       - run: python3 tests/metin_sayi_test.py # metin olarak yazılmış sayı notu: çevir, geri al, alıştırmada çıkmaz (28 Aralık 2026)
+      - run: python3 tests/grafik_sayi_test.py # grafik eşiğine yazılan 0.5 beş olmaz; tema iki sekmede (1 Ocak 2027)
       - run: python3 tests/islev_notu_test.py # "Kullanılacak işlev" notu soru metninin hemen altında belirgin (karar 19 Aralık 2026)
   libreoffice:
     # Motorun sonuçlarını LibreOffice Calc ile karşılaştırır (146 formül + 31 elle doğrulanmış vaka)

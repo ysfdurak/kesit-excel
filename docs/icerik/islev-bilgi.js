@@ -146,6 +146,7 @@ const H = [
   ['DATEDIF', 'tarih', 'ETARİHLİ(başlangıç; bitiş; birim)', 'Belgelenmemiş ama çalışan işlev: "Y" yıl, "M" ay, "D" gün, "YM" yıl sonrası kalan ay.', '=ETARİHLİ(B2;TARİH(2024;12;31);"M")'],
   ['DATEVALUE', 'tarih', 'TARİHSAYISI(metin)', 'Tarih gibi görünen metni seri sayıya çevirir.', '=TARİHSAYISI("15.03.2025")'],
   ['DAYS', 'tarih', 'GÜNSAY(bitiş; başlangıç)', 'İki tarih arasındaki gün. Dikkat: önce bitiş.', '=GÜNSAY(TARİH(2024;6;30);B2)'],
+  ['YEARFRAC', 'tarih', 'YILORAN(başlangıç; bitiş; [temel])', 'İki tarih arası yıl oranı (kıdem, faiz). Temel yazılmazsa 30/360; 1 gerçek gün, 3 gerçek gün/365.', '=YILORAN(TARİH(2024;1;1);TARİH(2024;7;1);1)'],
   ['FILTER', 'dizi', 'FİLTRE(dizi; ekle; [boşsa])', 'Koşulu sağlayan satırları taşırır. Koşulları * (VE) ve + (YADA) ile birleştir.', '=FİLTRE(A2:K241;(F2:F241="Giyim")*(E2:E241="Web");"yok")'],
   ['UNIQUE', 'dizi', 'BENZERSİZ(dizi; [sütuna_göre]; [yalnızca_bir_kez])', 'Tekrarsız liste.', '=BENZERSİZ(F2:F241)'],
   ['SORT', 'dizi', 'SIRALA(dizi; [sıralama_dizini]; [sıralama_düzeni]; [sütuna_göre])', 'Sıralar; -1 büyükten küçüğe.', '=SIRALA(BENZERSİZ(D2:D241))'],
