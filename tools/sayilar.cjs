@@ -4,7 +4,7 @@
 // Anlatım: https://github.com/ysfdurak/ysfdurak.com/blob/main/docs/SAYILAR.md
 const fs = require('node:fs'), path = require('node:path');
 const kok = path.join(__dirname, '..'), oku = (f) => fs.readFileSync(path.join(kok, f), 'utf8');
-const tr = (n) => n.toLocaleString('tr-TR');
+const tr = (n) => n.toLocaleString('tr-TR'), en = (n) => n.toLocaleString('en-US');
 
 async function say() {
   const [{ DERSLER }, { ISLEVLER }] = [await import('../docs/icerik/dersler.js'), await import('../docs/motor/islevler.js')];
@@ -12,7 +12,7 @@ async function say() {
 }
 
 // Belgede yazan hâli: sayı değişince belge de değişsin
-const belge = (s) => ({ 'README.md': [`${tr(s.ders)} ders, ${tr(s.alistirma)} denetlenen alıştırma`, `${tr(s.islev)} işlev`] });
+const belge = (s) => ({ 'README.md': [`${tr(s.ders)} ders, ${tr(s.alistirma)} denetlenen alıştırma`, `${tr(s.islev)} işlev`], 'docs/js/en.js': [`${en(s.ders)} lessons`, `${en(s.alistirma)} exercises`, `${en(s.islev)} functions`] });
 
 (async () => {
   const s = await say(), metin = JSON.stringify(s, null, 2) + '\n';
