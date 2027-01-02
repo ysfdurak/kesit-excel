@@ -1,5 +1,14 @@
 # Sürüm notları
 
+## Yayınlanmadı
+
+- **Özet tabloda tıklanan sayının formülü hep aynı sonucu verir:** Say özetinde boş değerler de sayılıyor, (boş) satırında ölçüt "null" yazılıyor, 0,05 gibi öğeler noktalı yazıldığı için formül hata veriyordu.
+- **Ölçüt boş hücreye bağlıysa 0 sayılır** (EĞERSAY, ETOPLA, ÇOKETOPLA ailesi), Excel'deki gibi. Boş hücreleri saymak için ölçüte `""` yazılır.
+- **`=0,1+0,2=0,3` DOĞRU:** karşılaştırma işleçleri sayılara Excel gibi 15 basamakla bakar; tutar denkliği kontrolünde olmayan fark görünmez.
+- **YILORAN hesaplanıyor** (beş temelin beşi); önceden tanınan adlar arasındaydı ama #AD? veriyordu. 213 işlev.
+- **Grafik ve koşullu biçim eşiği:** 0.5 yazınca 5, 1.250 yazınca 1,25 okunuyordu; kutular artık hücreye yazılan sayı gibi okunur, okunamayan değer söylenir.
+- **İki sekme:** tema ve rol öbür sekmeden geri dönmez, silinen taslak geri gelmez.
+
 ## 0.11.1 · 29 Aralık 2026 (Bozuk CSV)
 
 - **MCP'de bozuk CSV söylenir:** alan sayısı başlıkla tutmayan satır varsa sonuçla birlikte satır numarası yazılır; kapanmayan tırnakta dosya okunmaz.

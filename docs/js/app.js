@@ -48,6 +48,7 @@ const tema = D.durum().tema || (matchMedia('(prefers-color-scheme: dark)').match
 document.documentElement.dataset.theme = tema;
 const ts = document.getElementById('theme-select'); ts.value = tema;
 ts.addEventListener('change', () => { document.documentElement.dataset.theme = ts.value; D.temaSec(ts.value); });
+window.addEventListener('kesit-tema', () => { const t = D.durum().tema; if (t && t !== ts.value) { ts.value = t; document.documentElement.dataset.theme = t; } });   // öbür sekmede değişti
 // Menü
 const ac = () => { const sb = document.getElementById('sidebar'); const acik = sb.classList.toggle('open'); document.getElementById('menu')?.setAttribute('aria-expanded', String(acik)); };
 document.getElementById('menu')?.addEventListener('click', ac);

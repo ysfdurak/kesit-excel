@@ -227,7 +227,8 @@ function kosulDizileri(a, b, bas) {
   if (!ciftler.length) return H.DEGER;
   const R = ciftler[0][0].satir, C = ciftler[0][0].sutun;
   if (ciftler.some(([d]) => d.satir !== R || d.sutun !== C)) return H.DEGER;
-  const maske = ciftler.map(([d, k]) => { const f = olcut(k); return d.v.map(s => s.map(f)); });
+  // Ölçüt boş bir hücreye bağlıysa Excel onu 0 sayar (Microsoft COUNTIFS sayfası); boş hücreler eşleşmez. Boşları saymak için "" yazılır.
+  const maske = ciftler.map(([d, k]) => { const f = olcut(k ?? 0); return d.v.map(s => s.map(f)); });
   return { R, C, test: (r, c) => maske.every(m => m[r][c]) };
 }
 function kosulSay(a, b) { const m = kosulDizileri(a, b, 0); if (hataMi(m)) return m; let n = 0; for (let r = 0; r < m.R; r++) for (let c = 0; c < m.C; c++) if (m.test(r, c)) n++; return n; }
@@ -565,6 +566,25 @@ tanim('DATEDIF', yay(([v1, v2, b]) => {
 }));
 tanim('DATEVALUE', yay(([v]) => { if (typeof v !== 'string') return hataMi(v) ? v : H.DEGER; const d = metindenTarih(v); return d == null ? H.DEGER : Math.floor(d); }));
 tanim('DAYS', yay(([z, s]) => { const a = tarihArg(z), b = tarihArg(s); const e = ilkHata(a, b); return e || Math.floor(a) - Math.floor(b); }));
+
+// YILORAN: temel 0 ABD 30/360, 1 gerçek/gerçek, 2 gerçek/360, 3 gerçek/365, 4 Avrupa 30/360. Tarih sırası önemsizdir.
+tanim('YEARFRAC', yay(([v1, v2, tm]) => {
+  const p = tarihArg(v1), q = tarihArg(v2), t = tm == null ? 0 : N(tm); const e = ilkHata(p, q, t); if (e) return e;
+  const temel = Math.trunc(t); if (temel < 0 || temel > 4 || p < 0 || q < 0) return H.SAYI;
+  const s = Math.floor(Math.min(p, q)), z = Math.floor(Math.max(p, q)), gun = z - s, x = seriye(s), y = seriye(z);
+  if (temel === 2) return gun / 360; if (temel === 3) return gun / 365;
+  if (temel === 1) {
+    const artik = yil => ayinSonGunu(yil, 2) === 29;
+    if (y.y === x.y) return gun / (artik(x.y) ? 366 : 365);
+    const birYil = y.y === x.y + 1 && (y.m < x.m || (y.m === x.m && y.d <= x.d));
+    if (birYil) return gun / ((artik(x.y) && x.m <= 2) || (artik(y.y) && (y.m > 2 || (y.m === 2 && y.d === 29))) ? 366 : 365);
+    return gun / ((seriden(y.y + 1, 1, 1) - seriden(x.y, 1, 1)) / (y.y - x.y + 1));
+  }
+  let a = x.d, b = y.d; const subatSonu = k => k.m === 2 && k.d === ayinSonGunu(k.y, 2);
+  if (temel === 4) { a = Math.min(a, 30); b = Math.min(b, 30); }
+  else { if (subatSonu(x)) { if (subatSonu(y)) b = 30; a = 30; } if (b === 31 && a >= 30) b = 30; if (a === 31) a = 30; }
+  return ((y.y - x.y) * 360 + (y.m - x.m) * 30 + (b - a)) / 360;
+}));
 
 /* ---------------------------------------------------------------- dinamik diziler */
 tanim('FILTER', (a, b) => {

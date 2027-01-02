@@ -232,12 +232,16 @@ export function esdegerFormul(sonuc, satirNo, sutunNo, sayfaAd, tablo) {
     if (tur === 'ay' && typeof deger === 'string') { const [yy, mm] = deger.split('-').map(Number); kosul.push([aralik(alan), `">="&TARİH(${yy};${mm};1)`], [aralik(alan), `"<"&TARİH(${yy};${mm + 1};1)`]); }
     else if (tur === 'yil') kosul.push([aralik(alan), `">="&TARİH(${deger};1;1)`], [aralik(alan), `"<"&TARİH(${deger + 1};1;1)`]);
     else if (tur === 'ceyrek') { const [yy, q] = String(deger).split(' Ç').map(Number); kosul.push([aralik(alan), `">="&TARİH(${yy};${(q - 1) * 3 + 1};1)`], [aralik(alan), `"<"&TARİH(${yy};${q * 3 + 1};1)`]); }
-    else kosul.push([aralik(alan), typeof deger === 'number' ? String(deger) : '"' + String(deger).replace(/"/g, '""') + '"']);
+    else if (deger == null) kosul.push([aralik(alan), '""']);   // (boş) öğesi: "null" yazılıyordu, sonuç 0 çıkıyordu
+    else if (typeof deger === 'number') kosul.push([aralik(alan), String(deger).replace('.', ',')]);   // Türkçe yazımda ondalık virgül
+    else if (typeof deger === 'boolean') kosul.push([aralik(alan), deger ? 'DOĞRU' : 'YANLIŞ']);
+    else kosul.push([aralik(alan), '"' + String(deger).replace(/[~*?]/g, '~$&').replace(/"/g, '""') + '"']);
   };
   for (const f of y.filtreler || []) if (f.degerler && f.degerler.length === 1) ekle(f.alan, f.degerler[0]);
   if (satirNo < sonuc.satirAnahtarlari.length) ekle(y.satir, sonuc.satirAnahtarlari[satirNo]);
   if (s.b !== undefined) ekle(y.sutun, s.b);
   const d = s.d, deg = aralik(d.alan);
+  if (d.ozet === 'say' && kosul.length) kosul.push([deg, '"<>"']);   // Say dolu hücreleri sayar; koşulsuz ÇOKEĞERSAY değeri boş satırı da sayıyordu
   const k = kosul.map(([a, b]) => a + '; ' + b).join('; ');
   const coklu = (y.filtreler || []).some(f => f.degerler && f.degerler.length > 1);
   let f;

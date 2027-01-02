@@ -1,5 +1,5 @@
 // Grafik alanı: veri kaynağı (aralık ya da pivot), tür, ayarlar, grafik + tablo görünümü, araç ipucu ve indirme.
-import { h, temizle, yerlestir, bildir } from './yardim.js';
+import { h, temizle, yerlestir, bildir, kutuSayi } from './yardim.js';
 import { grafikCiz, TURLER, grafikTablosu, aralikVerisi, pivotVerisi } from '../motor/grafik.js';
 import { pivot } from '../motor/pivot.js';
 import { alanCoz } from '../motor/formul.js';
@@ -63,6 +63,9 @@ export class GrafikAlani {
     const turSec = h('div.alan', {}, h('label', { for: id + 'tur' }, 'Grafik türü'),
       h('select', { id: id + 'tur', on: { change: e => { sc.tur = e.target.value; if (!YIGINLI.has(sc.tur)) sc.yigin = 'yok'; this.yenile(); } } },
         Object.entries(AILE).map(([a, ad]) => h('optgroup', { label: ad }, Object.entries(TURLER).filter(([, t]) => t.aile === a).map(([k, t]) => h('option', { value: k, selected: k === sc.tur }, t.ad))))));
+    // Okunamayan değer söylenir, eskisi silinir
+    const sayiYaz = n => n == null ? '' : String(n).replace('.', ',');
+    const sayiOku = v => { if (v.trim() === '') return null; const n = kutuSayi(v); if (n == null) bildir('"' + v.trim().slice(0, 20) + '" sayı olarak okunamadı. Ondalığı virgülle yaz: 0,5'); return n; };
     const metin = (etiket, deger, degis, ph = '') => { const i = id + etiket.replace(/\W/g, ''); return h('div.alan', {}, h('label', { for: i }, etiket), h('input', { id: i, type: 'text', value: deger ?? '', placeholder: ph, on: { change: e => degis(e.target.value) } })); };
     const kutucuk = (etiket, deger, degis) => { const i = id + etiket.replace(/\W/g, ''); return h('label.cip', { for: i }, h('input', { type: 'checkbox', id: i, checked: !!deger, on: { change: e => degis(e.target.checked) } }), etiket); };
     const kaynakAlan = this.kaynak.pivot ? h('p.small-note.muted', {}, 'Kaynak: özet tablo (Genel Toplam grafiğe girmez).')
@@ -71,11 +74,11 @@ export class GrafikAlani {
     const ayar = h('div.pivot-alanlar.grafik-ayar', {}, this.s.kilitKaynak ? null : kaynakAlan, turSec,
       YIGINLI.has(sc.tur) ? sec('Yığın', sc.yigin, [['yok', 'Kümelenmiş (yan yana)'], ['yigin', 'Yığılmış'], ['yuzde', '%100 yığılmış']], v => { sc.yigin = v; this.yenile(); }) : null,
       metin('Başlık', sc.baslik, v => { sc.baslik = v; this.yenile(); }, 'Ne gösteriyor?'),
-      ['sutun', 'cubuk', 'cizgi', 'alan', 'birlesik', 'dagilim'].includes(sc.tur) ? metin('Değer ekseni en az', sc.eksenMin ?? '', v => { sc.eksenMin = v.trim() === '' ? null : Number(v.replace(',', '.')); this.yenile(); }, 'otomatik') : null,
+      ['sutun', 'cubuk', 'cizgi', 'alan', 'birlesik', 'dagilim'].includes(sc.tur) ? metin('Değer ekseni en az', sayiYaz(sc.eksenMin), v => { sc.eksenMin = sayiOku(v) ?? null; this.yenile(); }, 'otomatik') : null,
       ['sutun', 'cubuk', 'cizgi'].includes(sc.tur) ? sec('Vurgu', sc.vurgu || 'yok', [['yok', 'Yok'], ['enBuyuk', 'En büyük'], ['enKucuk', 'En küçük'], ['ikiUc', 'En büyük ve en küçük']], v => { sc.vurgu = v === 'yok' ? undefined : v; this.yenile(); }) : null,
-      ['sutun', 'cubuk', 'cizgi'].includes(sc.tur) ? metin('Renk eşiği', sc.esik ?? '', v => { sc.esik = v.trim() === '' ? undefined : Number(v.replace(/\./g, '').replace(',', '.')); this.yenile(); }, 'yok') : null,
-      ['sutun', 'cubuk', 'cizgi', 'alan', 'birlesik'].includes(sc.tur) ? metin('Hedef çizgisi', sc.hedefCizgisi ?? '', v => { sc.hedefCizgisi = v.trim() === '' ? undefined : Number(v.replace(/\./g, '').replace(',', '.')); this.yenile(); }, 'yok') : null,
-      sc.tur === 'ibre' ? metin('Ölçek en çok', sc.eksenMax ?? '', v => { sc.eksenMax = v.trim() === '' ? undefined : Number(v.replace(',', '.')); this.yenile(); }, 'otomatik') : null,
+      ['sutun', 'cubuk', 'cizgi'].includes(sc.tur) ? metin('Renk eşiği', sayiYaz(sc.esik), v => { sc.esik = sayiOku(v) ?? undefined; this.yenile(); }, 'yok') : null,
+      ['sutun', 'cubuk', 'cizgi', 'alan', 'birlesik'].includes(sc.tur) ? metin('Hedef çizgisi', sayiYaz(sc.hedefCizgisi), v => { sc.hedefCizgisi = sayiOku(v) ?? undefined; this.yenile(); }, 'yok') : null,
+      sc.tur === 'ibre' ? metin('Ölçek en çok', sayiYaz(sc.eksenMax), v => { sc.eksenMax = sayiOku(v) ?? undefined; this.yenile(); }, 'otomatik') : null,
       sec('Gösterge', sc.gosterge, [['alt', 'Altta'], ['yok', 'Yok']], v => { sc.gosterge = v; this.yenile(); }),
       h('div.alan.cipler', {}, kutucuk('Veri etiketleri', sc.veriEtiketi, v => { sc.veriEtiketi = v; this.yenile(); }),
         sc.tur === 'birlesik' ? kutucuk('İkincil eksen', sc.ikincilEksen, v => { sc.ikincilEksen = v; this.yenile(); }) : null,

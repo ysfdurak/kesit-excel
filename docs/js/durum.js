@@ -54,12 +54,13 @@ export function rolSec(r) { D.rol = r; yaz(); }
 export function temaSec(t) { D.tema = t; yaz(); }
 export function seviyeKaydet(s) { D.seviye = s; yaz(); }
 export function sonDers(id) { D.son = id; yaz(); }
-export const taslakAl = (dersId, alId) => { const t = (D.taslak || {})[dersId + '/' + alId]; return t && typeof t.v === 'string' ? t.v : null; };
+export const taslakAl = (dersId, alId) => { const t = (D.taslak || {})[dersId + '/' + alId]; return t && typeof t.v === 'string' && t.v ? t.v : null; };
 let taslakT = null;
 export function taslakYaz(dersId, alId, v) {
   const k = dersId + '/' + alId; if (!TASLAK_ANAHTAR.test(k)) return;
   D.taslak = D.taslak || {};
-  if (typeof v !== 'string' || !v.trim()) delete D.taslak[k];
+  // Silinen taslak boş ve zamanlı durur: öbür sekmenin eski taslağı geri gelmesin
+  if (typeof v !== 'string' || !v.trim()) { if (D.taslak[k]) D.taslak[k] = { v: '', t: Date.now() }; }
   else if (v.length <= TASLAK_SINIR) D.taslak[k] = { v, t: Date.now() };
   clearTimeout(taslakT); taslakT = setTimeout(yaz, 400);
 }
@@ -78,14 +79,14 @@ function temizle(v) {
   return temiz;
 }
 // Birleştirme: hiçbir şey silinmez; bu cihazdaki kayıt öncelikli, yalnız eksikler eklenir (Kesit SQL, Python, Power BI ile aynı kural)
-// canli: öbür sekme az önce yazdı; seviye ve son ders için onunki yenidir (yoksa bu sekme eski seviyeyi geri yazardı)
+// canli: öbür sekme az önce yazdı; tema, rol, seviye ve son ders için onunki yenidir (yoksa bu sekme eskisini geri yazardı)
 function birlestir(g, { canli = false } = {}) {
   for (const [k, x] of Object.entries(g.dersler)) {
     const d = D.dersler[k] || (D.dersler[k] = { a: {}, t: null });
     for (const [a, t] of Object.entries(x.a)) if (!d.a[a]) d.a[a] = t;
     if (!d.t && x.t) d.t = x.t;
   }
-  if (!D.rol && g.rol) D.rol = g.rol; if (!D.tema && g.tema) D.tema = g.tema;
+  if (g.rol && (canli || !D.rol)) D.rol = g.rol; if (g.tema && (canli || !D.tema)) D.tema = g.tema;
   if (g.seviye && (canli || !D.seviye)) D.seviye = g.seviye; if (g.son && (canli || !D.son)) D.son = g.son;
   // Taslak: daha yeni yazılan kazanır (iki sekmede aynı alıştırma); yalnız öbüründe olan eklenir
   D.taslak = D.taslak || {};
@@ -112,4 +113,5 @@ K.dinle(v => {
   const g = temizle(v);
   if ((g.sifirlandi || 0) > (D.sifirlandi || 0)) { D = { ...bos(), ...g }; return; }
   birlestir(g, { canli: true });
+  if (typeof window !== 'undefined' && window.dispatchEvent) window.dispatchEvent(new CustomEvent('kesit-tema'));
 });
