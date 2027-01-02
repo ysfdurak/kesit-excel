@@ -30,6 +30,8 @@ jobs:
         run: node tests/ortak-sozluk.cjs && node tests/kesit-cekirdek.cjs # ortak kayıt ve tekrar parçası kaynakla aynı
       - name: Şıklar cevabı ele vermesin (konuyu bilmeyen çözücü)
         run: node tests/soru-denetimi.cjs
+      - name: Sitede yazan sayılar içerikle aynı
+        run: node tools/sayilar.cjs --kontrol # sitede yazan sayılar (sayilar.json) içerikten; gerideyse node tools/sayilar.cjs (2 Ocak 2027)
   tarayici-on-test:
     runs-on: ubuntu-latest
     timeout-minutes: 20
